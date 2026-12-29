@@ -519,6 +519,8 @@
     <string name="less">Less</string>
     <string name="least">Least</string>
     <string name="as_the_model">As the model</string>
+    <string name="short_setup_guide">Short setup guide</string>
+    <string name="short_setup_guide_what">Without network, account, PIN, backup and wallet: they can be set up later in HarmonyOS</string>
     <string name="bright_parts_of_photos_and">Bright parts of photos and films shine (on trial)</string>
     <string name="keep_the_screen_on">Keep the screen on</string>
     <string name="devices">Devices</string>

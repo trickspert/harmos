@@ -122,7 +122,7 @@ Time and time zone, battery and charging, Wi-Fi and mobile network with the arro
 * **AppGallery** asks the security chip for a certificate that Huawei puts into its own devices. There is none here, so its downloads fail; signing in with a HUAWEI ID and Cloud work.
 * **Checks on files** (fs-verity, code signatures, labels) are answered, not enforced.
 * **SIM**: the numbers of the card (IMSI, ICCID) are made up, zeros behind the operator's code. Calls and SMS do not work.
-* Activation and the recovery page of the setup guide are left out.
+* Activation and the recovery page of the setup guide are left out; on the phone also, unless switched off, the pages other apps put into it (`shared/.../Guide.kt`), which has not been tried on a phone yet.
 * Alarms do not wake the phone while Android sleeps. While HarmonyOS' screen is off, the app shows a button that wakes it.
 
 ## Measured on the S26 (`tests/bench.cc`, best of 5)

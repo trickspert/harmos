@@ -477,6 +477,8 @@
     <string name="less">适中</string>
     <string name="least">轻量</string>
     <string name="as_the_model">机型默认</string>
+    <string name="short_setup_guide">精简初始设置</string>
+    <string name="short_setup_guide_what">跳过网络、账号、锁屏密码、备份和钱包，之后可在HarmonyOS中设置</string>
     <string name="bright_parts_of_photos_and">以真实亮度显示照片和视频的高光部分（试验中）</string>
     <string name="keep_the_screen_on">保持屏幕常亮</string>
     <string name="devices">相机、麦克风、音量</string>

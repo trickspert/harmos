@@ -150,4 +150,7 @@ class Tests {
 
     @Test fun licencesAreReadAndFlow() { val p = Licences.read("# x\n= @inside\nMesa|26|MIT|A, B|https://x|mesa.txt|@mesa\n\n= @libraries\n"); assertEquals(2, p.size); assertEquals("@inside", p[0].name); assertEquals("@mesa", p[0].list[0].about); assertEquals("mesa.txt", p[0].list.single().file); assertTrue(p[1].list.isEmpty())
         assertEquals(listOf("GNU GPL\nVersion 3", "The licenses for most software are designed to take away your freedom"), Licences.flow("      GNU GPL\n   Version 3\n\n  The licenses for most software are designed to take away your\nfreedom\n")) }
+
+    @Test fun guide() { val s = Settings(); assertEquals(Guide.never.size + Guide.later.size, Regex("\"action\":\"delete\"").findAll(Guide.file(s)).count()); for (k in listOf("welcome", "language_select", "region_select", "basic_service_statement", "data_privacy", "v_assistant")) assertFalse("\"$k\"" in Guide.file(s), k)
+        s[Settings.BRIEF] = "0"; assertEquals("[{\"key\":\"activation_lock\",\"action\":\"delete\"},{\"key\":\"activation_lock_fail\",\"action\":\"delete\"},{\"key\":\"recover_key\",\"action\":\"delete\"},{\"key\":\"recovery_key_cloud\",\"action\":\"delete\"}]\n", Guide.file(s)); assertEquals(Guide.file(s), Guide.file(Settings("kind=pc"))) }
 }

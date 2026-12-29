@@ -38,6 +38,7 @@ import java.io.File
             switch(R.drawable.ic_volume_up, t(R.string.volume_keys_for_harmonyos), t(R.string.its_volume_is_its_own), s.on(Settings.VOLUME), set = yes(Settings.VOLUME)) }
         Group(t(R.string.time_system)) { tap(R.drawable.ic_schedule, t(R.string.time_zone), s[Settings.ZONE].ifEmpty { t(R.string.as_androids_system, java.util.TimeZone.getDefault().id) }) { zones = true } }
         Group(t(R.string.deeper)) {
+            if (!d.pc) switch(R.drawable.ic_bolt, t(R.string.short_setup_guide), t(R.string.short_setup_guide_what), s.on(Settings.BRIEF), set = yes(Settings.BRIEF))
             tap(R.drawable.ic_tune, t(R.string.parameters), "const.*, persist.* …") { open("para") }
             tap(R.drawable.ic_folder, t(R.string.system_files), t(R.string.the_original_of_a_changed)) { open("files") }
             switch(R.drawable.ic_bug_report, t(R.string.developer_mode), t(R.string.from_the_next_start), developer, enabled = !l.on(d.id)) { on -> dev.parentFile?.mkdirs(); Store.write(dev, "const.security.developermode.state=$on\n"); developer = on } }

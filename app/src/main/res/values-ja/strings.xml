@@ -477,6 +477,8 @@
     <string name="less">控えめ</string>
     <string name="least">軽量</string>
     <string name="as_the_model">機種の標準</string>
+    <string name="short_setup_guide">初期設定を短くする</string>
+    <string name="short_setup_guide_what">ネットワーク、アカウント、PIN、バックアップ、ウォレットを省きます。あとからHarmonyOSで設定できます</string>
     <string name="bright_parts_of_photos_and">写真・動画の明るい部分を本来の輝きで表示（試験中）</string>
     <string name="keep_the_screen_on">画面を消灯しない</string>
     <string name="devices">カメラ・マイク・音量</string>

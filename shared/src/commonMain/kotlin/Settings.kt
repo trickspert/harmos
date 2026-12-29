@@ -35,6 +35,8 @@ class Settings(text: String = "") {
         /** How rich HarmonyOS draws glass: 0 all of it, 1 less, 2 the least, "firmware" what this model has of itself. */
         const val GLASS = "glass"
         const val HDR = "hdr"
+        /** The setup guide without what can be done later (Guide.kt). */
+        const val BRIEF = "setup.brief"
         /** HarmonyOS' own log is written to a file all the time (Journal.kt). */
         const val JOURNAL = "log.all"
         const val NET = "net.mode"; const val WIFI = "net.wifi"
@@ -51,7 +53,7 @@ class Settings(text: String = "") {
 
         val DEFAULTS = mapOf(
             KIND to "phone", AWAKE to "1", CAMERA to "1", MIC to "1", LOOK to "natural", STRENGTH to "100", SIZE to "600", FULL to "1", VOLUME to "1",
-            OVERLAY to "0", GLASS to "0", HDR to "0", JOURNAL to "0", NET to "auto", AUTOSTART to "0", DEEP to "0", MENU to "swipe", CHECK to "1",
+            OVERLAY to "0", GLASS to "0", HDR to "0", BRIEF to "1", JOURNAL to "0", NET to "auto", AUTOSTART to "0", DEEP to "0", MENU to "swipe", CHECK to "1",
         )
     }
 }

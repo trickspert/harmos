@@ -62,7 +62,7 @@ HarmonyOS的每个进程都作为应用内的普通Linux进程运行。Android�
 1. 从[发布页面](https://github.com/NarYuki/Droidmony/releases/latest)下载APK并安装，也可以[自行构建](docs/building.zh.md)。
 2. 打开Droidmony，在初次设置中解除电池和进程数的限制。HarmonyOS会使用100多个进程。
 3. 创建容器。应用会从HUAWEI的服务器下载固件（7 GB，桌面版为12 GB），也可以使用已有的更新包。
-4. 启动容器，完成初始设置。
+4. 启动容器，完成初始设置。默认使用精简流程，可在容器的“系统编辑”页面改为完整流程。
 
 需要Android 12或更高版本，以及4.19或更高版本的内核。创建容器需要13 GB可用空间，桌面版需要22 GB。
 
