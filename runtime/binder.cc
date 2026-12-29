@@ -153,4 +153,7 @@ bool binder_ioctl(u64 fd,u32 cmd,u64 arg,i64&r){ u32 ty=cmd>>8&255; if((ty=='A'|
   case 5: p->maxth=*(int*)arg; return true; case 7: case 13:{ Obj o={}; if((cmd&255)==13)memcpy(&o,(void*)arg,24); lock(A->l); if(A->mgr[c])r=-16; else { Node*n=node_get(p,o.h,o.cookie,o.flags,true); n->strong++; n->told=n->toldw=true; n->secctx=o.flags&0x1000; A->mgr[c]=n; } unlock(A->l); return true; }
   case 8: lock(A->l); { Thread**h=&p->th[(th->tp>>12^th->tp>>6)&63]; if(!th->stack&&th->todo.empty()){ while(*h!=th)h=&(*h)->nx; *h=th->nx; if(th->done.n)qdel(&th->done); adel(th); } } unlock(A->l); return true; case 9: *(int*)arg=8; return true; case 3: case 6: case 16: return true;
   case 30: *(u64*)arg=5; return true; case 31: case 32:{ u64*o=(u64*)arg; o[0]=th->token; o[1]=th->ftoken; o[2]=o[3]=0; if((cmd&255)==32)o[4]=th->rpid; return true; } case 33: return true; case 14: case 15:{ if((cmd&255)==15&&(cmd>>16&0x3fff)==8)((u32*)arg)[1]=1; return true; } }
-  say("msh binder: ioctl %x\n",(u64)cmd); r=-EINVAL; return true; }
+  if(ctx_real((int)fd)<0)return false;   // ctx_of() skips fstat when only one binder context is open; non-binder fds using magic 'b' must pass through to the kernel
+  static u32 seen[8]; bool log=true; for(u32&x:seen){ u32 v=__atomic_load_n(&x,__ATOMIC_RELAXED); if(v==cmd){ log=false; break; } if(!v){ u32 z=0; if(__atomic_compare_exchange_n(&x,&z,cmd,false,__ATOMIC_RELAXED,__ATOMIC_RELAXED))break; if(z==cmd){ log=false; break; } } }
+  if(log)say("msh binder: ioctl %x\n",(u64)cmd);
+  r=-EINVAL; return true; }
