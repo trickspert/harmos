@@ -45,7 +45,7 @@ fit() { # may it begin now? Says why not
 take() { # the app's plan, line by line and only what it may say. 1: there is none that is new
   P=$APP/files/takeover/plan; [ -f "$P" ] && [ ! -L "$P" ] || return 1; N=$(date +%s); A=$(sed -n 's/^at=\([0-9]\{1,12\}\)$/\1/p' "$P" | head -n 1); num "$A" && [ $((N - A)) -lt 300 ] && [ $((A - N)) -lt 60 ] && [ "$A" != "$(first "$D/taken")" ] || return 1
   : > "$D/plan"; for k in width height hz dpi turn secure; do v=$(sed -n "s/^$k=\([0-9]\{1,5\}\)\$/\1/p" "$P" | head -n 1); num "$v" || { echo "the plan has no $k" >&2; return 2; }; echo "$k=$v" >> "$D/plan"; done
-  ID=$(sed -n 's/^id=\([a-z0-9]\{1,24\}\)$/\1/p' "$P" | head -n 1); [ -n "$ID" ] || { echo "the plan names no container" >&2; return 2; }; ROOT=$APP/files/$ID/root; [ -d "$ROOT/system/bin" ] || { echo "container $ID is not there" >&2; return 2; }
+  ID=$(sed -n 's/^id=\([a-z0-9][a-z0-9-]\{0,30\}\)$/\1/p' "$P" | head -n 1); [ -n "$ID" ] || { echo "the plan names no container" >&2; return 2; }; ROOT=$APP/files/$ID/root; [ -d "$ROOT/system/bin" ] || { echo "container $ID is not there" >&2; return 2; }
   for k in starting keys leaving again; do v=$(sed -n "s/^text\.$k=//p" "$P" | head -n 1 | tr -d '\000-\037' | cut -c1-240); echo "text.$k=$v" >> "$D/plan"; done
   { echo "id=$ID"; echo "root=$ROOT"; echo "run=$APP/files/$ID/run"; echo "touch=$ROOT/dev/input/event0"; echo "keys=$ROOT/dev/input/event1"; echo "runtime=$LIB/libmsh.so"; echo "guard=$G"; echo "uid=$APPUID"; echo "groups=$GROUPS_"; } >> "$D/plan"; echo "$A" > "$D/taken"; }
 
@@ -63,7 +63,7 @@ start() {
   [ ! -f "$D/log" ] || [ "$(wc -c < "$D/log")" -lt 400000 ] || mv -f "$D/log" "$D/log.old"
   W=$(fit) || refuse "$W"; take; R=$?; [ $R != 2 ] || refuse "Droidmony's plan is not complete"
   if [ $R = 1 ]; then # from a root shell: the app is asked to prepare everything
-    say "Droidmony prepares HarmonyOS"; case $1 in *[!a-z0-9]*) refuse "\"$1\" is no container";; esac; am start -n $PKG/.Main --ez takeover true --ez shell true ${1:+--es device "$1"} > /dev/null 2>&1; i=0; while [ $i -lt 240 ]; do take; R=$?; [ $R = 1 ] || break; sleep 0.5; i=$((i + 1)); done; [ $R = 0 ] || refuse "Droidmony has not prepared HarmonyOS"; fi
+    say "Droidmony prepares HarmonyOS"; case $1 in -*|*[!a-z0-9-]*) refuse "\"$1\" is no container";; esac; am start -n $PKG/.Main --ez takeover true --ez shell true ${1:+--es device "$1"} > /dev/null 2>&1; i=0; while [ $i -lt 240 ]; do take; R=$?; [ $R = 1 ] || break; sleep 0.5; i=$((i + 1)); done; [ $R = 0 ] || refuse "Droidmony has not prepared HarmonyOS"; fi
   [ "$(plan secure)" = 0 ] || refuse "there is a screen lock: take it off first, in Android's settings"
   clean; first $BOOT > "$D/boot"; getprop > "$D/props"; for s in vold keystore2 servicemanager; do echo "$s $(pidof $s)"; done > "$D/daemons"; grep -q '\[init.svc.zygote\]: \[running\]' "$D/props" || refuse "Android's properties cannot be read"
   : > "$D/backlight"; for f in /sys/class/backlight/*/brightness; do v=$(first "$f"); num "$v" && echo "$f $v" >> "$D/backlight"; done

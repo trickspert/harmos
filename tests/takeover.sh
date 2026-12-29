@@ -41,9 +41,9 @@ X
 # the app: prepares a container and writes the plan
 fake $M/app <<X
 #!/bin/bash
-c=\$(cat /mock/case); R=$A/files/c1/root; mkdir -p \$R/system/bin \$R/dev/input $A/files/c1/run $A/files/takeover; [ -p \$R/dev/input/event0 ] || mkfifo \$R/dev/input/event0 \$R/dev/input/event1
+c=\$(cat /mock/case); R=$A/files/msh-pc/root; mkdir -p \$R/system/bin \$R/dev/input $A/files/msh-pc/run $A/files/takeover; [ -p \$R/dev/input/event0 ] || mkfifo \$R/dev/input/event0 \$R/dev/input/event1
 if [ \$c = link ]; then mv \$R/dev/input/event0 \$R/dev/input/old; ln -s /data/precious \$R/dev/input/event0; echo precious > /data/precious; fi
-id=c1; [ \$c != evil ] || id=../../../../data; printf 'at=%s\nid=%s\nwidth=1080\nheight=2340\nhz=120\ndpi=420\nturn=0\nsecure=%s\ntext.starting=HarmonyOS\n' \$(date +%s) \$id \$([ \$c = lock ] && echo 1 || echo 0) > $A/files/takeover/plan; chown -R $U:$U $A
+id=msh-pc; [ \$c != evil ] || id=../../../../data; printf 'at=%s\nid=%s\nwidth=1080\nheight=2340\nhz=120\ndpi=420\nturn=0\nsecure=%s\ntext.starting=HarmonyOS\n' \$(date +%s) \$id \$([ \$c = lock ] && echo 1 || echo 0) > $A/files/takeover/plan; chown -R $U:$U $A
 X
 # HarmonyOS' side: what Host.kt does, without a screen
 fake /system/bin/app_process64 <<'X'
@@ -61,12 +61,12 @@ ev() { { le 0 16; le "$2" 2; le "$3" 2; le $(($4 & 0xffffffff)) 4; } > /tmp/ev; 
 until_() { local i; for ((i = 0; i < $1 * 10; i++)); do eval "$2" && return 0; sleep 0.1; done; bad "waited $1 s for: $2"; }
 bad() { echo "BAD: $*"; echo "--- log"; cat $D/log $D/guard.log $D/host.log 2>/dev/null | tail -n 25; echo "--- orders"; cat /orders; exit 1; }
 is() { eval "$1" || bad "$1"; }; said() { cat $A/files/takeover/said 2>/dev/null; }
-go() { cp /src/app/src/main/assets/takeover.sh /tmp/t.sh; /system/bin/sh /tmp/t.sh start c1; R=$?; }
+go() { cp /src/app/src/main/assets/takeover.sh /tmp/t.sh; /system/bin/sh /tmp/t.sh start msh-pc; R=$?; }
 untouched() { is '[ -z "$(cat /orders)" ]'; is '[ -d /proc/$(cat /mock/ss) ]'; is '[ ! -f $D/stopped ]'; }
 begun() { is '[ $R = 0 ]'; is 'grep -q "battery 77 %, 305 tenths" $D/log'; is 'grep -q ctl.stop=zygote /orders'; until_ 5 '[ -f $D/picture ]'; is '[ -z "$(pidof system_server)" ]'; }
 whole() { until_ 40 '[ -f $D/done ]'; is '[ -d /proc/$(cat /mock/ss) ]'; is '[ "$(cat /prop/init.svc.zygote)" = running ]'; is '[ -z "$(for p in /proc/[0-9]*; do [ "$(stat -c %u $p 2>/dev/null)" = '$U' ] && echo $p; done)" ]'; is '[ "$(cat /sys/class/backlight/panel0-backlight/brightness)" = 900 ]'; is '[ "$(cat /sys/power/wake_unlock)" = droidmony ]'; is '! grep -q powerctl /orders'; }
 case $CASE in
-  keys) go; begun; exec 23<>$A/files/c1/root/dev/input/event0 24<>$A/files/c1/root/dev/input/event1; is '[ "$(stat -c %u /proc/$(pgrep -x sleep -u '$U' | head -n 1))" = '$U' ]'; is '[ "$(cat /sys/power/wake_lock)" = droidmony ]'
+  keys) go; begun; exec 23<>$A/files/msh-pc/root/dev/input/event0 24<>$A/files/msh-pc/root/dev/input/event1; is '[ "$(stat -c %u /proc/$(pgrep -x sleep -u '$U' | head -n 1))" = '$U' ]'; is '[ "$(cat /sys/power/wake_lock)" = droidmony ]'
     ev 2 3 47 0; ev 2 3 57 5; ev 2 3 53 2048; ev 2 3 54 1024; ev 2 0 0 0; N=$(timeout 1 cat <&23 | od -An -v -tu2 -w24 | awk '{ print $9 "/" $10 "=" $11 }' | tr '\n' ' '); is '[ "$N" = "3/47=0 3/57=1 3/53=540 3/54=585 3/0=540 3/1=585 1/330=1 0/0=0 " ]'
     key 1 115 1; key 1 115 0; N=$(timeout 1 cat <&24 | od -An -v -tu2 -w24 | awk '{ print $9 "/" $10 "=" $11 }' | tr '\n' ' '); is '[ "$N" = "1/115=1 0/0=0 1/115=0 0/0=0 " ]'
     : > $M/again; until_ 4 '[ "$(cat /prop/init.svc.zygote)" = stopped ] && [ "$(grep -c ctl.stop=zygote /orders)" -ge 2 ]'; is '[ "$(cat /dev/softdog)" = V ]'; is '[ ! -f $D/end ]'
