@@ -25,7 +25,7 @@ Onemonyは、スマホをHUAWEI純正のHarmonyOS 7に明け渡します。Andro
 
 Onemonyは、NarYukiの[Droidmony](https://github.com/NarYuki/Droidmony)をもとに作られています。DroidmonyはHarmonyOSをウィンドウの中のアプリとして動かします。root化していないスマホにはDroidmonyをお使いください。
 
-> **開発中です。** Galaxy S25 Ultraで、スマホの切り替えとAndroidへの復帰は確認できました。0.2.4では、Androidに代わってHarmonyOSが動作したと、このスマホの持ち主から報告がありました。明るさの調整は0.2.6から使えます。カメラは0.2.6まで使えませんでした。ログから原因がわかり、0.2.7で対処しましたが、実機ではまだ確認できていません。先にバックアップを取ってください。Snapdragon搭載スマホのみ対応しています。
+> **開発中です。** Galaxy S25 Ultraで、スマホの切り替えとAndroidへの復帰は確認できました。0.2.4では、Androidに代わってHarmonyOSが動作したと、このスマホの持ち主から報告がありました。明るさの調整は0.2.6から使えます。カメラは0.2.7から使えます。先にバックアップを取ってください。Snapdragon搭載スマホのみ対応しています。
 
 ## できること
 
@@ -35,7 +35,7 @@ Onemonyは、NarYukiの[Droidmony](https://github.com/NarYuki/Droidmony)をも�
 - **最大100倍ズームのカメラ。** レンズの倍率からさらに10倍まで、画像を切り出して拡大します。
 - **GPU描画。** 画面とガラス表現をスマホのGPUで描きます。120Hzの画面にも対応しています。
 - **複数のHarmonyOS。** Pura 70 Pro+のスマホ用と、MateBook Proのデスクトップ用を並べて、アプリもデータも別々に持てます。動かせるのは1つずつです。
-- **`.hap` をインストール。** 未署名でも、Onemonyがスマホ上で署名し、次の起動時に入れます。2つのウェブブラウザー（HarmonyOSのエンジンを使う[BrowserCat](https://github.com/awaLiny2333/LinysBrowser_NEXT)、MITと、Firefoxのエンジンを使う初期の版の[Fenwing](https://github.com/qiorz/fenwing)、MPL-2.0）と英語キーボード（[Fcitx5](https://github.com/fcitx-contrib/fcitx5-harmony)、GPL-3.0）はワンタップで追加できます。いずれも開発元のページからダウンロードするもので、Onemonyには含まれていません。
+- **`.hap` をインストール。** 未署名でも、Onemonyがスマホ上で署名し、次の起動時に入れます。2つのウェブブラウザー（HarmonyOSのエンジン（Chromiumがもと）を使い、Googleで検索する[BrowserCat](https://github.com/awaLiny2333/LinysBrowser_NEXT)、MITと、Firefoxのエンジンを使う初期の版の[Fenwing](https://github.com/qiorz/fenwing)、MPL-2.0）と英語キーボード（[Fcitx5](https://github.com/fcitx-contrib/fcitx5-harmony)、GPL-3.0）はワンタップで追加できます。いずれも開発元のページからダウンロードするもので、Onemonyには含まれていません。
 - **システムの編集。** 型番やシリアル番号を変えたり、ファイルやログ、HUAWEI純正のリカバリーを開いたりできます。
 
 ## 始める前に
@@ -47,7 +47,7 @@ Onemonyは、NarYukiの[Droidmony](https://github.com/NarYuki/Droidmony)をも�
 ## 未対応
 
 - **Adreno以外のGPU。** Mali、Immortalis、Xclipse、PowerVRを積んだスマホではまだ動きません。
-- **AppGalleryからのダウンロード。** HUAWEIの実機だけが持つ証明書を求められます。HUAWEI IDのログインはできます。アプリは `.hap` ファイルをOnemonyからインストールできます。
+- **AppGalleryからのダウンロード。** HUAWEIの実機だけが持つ証明書を求められます。HUAWEI IDでログインしても同じです。ログインに中国の電話番号は必要ありません（[方法](docs/root.md#huawei-id-without-a-chinese-phone-number)、英語）。アプリは `.hap` ファイルをOnemonyからインストールできます。
 - **通話とSMS、Bluetooth、NFC、位置情報、指紋認証、振動。**
 - **ネットワークの選択。** 切り替えたときにつながっていたWi-Fiを、そのまま使います。モバイルデータと、ユーザー名でログインするWi-Fi（802.1X）は引き継げません。先にWi-Fiへ接続しておいてください。
 - **端末上のAI。** HUAWEIのアシスタントは入っていますが、端末上のモデルにはHUAWEI製のチップが必要です。

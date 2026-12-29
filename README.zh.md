@@ -25,7 +25,7 @@ Onemony把您的手机交给HUAWEI原版的HarmonyOS 7。它会结束Android的�
 
 Onemony以NarYuki的[Droidmony](https://github.com/NarYuki/Droidmony)为基础。Droidmony把HarmonyOS作为应用运行在窗口中。如果您的手机没有root权限，请使用Droidmony。
 
-> **仍在开发中。** 在Galaxy S25 Ultra上，切换手机和返回Android已经确认可用；机主反馈，使用0.2.4时HarmonyOS已能取代Android运行。从0.2.6起可以调节亮度。直到0.2.6相机都无法使用；日志显示了原因，0.2.7已作处理，尚未在真机上确认。请先备份。目前仅支持搭载Snapdragon芯片的手机。
+> **仍在开发中。** 在Galaxy S25 Ultra上，切换手机和返回Android已经确认可用；机主反馈，使用0.2.4时HarmonyOS已能取代Android运行。从0.2.6起可以调节亮度。从0.2.7起可以使用相机。请先备份。目前仅支持搭载Snapdragon芯片的手机。
 
 ## 功能
 
@@ -35,7 +35,7 @@ Onemony以NarYuki的[Droidmony](https://github.com/NarYuki/Droidmony)为基础�
 - **最高100倍变焦的相机。** 在镜头变焦的基础上，通过裁剪画面再放大最多十倍。
 - **GPU渲染。** 界面和玻璃效果由手机的GPU绘制，并支持120 Hz屏幕。
 - **多个HarmonyOS并存。** Pura 70 Pro+的手机版和MateBook Pro的桌面版可以并存，应用和数据各自独立。同一时间只能运行一个。
-- **安装`.hap`。** 未签名的包也可以，Onemony会在手机上签名，并在下次启动时安装。两款网页浏览器（使用HarmonyOS自带引擎的[BrowserCat](https://github.com/awaLiny2333/LinysBrowser_NEXT)，MIT；以及使用Firefox引擎的早期版本[Fenwing](https://github.com/qiorz/fenwing)，MPL-2.0）和英文键盘（[Fcitx5](https://github.com/fcitx-contrib/fcitx5-harmony)，GPL-3.0）可以一键添加。它们从开发者的页面下载，不属于Onemony。
+- **安装`.hap`。** 未签名的包也可以，Onemony会在手机上签名，并在下次启动时安装。两款网页浏览器（使用HarmonyOS自带引擎（源自Chromium）并以Google搜索的[BrowserCat](https://github.com/awaLiny2333/LinysBrowser_NEXT)，MIT；以及使用Firefox引擎的早期版本[Fenwing](https://github.com/qiorz/fenwing)，MPL-2.0）和英文键盘（[Fcitx5](https://github.com/fcitx-contrib/fcitx5-harmony)，GPL-3.0）可以一键添加。它们从开发者的页面下载，不属于Onemony。
 - **编辑系统。** 可以更改型号和序列号，查看文件和日志，或启动HUAWEI原装的恢复模式。
 
 ## 使用之前
@@ -47,7 +47,7 @@ Onemony以NarYuki的[Droidmony](https://github.com/NarYuki/Droidmony)为基础�
 ## 尚未支持
 
 - **Adreno以外的GPU。** 搭载Mali、Immortalis、Xclipse或PowerVR的手机还无法运行HarmonyOS。
-- **从AppGallery下载应用。** 它要求提供只有HUAWEI真机才有的证书。HUAWEI ID可以登录，应用可以通过Onemony安装 `.hap` 文件。
+- **从AppGallery下载应用。** 它要求提供只有HUAWEI真机才有的证书。登录HUAWEI ID后也是如此；登录无需中国手机号（[方法](docs/root.md#huawei-id-without-a-chinese-phone-number)，英文）。应用可以通过Onemony安装 `.hap` 文件。
 - **通话和短信、蓝牙、NFC、定位、指纹识别和振动。**
 - **选择网络。** HarmonyOS继续使用切换时手机所连接的Wi-Fi。移动数据和需要用户名的Wi-Fi（802.1X）无法保留，因此请先连接Wi-Fi。
 - **设备端AI。** 系统中有HUAWEI的助手，但设备端模型需要HUAWEI自己的芯片。

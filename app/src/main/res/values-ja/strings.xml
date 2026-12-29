@@ -152,6 +152,16 @@
     <string name="duplicate">複製</string>
     <string name="has_its_own_system_files">専用のシステムを使用</string>
     <string name="shares_the_system_of">「%1$s」のシステムを共有</string>
+    <string name="without_a_chinese_number">中国の電話番号なしで</string>
+    <string name="login_goes_by_the_country">HarmonyOSは中国にあるとみなされているため、ログイン画面で中国の電話番号を求めます。ほかの国では、同じ画面でメールアドレスとパスワードを使えます。</string>
+    <string name="harmonyos_in_my_country">HarmonyOSを自分の国に設定</string>
+    <string name="country_next_start">%1$s（次回の起動から）</string>
+    <string name="create_a_huawei_id">HUAWEI IDを作成</string>
+    <string name="on_huaweis_website">Huaweiのウェブサイトで、メールアドレスを使って</string>
+    <string name="then_log_in">その後、HarmonyOSでログイン</string>
+    <string name="at_the_top_of_settings">設定の一番上で、メールアドレスとパスワードを入力</string>
+    <string name="opens_but_no_downloads">開けますが、アプリはダウンロードできません</string>
+    <string name="appgallery_wants_a_certificate">ログインしても、ダウンロードにはHuawei製の端末だけが持つ証明書が必要です。代わりに「アプリ」で.hapファイルを導入してください。</string>
     <string name="network">ネットワーク</string>
     <string name="as_androids">Androidと同じ</string>
     <string name="apps">アプリ</string>
@@ -569,7 +579,7 @@
     <string name="chosen_here_installed_by">ここでHAPまたはAPPパッケージを選ぶと、次にHarmonyOSのホーム画面が表示されたときにインストールされます。</string>
     <string name="gifts">すぐに追加できるアプリ</string>
     <string name="gifts_text">開発元のページから取得し、次にHarmonyOSのホーム画面が表示されたときにインストールします。いずれも英語で使えます。</string>
-    <string name="gift_browser">ウェブブラウザー</string>
+    <string name="gift_browser">HarmonyOSの内蔵エンジン（Chromeと同じくChromiumがもと）を使うウェブブラウザー。検索はGoogleです。</string>
     <string name="gift_fenwing">独自のエンジン（Firefoxと同じもの）を使う、もう一つのウェブブラウザー。タブレット向けの初期の版で、不具合が残っています。表示はOnemonyが英語に置き換えます。</string>
     <string name="gift_keyboard">英語キーボード。インストール後はこのキーボードに切り替わります。HarmonyOSのキーボードにはいつでも戻せます。</string>
     <string name="gift_fetch">ダウンロード</string>

@@ -13,8 +13,8 @@ object Words {
     private fun find(b: ByteArray, what: ByteArray, from: Int = 0): Int { var i = from; while (i <= b.size - what.size) { var k = 0; while (k < what.size && b[i + k] == what[k]) k++; if (k == what.size) return i; i++ }; return -1 }
     private fun sum(b: ByteArray) = java.util.zip.Adler32().run { update(b, 12, b.size - 12); value.toInt() }
 
-    /** One text and what it becomes per line, a tab between them. */
-    fun list(t: String): Map<String, String> = t.lines().filter { '\t' in it }.associate { it.substringBefore('\t') to it.substringAfter('\t') }
+    /** One text and what it becomes per line, a tab between them, \n for a new line inside of one. */
+    fun list(t: String): Map<String, String> = t.lines().filter { '\t' in it }.associate { val l = it.replace("\\n", "\n"); l.substringBefore('\t') to l.substringAfter('\t') }
 
     /** A package's module.json, with phones among the devices it is for. */
     fun phones(json: ByteArray): ByteArray { val t = String(json); return Regex("\"deviceTypes\"\\s*:\\s*\\[(?![^\\]]*\"phone\")").replace(t, "\"deviceTypes\":[\"phone\",").toByteArray() }
@@ -26,8 +26,9 @@ object Words {
         for (r in 0 until count) { val h = regions + 40 * r; val n = b.getInt(h + 16); val at = b.getInt(h + 20); for (k in 0 until n) places.getOrPut(b.getInt(at + 4 * k)) { ArrayList() } += at + 4 * k }
         val more = java.io.ByteArrayOutputStream(); val to = HashMap<Int, Int>()
         for ((old, new) in words) { val t = text(old); val at = find(abc, t); if (at < 0 || find(abc, t, at + 1) >= 0) continue
-            // a field's first value names its text directly, outside of the list
-            val use = places[at] ?: ByteArray(4) { (at ushr 8 * it).toByte() }.let { v -> val p = find(abc, v); if (p < 0 || find(abc, v, p + 1) >= 0) null else listOf(p) } ?: continue
+            // a field's first value names its text directly, outside of the list; so do ready-made arrays, where a 5 stands before each text
+            val listed = places[at].orEmpty(); val v = ByteArray(4) { (at ushr 8 * it).toByte() }; val direct = generateSequence(find(abc, v)) { find(abc, v, it + 1) }.takeWhile { it >= 0 }.filter { it !in listed }.toList()
+            val use = listed + if (direct.all { abc[it - 1].toInt() == 5 } || listed.isEmpty() && direct.size == 1) direct else emptyList(); if (use.isEmpty()) continue
             for (p in use) to[p] = abc.size + more.size(); more.write(text(new)) }
         val o = abc + more.toByteArray(); val w = ByteBuffer.wrap(o).order(ByteOrder.LITTLE_ENDIAN); for ((p, v) in to) w.putInt(p, v)
         for (r in 0 until count) if (w.getInt(regions + 40 * r + 4) == abc.size) w.putInt(regions + 40 * r + 4, o.size)

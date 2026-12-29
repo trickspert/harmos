@@ -170,6 +170,16 @@
     <string name="has_its_own_system_files">Has its own system files</string>
     <!-- %1$s: name of the other container -->
     <string name="shares_the_system_of">Shares the system of %1$s</string>
+    <string name="without_a_chinese_number">Without a Chinese phone number</string>
+    <string name="login_goes_by_the_country">HarmonyOS thinks it is in China, so its login page wants a Chinese phone number. In any other country the same page takes an email address and a password.</string>
+    <string name="harmonyos_in_my_country">HarmonyOS in my country</string>
+    <string name="country_next_start">%1$s, from the next start</string>
+    <string name="create_a_huawei_id">Create a HUAWEI ID</string>
+    <string name="on_huaweis_website">On Huawei\'s website, with an email address</string>
+    <string name="then_log_in">Then log in inside HarmonyOS</string>
+    <string name="at_the_top_of_settings">At the top of its Settings, with the email address and password</string>
+    <string name="opens_but_no_downloads">Opens, but can\'t download apps</string>
+    <string name="appgallery_wants_a_certificate">Downloads need a certificate that only Huawei\'s own devices have, even after logging in. Install .hap files under Apps instead.</string>
     <string name="network">Network</string>
     <string name="as_androids">As Android\'s</string>
     <string name="apps">Apps</string>
@@ -627,7 +637,7 @@
     <string name="chosen_here_installed_by">Choose HAP or APP packages here. HarmonyOS installs them the next time its home screen comes up.</string>
     <string name="gifts">Ready to add</string>
     <string name="gifts_text">Fetched from the makers\' own pages and installed the next time HarmonyOS\' home screen comes up. All are in English.</string>
-    <string name="gift_browser">Web browser</string>
+    <string name="gift_browser">Web browser with HarmonyOS\' own engine, which is made from Chromium like Chrome\'s. Searches with Google.</string>
     <string name="gift_fenwing">Another web browser with an engine of its own, that of Firefox. An early version made for tablets: expect faults. Onemony puts its texts into English.</string>
     <string name="gift_keyboard">English keyboard. It becomes the keyboard in use; you can go back to HarmonyOS\' own at any time.</string>
     <string name="gift_fetch">Download</string>

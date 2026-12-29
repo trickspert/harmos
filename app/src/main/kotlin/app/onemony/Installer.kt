@@ -141,11 +141,11 @@ object Installer {
     private class Piece(val name: String, val sha: String? = null, val size: Long = 0, val open: () -> java.io.InputStream)
     /**
      * Apps for HarmonyOS that Onemony can fetch by itself, each from the page of those who make it, in exactly the version that was looked at: another file is refused. They are not part of Onemony.
-     * keyboard: the bundle that becomes HarmonyOS' keyboard once it is installed (Host.kt). words: an app made for tablets, with its texts in Chinese alone; it is told to run on phones too, and gets the texts of this file (Words.kt).
+     * keyboard: the bundle that becomes HarmonyOS' keyboard once it is installed (Host.kt). words: a file with texts of the app's that are exchanged (Words.kt), and it is told to run on phones too. Fenwing was made for tablets, with its texts in Chinese alone; BrowserCat searches with Bing unless told otherwise, here with Google.
      */
     class Part(val url: String, val sha: String, val size: Long)
     enum class Gift(val title: String, val text: Int, val license: String, val keyboard: String?, val words: String?, vararg val parts: Part) {
-        BROWSER("BrowserCat 2.1.1", R.string.gift_browser, "MIT", null, null, Part("https://github.com/awaLiny2333/LinysBrowser_NEXT/releases/download/v2.1.1-beta/home-default-unsigned.hap", "6440174bfc5a7cf3724453fc5ee1e2b5fdbe1ea527818096e9240b4685e9d5c3", 1983120)),
+        BROWSER("BrowserCat 2.1.1", R.string.gift_browser, "MIT", null, "browsercat.google", Part("https://github.com/awaLiny2333/LinysBrowser_NEXT/releases/download/v2.1.1-beta/home-default-unsigned.hap", "6440174bfc5a7cf3724453fc5ee1e2b5fdbe1ea527818096e9240b4685e9d5c3", 1983120)),
         FENWING("Fenwing 1.4.0-dev.29", R.string.gift_fenwing, "MPL-2.0", null, "fenwing.en",
             Part("https://github.com/qiorz/fenwing/releases/download/v1.4.0-dev.29/fenwing-1.4.0-dev.29-entry-unsigned.hap", "4efb6194bcaf447070b71f5a7b3b655d1f4df8a9c0cba385cf52d22e60859dfb", 4715508),
             Part("https://github.com/qiorz/fenwing/releases/download/v1.4.0-dev.29/fenwing-1.4.0-dev.29-gecko-unsigned.hsp", "00fbfe1440bda29e396a6097e3a4128020bcedf507706680ce73e4576926b2dd", 295581179)),

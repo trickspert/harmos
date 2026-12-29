@@ -44,6 +44,7 @@ import kotlinx.coroutines.*
         Group(note = if (said.isEmpty()) null else t(R.string.last_time, said)) {
             page(R.drawable.ic_wifi, t(R.string.network), if (d.conf[Settings.NET] == "auto" && sim.isEmpty()) t(R.string.as_androids) else listOfNotNull(modeName(d.conf[Settings.NET]).takeIf { d.conf[Settings.NET] != "auto" }, Link.kinds.firstOrNull { it.first == sim }?.second).joinToString(" · ")) { open("net") }
             page(R.drawable.ic_apps, t(R.string.apps), if (apps > 0) l.say.count(R.plurals.apps_wait, apps) else t(R.string.install_hap)) { open("apps") }
+            page(R.drawable.ic_badge, "HUAWEI ID", t(R.string.without_a_chinese_number)) { open("account") }
             page(R.drawable.ic_description, t(R.string.logs), "hilog · kernel · init · runtime") { open("logs") }
             page(R.drawable.ic_folder, t(R.string.files), t(R.string.look_and_edit)) { open("files") }
             page(R.drawable.ic_tune, t(R.string.system_device), d.conf["device.name"].ifEmpty { t(R.string.identity_display) }) { open("system") }

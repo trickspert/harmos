@@ -152,6 +152,16 @@
     <string name="duplicate">复制</string>
     <string name="has_its_own_system_files">使用独立的系统文件</string>
     <string name="shares_the_system_of">共享“%1$s”的系统</string>
+    <string name="without_a_chinese_number">无需中国手机号</string>
+    <string name="login_goes_by_the_country">HarmonyOS认为自己在中国，因此登录页面要求中国手机号。在其他国家或地区，同一页面可使用邮箱和密码。</string>
+    <string name="harmonyos_in_my_country">将HarmonyOS设为我的国家或地区</string>
+    <string name="country_next_start">%1$s，下次启动时生效</string>
+    <string name="create_a_huawei_id">注册华为账号</string>
+    <string name="on_huaweis_website">在华为网站上使用邮箱注册</string>
+    <string name="then_log_in">然后在HarmonyOS中登录</string>
+    <string name="at_the_top_of_settings">在其设置顶部，使用邮箱和密码</string>
+    <string name="opens_but_no_downloads">可以打开，但无法下载应用</string>
+    <string name="appgallery_wants_a_certificate">即使登录，下载也需要只有华为自家设备才有的证书。请改在“应用”中安装.hap文件。</string>
     <string name="network">网络</string>
     <string name="as_androids">与Android相同</string>
     <string name="apps">应用</string>
@@ -569,7 +579,7 @@
     <string name="chosen_here_installed_by">在这里选择HAP或APP安装包，HarmonyOS会在下次主屏幕出现时安装。</string>
     <string name="gifts">可直接添加</string>
     <string name="gifts_text">从开发者的页面下载，HarmonyOS下次显示主屏幕时安装。均支持英文。</string>
-    <string name="gift_browser">网页浏览器</string>
+    <string name="gift_browser">使用HarmonyOS自带引擎的网页浏览器，该引擎与Chrome一样源自Chromium。使用Google搜索。</string>
     <string name="gift_fenwing">另一款网页浏览器，自带引擎（与Firefox相同）。这是为平板制作的早期版本，可能存在问题。Onemony会将其界面文字换成英文。</string>
     <string name="gift_keyboard">英文键盘。安装后会切换为此键盘，您可以随时换回HarmonyOS自带的键盘。</string>
     <string name="gift_fetch">下载</string>

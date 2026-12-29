@@ -20,6 +20,14 @@ class WordsTest {
         val b = ByteBuffer.wrap(n).order(ByteOrder.LITTLE_ENDIAN); assertEquals(n.size, b.getInt(16)); assertEquals(n.size, b.getInt(68)); assertContentEquals(n, sealed(n.copyOf())); f[150] = 1; assertFails { Words.put(f, emptyMap()) } }
     @Test fun phones() { assertEquals("""{"deviceTypes":["phone","tablet","2in1"]}""", String(Words.phones("""{"deviceTypes":["tablet","2in1"]}""".toByteArray()))); val has = """{"deviceTypes":["tablet","phone"]}"""; assertEquals(has, String(Words.phones(has.toByteArray()))) }
 
+    /** A text that ready-made arrays name in several places changes in all of them, and stays if one of the places is something else. */
+    @Test fun arrays() { fun with(tag: Int): ByteArray { val f = made(); val at = f.copyOfRange(141, 145); f[100] = 5; at.copyInto(f, 101); f[140] = tag.toByte(); return sealed(f) }; val n = Words.put(with(5), mapOf("\u5c0f" to "small")); assertEquals("small", read(n, 101)); assertEquals("small", read(n, 141)); assertContentEquals(with(4), Words.put(with(4), mapOf("\u5c0f" to "small"))) }
+    @Test fun lists() = assertEquals(mapOf("a" to "b", "c\nd" to "e\nf"), Words.list("a\tb\nno pair\nc\\nd\te\\nf\n"))
+
+    /** BrowserCat, if ONEMONY_BROWSERCAT names its .abc file: it searches with Google, and Bing is still there to be chosen. */
+    @Test fun browser() { val f = java.io.File(System.getenv("ONEMONY_BROWSERCAT") ?: return).readBytes(); val w = Words.list(java.io.File("../app/src/main/assets/browsercat.google").readText()); assertEquals(3, w.size); for ((old, _) in w) assertTrue(Words.put(f, mapOf(old to "x")).size > f.size, "not found: $old")
+        val n = Words.put(f, w); System.getenv("ONEMONY_BROWSERCAT_OUT")?.let { java.io.File(it).writeBytes(n) } }
+
     /** The app the texts are for, if ONEMONY_FENWING names its .abc file: all of them are found and in use. */
     @Test fun real() { val f = java.io.File(System.getenv("ONEMONY_FENWING") ?: return).readBytes(); val w = Words.list(java.io.File("../app/src/main/assets/fenwing.en").readText()); assertTrue(w.size > 100)
         val n = Words.put(f, w); for ((old, _) in w) { val one = Words.put(f, mapOf(old to "x")); assertTrue(one.size > f.size, "not found: $old") }; System.getenv("ONEMONY_OUT")?.let { java.io.File(it).writeBytes(n) } }

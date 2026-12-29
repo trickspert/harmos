@@ -37,6 +37,8 @@ class Settings(text: String = "") {
         const val HDR = "hdr"
         /** The setup guide without what can be done later (Guide.kt). */
         const val BRIEF = "setup.brief"
+        /** The country HarmonyOS lies in, two letters, if it was chosen here; empty: HarmonyOS' own affair. HUAWEI ID's login page goes by it (drivers/helpers/region.c). */
+        const val REGION = "region"
         /** HarmonyOS' own log is written to a file all the time (Journal.kt). */
         const val JOURNAL = "log.all"
         const val NET = "net.mode"; const val WIFI = "net.wifi"

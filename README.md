@@ -25,7 +25,7 @@ Onemony hands your phone over to HUAWEI's own HarmonyOS 7. It ends Android's int
 
 Onemony is built on [Droidmony](https://github.com/NarYuki/Droidmony) by NarYuki, which runs HarmonyOS as an app in a window. If your phone is not rooted, Droidmony is the one for you.
 
-> **Work in progress.** On a Galaxy S25 Ultra, handing the phone over and coming back to Android work, and with 0.2.4 its owner reports that HarmonyOS runs in Android's place. Brightness works there since 0.2.6. The camera did not work up to 0.2.6; the phone's log showed why, and 0.2.7 deals with it, which has not been confirmed on a phone yet. Make a backup first. Only Snapdragon phones are supported.
+> **Work in progress.** On a Galaxy S25 Ultra, handing the phone over and coming back to Android work, and with 0.2.4 its owner reports that HarmonyOS runs in Android's place. Brightness works there since 0.2.6. The camera works there since 0.2.7. Make a backup first. Only Snapdragon phones are supported.
 
 ## What it can do
 
@@ -35,7 +35,7 @@ Onemony is built on [Droidmony](https://github.com/NarYuki/Droidmony) by NarYuki
 - **Cameras with up to 100x zoom.** Ten times beyond what the lenses offer, cut out of the picture.
 - **GPU graphics.** The interface and its glass effects are drawn by the phone's GPU, on 120 Hz screens too.
 - **Several HarmonyOS side by side.** The phone's from the Pura 70 Pro+ and the desktop one from the MateBook Pro, each with its own apps and data. One runs at a time.
-- **Install `.hap` apps.** Unsigned ones too: Onemony signs them on the phone and installs them at the next start. Two web browsers ([BrowserCat](https://github.com/awaLiny2333/LinysBrowser_NEXT), MIT, which uses HarmonyOS' own engine, and [Fenwing](https://github.com/qiorz/fenwing), MPL-2.0, an early version with the engine of Firefox) and an English keyboard ([Fcitx5](https://github.com/fcitx-contrib/fcitx5-harmony), GPL-3.0) can be added with one tap; they are downloaded from their makers' pages and are not part of Onemony.
+- **Install `.hap` apps.** Unsigned ones too: Onemony signs them on the phone and installs them at the next start. Two web browsers ([BrowserCat](https://github.com/awaLiny2333/LinysBrowser_NEXT), MIT, which uses HarmonyOS' own engine, made from Chromium, and is set to search with Google, and [Fenwing](https://github.com/qiorz/fenwing), MPL-2.0, an early version with the engine of Firefox) and an English keyboard ([Fcitx5](https://github.com/fcitx-contrib/fcitx5-harmony), GPL-3.0) can be added with one tap; they are downloaded from their makers' pages and are not part of Onemony.
 - **Change what is inside.** Edit the model and serial number, look at the files, read the logs, or start HUAWEI's own recovery.
 
 ## Before you start
@@ -47,7 +47,7 @@ Onemony is built on [Droidmony](https://github.com/NarYuki/Droidmony) by NarYuki
 ## Not supported yet
 
 - **GPUs other than Adreno.** Phones with Mali, Immortalis, Xclipse or PowerVR cannot run HarmonyOS yet.
-- **Downloads from AppGallery.** It asks for a certificate that only HUAWEI's own devices carry. Signing in with a HUAWEI ID works, and `.hap` files can be installed from Onemony.
+- **Downloads from AppGallery.** It asks for a certificate that only HUAWEI's own devices carry. That is so after signing in with a HUAWEI ID too, for which no Chinese phone number is needed ([how](docs/root.md#huawei-id-without-a-chinese-phone-number)). `.hap` files can be installed from Onemony.
 - **Calls and SMS, Bluetooth, NFC, location, fingerprint and vibration.**
 - **A choice of network.** HarmonyOS stays on the Wi-Fi the phone was on when it was handed over. Mobile data and networks with a user name (802.1X) are not kept, so connect to your Wi-Fi first.
 - **AI on the device.** HUAWEI's assistant is there, but its models on the device need HUAWEI's own chip.
