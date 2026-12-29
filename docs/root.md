@@ -34,19 +34,24 @@ It also comes back by itself: when HarmonyOS switches itself off or has ended th
 | `Host.kt` (`app_process`) | root | two layers of the compositor: HarmonyOS' picture, and the ring of light while it starts; the panel's light when HarmonyOS switches its screen off |
 | `Standin.kt` (`app_process`) | root | answers in the framework's place what the camera's and the sound's services ask it: yes to Android's own users, no to everybody else |
 | `Sensors` in `Standin.kt` (`app_process`) | root | the framework's own service for the phone's sensors, without the rest of it: the camera's driver wants them |
+| `Wifi.kt` (`app_process`) | root | joins the Wi-Fi again that the phone was on, and keeps its address |
 | HarmonyOS | the app's user | runs with the rights of an app, no more |
 
 **Camera and sound.** `cameraserver` and `audioserver` are programs of their own and live on without the framework, but before they open anything they ask it whether they may. Without an answer they wait for ever. So `Standin.kt` takes the empty places at Android's service manager and is ended before the framework comes back. The camera is opened by `Host.kt`, which is one of Android's own users to them; HarmonyOS gets its pictures from there and cannot ask Android itself. The zoom beyond the lenses is cut out of the picture in `drivers/camera/camera.cc`: ten times what the camera offers, 100x where that is 10x.
+
+**Wi-Fi.** The program that speaks with the router, `wpa_supplicant`, ends together with the framework (seen on Android 16), and its address and routes go too. `Wifi.kt` asks Android beforehand for the network the phone is on and its password, starts the supplicant again and asks it for the same network through the framework's own interface (`android.hardware.wifi.supplicant`), then sets the same address and routes; so nothing changes for HarmonyOS. At half of the address's time it tells the router that it is still in use. Name and password are never written down. A second thing stands in the way: the framework closes the network to every app that is not in front, by lists in the kernel that go on counting without it. `guard net` ends that; the framework writes them anew when it starts. WPA3 and a hidden name are written but not tried; 802.1X and mobile data are not done.
 
 **Android is ended only when guard and host both say that they are ready.** Before that every failure is called off and nothing has happened.
 
 **What root runs lies where the app cannot write.** HarmonyOS' programs run as the app's user, so whatever that user can write, a program in HarmonyOS can write too. Script and guard are taken out of the installed package into `/data/local/onemony` (root's, 0700); of the app's plan only numbers, a container's name and four texts are taken; pipes in the container are opened without following links and only if they are pipes; what has to be written into the app's folder is written with the app's rights.
 
+**A start that cannot succeed.** The host reads HarmonyOS' kernel log and the GPU driver's own while the ring turns. A program without which there is no picture that crashes twice, or that says three times that all is well and ends (what the one that draws does without a GPU), ends the start, and Android comes back with its name and what the driver said last. Without such a sign the limits above count.
+
 **Samsung's watchdog.** `system_server` keeps it open. Once that has ended, the kernel restarts the phone after 100 seconds, so the guard speaks for it every two seconds. If the guard should die, that restart is the way back.
 
 **The sound on the way back.** From Android 16 on `audioserver` registers its policy only when the framework answers it, so nobody may wait for it before zygote is started; the script looks for it afterwards.
 
-**Two copies of the guard.** The one that runs as root lies in root's folder, where no app can look. What it does for HarmonyOS with the app's rights (cleaning up after the run before, telling the battery) is therefore started from the installed package.
+**Two copies of the guard.** The one that runs as root lies in root's folder, where no app can look. What it does for HarmonyOS with the app's rights (cleaning up after the run before, telling the battery) is therefore started from the installed package. In the first version it was not, and so never ran: on an emulated ARM computer a HarmonyOS that finds the sockets and parameters of the run before starts none of its services, and with them gone it does.
 
 **Android's count of failed starts.** Several starts of `system_server` within minutes look like a phone that does not get up, and Android then resets settings. So there are at most three starts in a quarter of an hour, and where the root manager has `resetprop`, the counts are set back.
 

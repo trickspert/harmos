@@ -49,7 +49,7 @@ Onemony以NarYuki的[Droidmony](https://github.com/NarYuki/Droidmony)为基础�
 - **Adreno以外的GPU。** 搭载Mali、Immortalis、Xclipse或PowerVR的手机还无法运行HarmonyOS。
 - **从AppGallery下载应用。** 它要求提供只有HUAWEI真机才有的证书。HUAWEI ID可以登录，应用可以通过Onemony安装 `.hap` 文件。
 - **通话和短信、蓝牙、NFC、定位、指纹识别和振动。**
-- **选择Wi-Fi网络。** HarmonyOS使用切换时Android所连接的网络。
+- **选择网络。** HarmonyOS继续使用切换时手机所连接的Wi-Fi。移动数据和需要用户名的Wi-Fi（802.1X）无法保留，因此请先连接Wi-Fi。
 - **设备端AI。** 系统中有HUAWEI的助手，但设备端模型需要HUAWEI自己的芯片。
 - **其他机型的固件。** 目前只测试过Pura 70 Pro+和MateBook Pro。
 

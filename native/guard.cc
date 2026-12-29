@@ -4,6 +4,7 @@
 //   as UID GROUPS LOG PROGRAM ...    runs a program with an app's rights and none of root's; what it says goes to LOG, opened with those rights too ("-": to where this one's goes)
 //   cell ROOT RUN        tells HarmonyOS about the battery, which Android did before (Main.java, battery()); run with the app's rights
 //   fresh ROOT RUN       what a run of HarmonyOS leaves of its sockets, parameters and helper goes, before the next one; with the app's rights
+//   net                  Android's framework closes the network to every app that is not in front, and what it has said last goes on without it: that ends here. It says so anew when it starts again
 //   enter PROGRAM ...            runs a program with the mounts of Android's first process, not those of the app that asked
 //   devices              what it would listen to
 #include "guard.h"
@@ -11,6 +12,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <grp.h>
+#include <linux/bpf.h>
 #include <linux/input.h>
 #include <poll.h>
 #include <sched.h>
@@ -129,5 +131,9 @@ static int cell(int n,char**a){ if(n!=4)return 2; char d[512],u[512],was[2048]="
 static void empty(const char*d,int deep){ DIR*o=opendir(d); if(!o)return; while(dirent*e=readdir(o)){ if(!strcmp(e->d_name,".")||!strcmp(e->d_name,".."))continue; if(unlinkat(dirfd(o),e->d_name,0)&&deep<8){ char p[700]; if(snprintf(p,sizeof p,"%s/%s",d,e->d_name)<(int)sizeof p){ empty(p,deep+1); unlinkat(dirfd(o),e->d_name,AT_REMOVEDIR); } } } closedir(o); }
 static int fresh(int n,char**a){ if(n!=4||getuid()<10000||*a[2]!='/'||*a[3]!='/')return 2; char p[600]; for(const char*x:LEFT){ snprintf(p,sizeof p,"%s/%s",a[2],x); empty(p,0); } snprintf(p,sizeof p,"%s/arena",a[3]); unlink(p); return 0; }
 static int enter(int n,char**a){ if(n<3)return 2; int f=open("/proc/1/ns/mnt",O_RDONLY|O_CLOEXEC); if(f<0||setns(f,CLONE_NEWNS))fprintf(stderr,"guard: the mounts of the first process: %s\n",strerror(errno)); if(chdir("/")){} execvp(a[2],a+2); fprintf(stderr,"guard: %s: %s\n",a[2],strerror(errno)); return 127; }
-int main(int n,char**a){ if(n>=3&&!strcmp(a[1],"guard")){ static Guard g; return g.run(a[2]); } if(n>=6&&!strcmp(a[1],"as"))return as(n,a); if(n>=2&&!strcmp(a[1],"cell"))return cell(n,a); if(n>=2&&!strcmp(a[1],"fresh"))return fresh(n,a); if(n>=3&&!strcmp(a[1],"enter"))return enter(n,a);
-  if(n==2&&!strcmp(a[1],"devices")){ static Dev d[24]; int k=devices(d,24); for(int i=0;i<k;i++)printf("%s%s%s%s %s\n",d[i].path,d[i].touch?" touch":"",d[i].volume?" volume":"",d[i].power?" power":"",d[i].name); return k?0:1; } fprintf(stderr,"guard guard DIR | as UID GROUPS LOG PROGRAM ... | cell ROOT RUN | enter PROGRAM ... | devices\n"); return 2; }
+// which of the framework's lists of apps count: one word for all of them (netd's maps, Android 13 and later; bpf_progs/netd.h, UID_RULES_CONFIGURATION_KEY). 0 is what it has before the framework has begun
+static int net(){ const char*path="/sys/fs/bpf/netd_shared/map_netd_configuration_map"; union bpf_attr b; memset(&b,0,sizeof b); b.pathname=(__u64)(uintptr_t)path; int f=(int)syscall(__NR_bpf,BPF_OBJ_GET,&b,sizeof b); if(f<0){ printf("the lists of apps cannot be opened: %s\n",strerror(errno)); return errno==ENOENT?0:1; }
+  __u32 key=0,was=0,none=0; memset(&b,0,sizeof b); b.map_fd=(__u32)f; b.key=(__u64)(uintptr_t)&key; b.value=(__u64)(uintptr_t)&was; if(syscall(__NR_bpf,BPF_MAP_LOOKUP_ELEM,&b,sizeof b)){ printf("the lists of apps cannot be read: %s\n",strerror(errno)); return 1; }
+  memset(&b,0,sizeof b); b.map_fd=(__u32)f; b.key=(__u64)(uintptr_t)&key; b.value=(__u64)(uintptr_t)&none; b.flags=BPF_ANY; if(was&&syscall(__NR_bpf,BPF_MAP_UPDATE_ELEM,&b,sizeof b)){ printf("the lists of apps cannot be changed: %s\n",strerror(errno)); return 1; } printf("Android's lists of apps no longer count (%#x)\n",was); return 0; }
+int main(int n,char**a){ if(n==2&&!strcmp(a[1],"net"))return net(); if(n>=3&&!strcmp(a[1],"guard")){ static Guard g; return g.run(a[2]); } if(n>=6&&!strcmp(a[1],"as"))return as(n,a); if(n>=2&&!strcmp(a[1],"cell"))return cell(n,a); if(n>=2&&!strcmp(a[1],"fresh"))return fresh(n,a); if(n>=3&&!strcmp(a[1],"enter"))return enter(n,a);
+  if(n==2&&!strcmp(a[1],"devices")){ static Dev d[24]; int k=devices(d,24); for(int i=0;i<k;i++)printf("%s%s%s%s %s\n",d[i].path,d[i].touch?" touch":"",d[i].volume?" volume":"",d[i].power?" power":"",d[i].name); return k?0:1; } fprintf(stderr,"guard guard DIR | as UID GROUPS LOG PROGRAM ... | cell ROOT RUN | net | enter PROGRAM ... | devices\n"); return 2; }

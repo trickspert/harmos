@@ -49,7 +49,7 @@ Onemony is built on [Droidmony](https://github.com/NarYuki/Droidmony) by NarYuki
 - **GPUs other than Adreno.** Phones with Mali, Immortalis, Xclipse or PowerVR cannot run HarmonyOS yet.
 - **Downloads from AppGallery.** It asks for a certificate that only HUAWEI's own devices carry. Signing in with a HUAWEI ID works, and `.hap` files can be installed from Onemony.
 - **Calls and SMS, Bluetooth, NFC, location, fingerprint and vibration.**
-- **A choice of Wi-Fi network.** HarmonyOS uses the connection Android had when it was handed the phone.
+- **A choice of network.** HarmonyOS stays on the Wi-Fi the phone was on when it was handed over. Mobile data and networks with a user name (802.1X) are not kept, so connect to your Wi-Fi first.
 - **AI on the device.** HUAWEI's assistant is there, but its models on the device need HUAWEI's own chip.
 - **Other models.** Only the firmware of the Pura 70 Pro+ and the MateBook Pro has been tried.
 

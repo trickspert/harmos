@@ -6,3 +6,4 @@
 -keep class app.onemony.Host { public static void main(java.lang.String[]); }
 -keep class app.onemony.Sensors { public static void main(java.lang.String[]); }
 -keep class app.onemony.Standin { public static void main(java.lang.String[]); }
+-keep class app.onemony.Wifi { public static void main(java.lang.String[]); }

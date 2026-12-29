@@ -49,7 +49,7 @@ X
 # HarmonyOS' side: what Host.kt does, without a screen; and the two that answer in Android's place (Standin.kt)
 fake /system/bin/app_process64 <<'X'
 #!/bin/bash
-D=${!#}; W=${*: -2:1}; W=${W##*.}; if [ $W != Host ]; then while [ ! -f $D/stopped ]; do sleep 0.1; done; [ -z "$(pidof system_server)" ] || sleep 0.5; if [ "$(cat /mock/case)" = camera ] && [ $W = Sensors ]; then echo "java.lang.Error: no such service"; exit 1; fi
+D=${!#}; W=${*: -2:1}; W=${W##*.}; if [ $W != Host ]; then [ $W != Wifi ] || echo 1 > $D/air; while [ ! -f $D/stopped ]; do sleep 0.1; done; [ -z "$(pidof system_server)" ] || sleep 0.5; if [ "$(cat /mock/case)" = camera ] && [ $W = Sensors ]; then echo "java.lang.Error: no such service"; exit 1; fi
   case $W in Standin) echo 1 > $D/standing;; Sensors) echo 1 > $D/sensing;; esac; sleep 9999; fi
 p() { sed -n "s/^$1=//p" $D/plan; }; c=$(cat /mock/case); if [ $c = dark ]; then echo "no layer"; exit 1; fi; echo 1 > $D/host.armed; while [ ! -f $D/go ]; do sleep 0.1; done
 # what the run before has left goes, and the battery is told: both with the app's rights, which cannot look into root's folder
@@ -68,8 +68,8 @@ bad() { echo "BAD: $*"; echo "--- log"; cat $D/log $D/guard.log $D/host.log 2>/d
 is() { eval "$1" || bad "$1"; }; said() { cat $A/files/takeover/said 2>/dev/null; }
 go() { cp /src/app/src/main/assets/takeover.sh /tmp/t.sh; /system/bin/sh /tmp/t.sh start msh-pc; R=$?; }
 untouched() { is '[ -z "$(cat /orders)" ]'; is '[ -d /proc/$(cat /mock/ss) ]'; is '[ ! -f $D/stopped ]'; }
-begun() { is '[ $R = 0 ]'; is '[ -f $D/standing ]'; is '[ "$(wc -c < $D/camera.look)" = 19652 ]'; is 'grep -q "battery 77 %, 305 tenths" $D/log'; is 'grep -q ctl.stop=zygote /orders'; until_ 5 '[ -f $D/picture ]'; is '[ -z "$(pidof system_server)" ]'; }
-whole() { is 'grep -q "^== guard.log" $A/files/takeover/report && grep -q "Android.s framework is ended" $A/files/takeover/report'; until_ 40 '[ -f $D/done ]'; is '[ -d /proc/$(cat /mock/ss) ]'; is '[ "$(cat /prop/init.svc.zygote)" = running ]'; is '[ -z "$(for p in /proc/[0-9]*; do [ "$(stat -c %u $p 2>/dev/null)" = '$U' ] && echo $p; done)" ]'; is '[ "$(cat /sys/class/backlight/panel0-backlight/brightness)" = 900 ]'; is '[ "$(cat /sys/power/wake_unlock)" = onemony ]'; is '! grep -q powerctl /orders'; is '! pgrep -f "Standin|Sensors"'; }
+begun() { is '[ $R = 0 ]'; is '[ -f $D/standing ]'; is '[ -f $D/air ]'; is 'pgrep -f onemony.Wifi'; is '[ "$(wc -c < $D/camera.look)" = 19652 ]'; is 'grep -q "battery 77 %, 305 tenths" $D/log'; is 'grep -q ctl.stop=zygote /orders'; until_ 5 '[ -f $D/picture ]'; is '[ -z "$(pidof system_server)" ]'; }
+whole() { is 'grep -q "^== guard.log" $A/files/takeover/report && grep -q "Android.s framework is ended" $A/files/takeover/report'; until_ 40 '[ -f $D/done ]'; is '[ -d /proc/$(cat /mock/ss) ]'; is '[ "$(cat /prop/init.svc.zygote)" = running ]'; is '[ -z "$(for p in /proc/[0-9]*; do [ "$(stat -c %u $p 2>/dev/null)" = '$U' ] && echo $p; done)" ]'; is '[ "$(cat /sys/class/backlight/panel0-backlight/brightness)" = 900 ]'; is '[ "$(cat /sys/power/wake_unlock)" = onemony ]'; is '! grep -q powerctl /orders'; is '! pgrep -f "Standin|Sensors|Wifi"'; }
 case $CASE in
   keys) go; begun; R=$A/files/msh-pc; is '[ ! -e $R/run/arena ] && [ ! -e $R/root/dev/unix/socket/appspawn ]'; is '[ "$(cat $R/root/sys/class/power_supply/battery/capacity)" = 77 ]'; exec 23<>$A/files/msh-pc/root/dev/input/event0 24<>$A/files/msh-pc/root/dev/input/event1; is '[ "$(stat -c %u /proc/$(pgrep -x sleep -u '$U' | head -n 1))" = '$U' ]'; is '[ "$(cat /sys/power/wake_lock)" = onemony ]'
     ev 2 3 47 0; ev 2 3 57 5; ev 2 3 53 2048; ev 2 3 54 1024; ev 2 0 0 0; N=$(timeout 1 cat <&23 | od -An -v -tu2 -w24 | awk '{ print $9 "/" $10 "=" $11 }' | tr '\n' ' '); is '[ "$N" = "3/47=0 3/57=1 3/53=540 3/54=585 3/0=540 3/1=585 1/330=1 0/0=0 " ]'

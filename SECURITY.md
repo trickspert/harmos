@@ -10,6 +10,7 @@
 - An app of HarmonyOS, a HAP or an update package reaches something of Android that Onemony itself may not reach, or changes Onemony's own files.
 - Another Android app reads or changes a container or Onemony's settings.
 - Someone in the network gets Onemony to take a changed firmware or package.
+- A program of HarmonyOS, or any app on the phone, gets root through Onemony: through the script, the guard or what else runs as root ([docs/root.md](docs/root.md)).
 - The build or the release can be tampered with.
 
 **What does not**
@@ -20,13 +21,7 @@
 - All containers and all their processes run with the rights of the one app Onemony. HarmonyOS' own permissions and SELinux do not protect them from each other. Install nothing in a container that you would not trust with everything in it.
 - The security chip is software. Its keys lie in the app's files, protected by Android's sandbox, not by hardware.
 
-**Is an APK genuine?** Releases are signed with the certificate whose SHA-256 is
-
-```
-BA:FE:00:34:11:29:CB:9E:5A:88:29:D2:92:98:B9:EA:DC:49:93:22:EF:5C:E5:31:9B:37:C3:40:6A:CB:4F:2B
-```
-
-`apksigner verify --print-certs onemony-VERSION.apk` shows it. `gh attestation verify onemony-VERSION.apk --repo trickspert/harmos` says from which commit GitHub built the file.
+**Is an APK genuine?** There is no signed release of Onemony yet; the SHA-256 of its certificate will stand here with the first one. It is another one than Droidmony's. Until then, build it yourself.
 
 ---
 
@@ -40,6 +35,7 @@ BA:FE:00:34:11:29:CB:9E:5A:88:29:D2:92:98:B9:EA:DC:49:93:22:EF:5C:E5:31:9B:37:C3
 - HarmonyOSのアプリ、HAP、アップデートパッケージが、Onemonyに許されていないAndroidの機能やデータに届く。または、Onemony自身のファイルを書き換えられる。
 - ほかのAndroidアプリが、コンテナやOnemonyの設定を読んだり変えたりできる。
 - 通信経路にいる人が、改ざんしたファームウェアやパッケージをOnemonyに渡せる。
+- HarmonyOSのプログラムやスマホのアプリが、Onemonyのスクリプトや、rootで動くそのほかのプログラムを通じてroot権限を得られる（[docs/root.md](docs/root.md)）。
 - ビルドやリリースを改ざんできる。
 
 **扱わないもの**
@@ -50,7 +46,7 @@ BA:FE:00:34:11:29:CB:9E:5A:88:29:D2:92:98:B9:EA:DC:49:93:22:EF:5C:E5:31:9B:37:C3
 - すべてのコンテナとそのプロセスは、Onemonyという1つのアプリの権限で動きます。HarmonyOSの権限管理やSELinuxでは、コンテナやアプリをお互いから守れません。信用できないアプリをコンテナに入れないでください。
 - セキュリティチップはソフトウェアで再現しています。鍵はアプリのファイルとして保存され、ハードウェアではなくAndroidのサンドボックスで守られます。
 
-**APKが本物か確かめるには。** リリースは、上に書いたSHA-256の証明書で署名しています。`apksigner verify --print-certs` で確認できます。`gh attestation verify` を使うと、GitHubがどのコミットからビルドしたかも分かります。
+**APKが本物か確かめるには。** 署名済みのOnemonyのリリースはまだありません。最初のリリースのときに、証明書のSHA-256をここに載せます。Droidmonyの証明書とは別のものです。それまでは自分でビルドしてください。
 
 ---
 
@@ -64,6 +60,7 @@ BA:FE:00:34:11:29:CB:9E:5A:88:29:D2:92:98:B9:EA:DC:49:93:22:EF:5C:E5:31:9B:37:C3
 - HarmonyOS的应用、HAP或更新包能够访问Onemony本身无权访问的Android功能或数据，或者能够修改Onemony自身的文件。
 - 其他Android应用能够读取或修改容器或Onemony的设置。
 - 处于网络通信路径上的人能够让Onemony接受被篡改的固件或软件包。
+- HarmonyOS的程序或手机上的任何应用能够通过Onemony的脚本或其他以root运行的程序获得root权限（[docs/root.md](docs/root.md)）。
 - 构建或发布过程可以被篡改。
 
 **不属于安全漏洞的情况**
@@ -74,4 +71,4 @@ BA:FE:00:34:11:29:CB:9E:5A:88:29:D2:92:98:B9:EA:DC:49:93:22:EF:5C:E5:31:9B:37:C3
 - 所有容器及其进程都以Onemony这一个应用的权限运行。HarmonyOS的权限管理和SELinux无法使容器或应用彼此隔离。请不要在容器中安装不信任的应用。
 - 安全芯片由软件实现。密钥保存在应用的文件中，由Android的沙盒而不是硬件保护。
 
-**如何确认APK是真的。** 正式版本使用上文所列SHA-256对应的证书签名，可以用`apksigner verify --print-certs`确认。用`gh attestation verify`还可以查看GitHub是从哪个提交构建的。
+**如何确认APK是真的。** 目前还没有签名的Onemony正式版本。首个版本发布时，证书的SHA-256会列在这里，它与Droidmony的证书不同。在此之前请自行构建。

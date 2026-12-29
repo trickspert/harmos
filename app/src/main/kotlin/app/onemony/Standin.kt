@@ -50,7 +50,8 @@ object Standin {
         Place("scheduling_policy", "android.os.ISchedulingPolicyService") { n, d, r -> if (n != "requestPriority" || !ours(Binder.getCallingUid())) false else { d.readInt(); val tid = d.readInt(); val prio = d.readInt()
             try { if (prio in 1..3) Process::class.java.getMethod("setThreadScheduler", Int::class.java, Int::class.java, Int::class.java).invoke(null, tid, FIFO, prio) } catch (e: ReflectiveOperationException) { said("no place in time for $tid: ${e.cause ?: e}") }
             r.ok().writeInt(YES); true } },
-        Place("package_native", "android.content.pm.IPackageManagerNative"),
+        // one name for each user, if an empty one: media.metrics takes the first without looking whether there is any, and crashes
+        Place("package_native", "android.content.pm.IPackageManagerNative") { n, d, r -> if (n != "getNamesForUids") false else { r.ok().writeStringArray(Array(d.createIntArray()?.size ?: 0) { "" }); true } },
         // only when Sensors, below, cannot give the real one: a camera's driver waits for it without end, so it gets an error at once
         Place("android.frameworks.sensorservice.ISensorManager/default", "android.frameworks.sensorservice.ISensorManager") { _, _, r -> val c = Class.forName("android.os.ServiceSpecificException"); r.writeException(c.getConstructor(Int::class.java, String::class.java).newInstance(1, "no sensors") as Exception); true },
     )

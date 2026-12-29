@@ -49,7 +49,7 @@ Onemonyは、NarYukiの[Droidmony](https://github.com/NarYuki/Droidmony)をも�
 - **Adreno以外のGPU。** Mali、Immortalis、Xclipse、PowerVRを積んだスマホではまだ動きません。
 - **AppGalleryからのダウンロード。** HUAWEIの実機だけが持つ証明書を求められます。HUAWEI IDのログインはできます。アプリは `.hap` ファイルをOnemonyからインストールできます。
 - **通話とSMS、Bluetooth、NFC、位置情報、指紋認証、振動。**
-- **Wi-Fiの選択。** 切り替えたときにAndroidがつながっていた接続を使います。
+- **ネットワークの選択。** 切り替えたときにつながっていたWi-Fiを、そのまま使います。モバイルデータと、ユーザー名でログインするWi-Fi（802.1X）は引き継げません。先にWi-Fiへ接続しておいてください。
 - **端末上のAI。** HUAWEIのアシスタントは入っていますが、端末上のモデルにはHUAWEI製のチップが必要です。
 - **ほかの機種のファームウェア。** 試したのはPura 70 Pro+とMateBook Proだけです。
 
