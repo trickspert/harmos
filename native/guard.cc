@@ -77,7 +77,7 @@ static int devices(Dev*o,int most){ int n=0,best=-1,mark=-1; for(int i=0;i<64&&n
 // ---- the guard ----
 // out of Android's reach and out of the way: what keeps the way back open is ended last
 static void aside(){ char me[16]; snprintf(me,sizeof me,"%d",(int)getpid()); over("/sys/fs/cgroup/cgroup.procs",me); over("/proc/self/oom_score_adj","-1000"); setpriority(PRIO_PROCESS,0,-10); }
-struct Guard { char D[256]; Dev d[24]; int n=0,touch=-1,keys=-1,host=-1; long pid=0; Chord c; Fingers f; Judge j; pid_t way=-1; ms_t begun=0,back=0; bool stopped=false,asleep=false,told=false,touched=false; char sf[92]={}; unsigned heard=0;
+struct Guard { char D[256]; Dev d[24]; int n=0,touch=-1,keys=-1,host=-1; long pid=0; Chord c; Fingers f; Judge j; pid_t way=-1,on=-1; ms_t begun=0,back=0; bool stopped=false,going=false,asleep=false,told=false,touched=false; char sf[92]={}; unsigned heard=0;
   Path in(const char*x)const{ char b[400]; snprintf(b,sizeof b,"%s/%s",D,x); Path p(""); snprintf(p.p,sizeof p.p,"%s",b); return p; }
   bool plan(const char*k,char*v,size_t n)const{ FILE*f=fopen(in("plan"),"r"); if(!f)return false; char l[600]; const size_t m=strlen(k); bool ok=false; while(!ok&&fgets(l,sizeof l,f))if(!strncmp(l,k,m)&&l[m]=='='){ l[strcspn(l,"\r\n")]=0; snprintf(v,n,"%s",l+m+1); ok=true; } fclose(f); return ok; }
   int planned(const char*k){ char v[64]; return plan(k,v,sizeof v)?atoi(v):0; }
@@ -89,7 +89,9 @@ struct Guard { char D[256]; Dev d[24]; int n=0,touch=-1,keys=-1,host=-1; long pi
   // feeding: an open file starts the watchdog's clock, "V" before the end tells it that nobody needs to be watched any more. Said again and again, as something may open it anew
   void feed(){ FILE*l=fopen(in("dogs"),"r"); if(!l)return; char p[128]; while(fgets(p,sizeof p,l)){ p[strcspn(p,"\r\n")]=0; if(strncmp(p,"/dev/",5)||strstr(p,".."))continue; int w=open(Path(p),O_WRONLY|O_CLOEXEC|O_NONBLOCK); if(w<0)continue; if(write(w,"V",1)!=1&&!told){ told=true; say("%s does not take what it is fed: %s",p,strerror(errno)); } close(w); } fclose(l); }
   void restart(const char*why){ say("the phone is restarted: %s",why); over(in("last"),"restart"); sync(); order("sys.powerctl","reboot,onemony"); if(*TOP)exit(9); sleep(15); over("/proc/sysrq-trigger","b"); sleep(5); }
-  void home(const char*why){ if(way>=0||back)return; back=now(); say("back to Android: %s",why); hush(); f.leave(at(),[&](const Ev*e,int n){ send(touch,e,n); }); way=fork(); if(!way){ setsid(); char s[300]; snprintf(s,sizeof s,"%s/takeover.sh",D); execl(*TOP?"/bin/sh":"/system/bin/sh","sh",s,"back",why,(char*)nullptr); _exit(127); } if(way<0)restart("the way back could not be started"); }
+  void home(const char*why){ if(way>=0||back)return; back=now(); say("back to Android: %s",why); hush(); f.leave(at(),[&](const Ev*e,int n){ send(touch,e,n); }); if(on>0){ kill(-on,SIGKILL); kill(on,SIGKILL); waitpid(on,nullptr,0); on=0; } way=script("back",why); if(way<0)restart("the way back could not be started"); }
+  // in a session of its own, for Android's init ends a service with its whole process group, and every app is in zygote's: a root shell that an app has opened dies in the instant in which the framework is ended
+  pid_t script(const char*what,const char*why)const{ const pid_t p=fork(); if(!p){ setsid(); char s[300]; snprintf(s,sizeof s,"%s/takeover.sh",D); execl(*TOP?"/bin/sh":"/system/bin/sh","sh",s,what,why,(char*)nullptr); _exit(127); } return p; }
   Seen see(){ Seen s; if(host>=0){ pollfd q={host,POLLIN,0}; s.host=poll(&q,1,0)<=0; } else if(pid>0)s.host=kill((pid_t)pid,0)==0||errno==EPERM; s.picture=there(in("picture")); s.ready=there(in("ready"))||touched; char v[92]; property("init.svc_debug_pid.surfaceflinger",v); s.compositor=!*sf||!strcmp(sf,v); s.heat=(int)number(Path("/sys/class/power_supply/battery/temp"),0); s.level=(int)number(Path("/sys/class/power_supply/battery/capacity"),100); char c[32]; text(Path("/sys/class/power_supply/battery/status"),c,sizeof c); s.charging=!strcmp(c,"Charging")||!strcmp(c,"Full"); return s; }
   int run(const char*dir){ snprintf(D,sizeof D,"%s",dir); signal(SIGPIPE,SIG_IGN); signal(SIGHUP,SIG_IGN); aside(); n=devices(d,24); bool v=false,p=false,t=false; for(int i=0;i<n;i++){ say("%s \"%s\"%s%s%s",d[i].path,d[i].name,d[i].touch?" touch":"",d[i].volume?" volume":"",d[i].power?" power":""); v|=d[i].volume; p|=d[i].power; if(d[i].touch){ t=true; f.p=d[i].p; } }
     f.p.w=planned("width"); f.p.h=planned("height"); f.p.turn=planned("turn")&3; if(!v||!t||f.p.w<=0||f.p.h<=0){ say("not armed: %s",!v?"no volume keys found, so there would be no way back":!t?"no touch panel found":"the plan has no size"); return 3; } if(!p)say("no power key found: the two volume keys, held for five seconds, go back");
@@ -100,15 +102,16 @@ struct Guard { char D[256]; Dev d[24]; int n=0,touch=-1,keys=-1,host=-1; long pi
 #ifdef SYS_pidfd_open
         if(pid>0)host=(int)syscall(SYS_pidfd_open,(pid_t)pid,0);
 #endif
-        for(int i=0;i<n;i++)ioctl(d[i].fd,EVIOCGRAB,1); say("Android's framework is down; HarmonyOS' side is process %ld",pid); }
+        for(int i=0;i<n;i++)ioctl(d[i].fd,EVIOCGRAB,1); say("Android's framework is ended; HarmonyOS' side is process %ld",pid); on=script("on",nullptr); if(on<0)home("HarmonyOS' start could not go on"); }
       for(int i=0;i<n;i++){ if(q[i].revents&(POLLHUP|POLLERR|POLLNVAL)&&!(q[i].revents&POLLIN)){ if(d[i].fd>=0){ say("%s is gone",d[i].path); close(d[i].fd); d[i].fd=-1; } continue; } if(!(q[i].revents&POLLIN))continue; Ev e[64]; ssize_t r=read(d[i].fd,e,sizeof e); if(r==0||(r<0&&errno!=EAGAIN&&errno!=EINTR)){ close(d[i].fd); d[i].fd=-1; continue; } for(int k=0;k<(int)(r/(ssize_t)sizeof(Ev));k++){ const Ev&x=e[k];
           if(x.type==E_KEY&&x.code>=K_DOWN&&x.code<=K_POWER&&x.value!=2){ const bool was=c.taken; c.press(x.code,x.value,T); if(c.taken&&!was)hush(); if(stopped&&!back&&!c.taken&&!was)key(x.code,x.value); }
           else if(d[i].touch&&stopped&&!back&&!asleep)f.one(x,[&](const Ev*o,int m){ if(!touched&&there(in("picture")))touched=true; send(touch,o,m); }); } }
       if(c.due(T)){ if(stopped)home("the keys were held"); else { over(in("stop"),"the keys were held"); say("the keys were held before Android was stopped: called off"); } }
       if(T-looked>=500){ looked=T; const bool a=there(in("asleep")); if(a&&!asleep)f.leave(at(),[&](const Ev*e,int n){ send(touch,e,n); }); asleep=a; char w[200];
-        if(there(in("done"))){ say("done"); return 0; } if(!stopped){ if(T-asked>120000){ say("nobody came: ends"); return 4; } continue; }
+        if(there(in("done"))){ say("done"); return 0; } if(!stopped){ if(T-asked>180000){ over(in("end"),"1"); say("nobody came: ends"); return 4; } continue; }
+        if(!going&&there(in("go"))){ going=true; begun=T; say("HarmonyOS begins"); } if(on>0){ int st=0; if(waitpid(on,&st,WNOHANG)==on){ on=0; if(!going&&!there(in("go")))say("the start has ended before HarmonyOS began: %d",st); } }
         const bool android=there(in("android")); if(T-held>=10000){ held=T; over("/sys/power/wake_lock","onemony"); } if(!android){ if(T-fed>=2000){ fed=T; feed(); } char z[92]; property("init.svc.zygote",z); if(!strcmp(z,"running")&&!there(in("android")))order("ctl.stop","zygote"); property("init.svc.zygote_secondary",z); if(!strcmp(z,"running")&&!there(in("android")))order("ctl.stop","zygote_secondary"); }
-        if(!back){ if(text(in("ask"),w,sizeof w)>=0)home(*w?w:"it was asked for"); else if(const char*y=j.why(see(),T-begun))home(y); }
+        if(!back){ if(text(in("ask"),w,sizeof w)>=0)home(*w?w:"it was asked for"); else if(const char*y=going||there(in("go"))?j.why(see(),T-begun):j.early(see(),T-begun,on>0))home(y); }
         else { int st; if(way>0&&waitpid(way,&st,WNOHANG)==way){ way=0; if(!there(in("done")))restart("the way back has failed"); } if(T-back>(planned("limit.back")>0?planned("limit.back"):240)*1000ll)restart("the way back takes too long"); } } } }
 };
 

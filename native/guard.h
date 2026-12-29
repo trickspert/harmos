@@ -40,7 +40,9 @@ private: int again=0;
 
 // ---- when it is given up ----
 struct Seen { bool host=true,picture=false,ready=false,compositor=true; int heat=0,level=100; bool charging=false; };   // heat: the battery's, in tenths of a degree
-struct Judge { enum { PICTURE=240, READY=900, HOT=480, HOT_FOR=10, EMPTY=3 }; ms_t hot=-1;
+struct Judge { enum { BEGIN=60, PICTURE=240, READY=900, HOT=480, HOT_FOR=10, EMPTY=3 }; ms_t hot=-1;
   // ready: also when someone touches it, because HarmonyOS' own setup guide may take as long as it likes. `t`: milliseconds since HarmonyOS was started in Android's place; null: go on
   const char*why(const Seen&s,ms_t t){ if(!s.host)return "HarmonyOS' side has ended"; if(!s.compositor)return "Android's compositor has started anew"; if(s.heat<HOT)hot=-1; else if(hot<0)hot=t; if(hot>=0&&t-hot>=HOT_FOR*1000)return "the battery is too hot"; if(s.level<=EMPTY&&!s.charging)return "the battery is empty";
-    if(!s.picture&&t>PICTURE*1000)return "HarmonyOS has shown no picture"; if(!s.ready&&t>READY*1000)return "HarmonyOS did not come to its home screen"; return nullptr; } };
+    if(!s.picture&&t>PICTURE*1000)return "HarmonyOS has shown no picture"; if(!s.ready&&t>READY*1000)return "HarmonyOS did not come to its home screen"; return nullptr; }
+  // between Android's end and HarmonyOS' beginning, which takes some seconds; `at`: takeover.sh is still at it, `t`: since Android's end
+  const char*early(const Seen&s,ms_t t,bool at){ if(const char*y=why(s,0))return y; return !at?"HarmonyOS was never started: its start broke off":t>BEGIN*1000?"HarmonyOS was never started: its start takes too long":nullptr; } };

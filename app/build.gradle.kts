@@ -3,7 +3,7 @@ val out = rootDir.resolve("build")
 android {
     namespace = "app.onemony"
     compileSdk { version = release(37) { minorApiLevel = 1 } }
-    defaultConfig { applicationId = "app.onemony"; minSdk = 31; targetSdk = 36; versionCode = 2; versionName = "0.2.0"; ndk { abiFilters += "arm64-v8a" } }
+    defaultConfig { applicationId = "app.onemony"; minSdk = 31; targetSdk = 36; versionCode = 3; versionName = "0.2.1"; ndk { abiFilters += "arm64-v8a" } }
     // the key the app on the phone was signed with: with another one Android would want it removed first, and HarmonyOS' data with it. build.sh sets these
     signingConfigs { create("own") { val pass = System.getenv("ONEMONY_KEY_PASS") ?: "android"; storeFile = file(System.getenv("ONEMONY_KEY") ?: out.resolve("debug.jks").path); storePassword = pass; keyPassword = pass; keyAlias = System.getenv("ONEMONY_KEY_ALIAS") ?: "msh" } }
     buildTypes { configureEach { signingConfig = signingConfigs["own"]; isMinifyEnabled = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "keep.pro") } }

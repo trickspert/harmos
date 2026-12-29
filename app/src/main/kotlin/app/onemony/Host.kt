@@ -92,8 +92,9 @@ object Host {
         val starting = plan["text.starting"] ?: ""; val keys = plan["text.keys"] ?: ""; val again = plan["text.again"] ?: ""; val leaving = plan["text.leaving"] ?: ""; veil.draw(starting, keys, -1f)
         val under = layer("HarmonyOS", Int.MAX_VALUE - 1, w, h); Main.guest(num("uid")); Main.deaf(num("mic") == 0); Main.cameras(File(dir, "camera.look").path); if (num("pc") == 1) Main.lies(num("turn") * 90); if (!Main.layer(under, w, h, hz, dpi)) Main.surface(Surface(under), w, h, hz, dpi); Main.unseen(true)
         mark("host.armed"); log("the screen is taken: ${w}x$h, $hz Hz, $dpi dots an inch")
-        while (!at("go")) { if (at("end")) return; veil.draw(starting, keys, -1f); Thread.sleep(16) }
-        small("cell") // the battery, which Android told until now
+        while (!at("go") && !at("end")) { veil.draw(starting, keys, -1f); Thread.sleep(16) }
+        if (!at("stopped")) return // it was called off, Android is still there
+        if (!at("end")) { log("HarmonyOS may begin"); small("cell") } // the battery, which Android told until now
         var quick = 0; var first = true
         while (!at("end")) { val t = SystemClock.elapsedRealtime(); val from = File(runs, "kmsg").length(); val drawn = driver.length(); begin(); val end = follow(veil, if (first) starting else again, keys, from, drawn); first = false; if (at("end")) break
             log("HarmonyOS has ended${end?.let { " with $it" } ?: ""}"); quiet(); Main.forget(); light(true); File(dir, "asleep").delete(); if (end == 43) { mark("ask", "HarmonyOS was switched off"); break }
@@ -112,7 +113,7 @@ object Host {
         return null }
 
     /** Android comes back: HarmonyOS switches itself off as with its own power menu, and the ring stays over all of it until Android's home screen stands. */
-    private fun leave(veil: Veil, text: String) { light(true); veil.alpha(1f); val off = Thread { try { val p = init; if (p != null && p.isAlive && Main.frames() > 0) { val l = runtime("hilog.log", root.path, "/system/bin/hilog", "hilog", "-x"); if (!l.waitFor(3, TimeUnit.SECONDS)) l.destroyForcibly(); runtime("off.log", root.path, "/system/bin/reboot", "reboot", "shutdown"); p.waitFor(8, TimeUnit.SECONDS) } } catch (e: Exception) { log("$e") }; quiet(); mark("ended") }.apply { start() }
+    private fun leave(veil: Veil, text: String) { light(true); veil.alpha(1f); val off = Thread { try { val p = init; if (p != null && p.isAlive) { val l = runtime("hilog.log", root.path, "/system/bin/hilog", "hilog", "-x"); if (!l.waitFor(3, TimeUnit.SECONDS)) l.destroyForcibly(); if (Main.frames() > 0) { runtime("off.log", root.path, "/system/bin/reboot", "reboot", "shutdown"); p.waitFor(8, TimeUnit.SECONDS) } } } catch (e: Exception) { log("$e") }; quiet(); mark("ended") }.apply { start() }
         val t = SystemClock.elapsedRealtime(); while ((off.isAlive || !at("home")) && SystemClock.elapsedRealtime() - t < 200000) { veil.draw(text, "", -1f); Thread.sleep(16) }
         for (i in 10 downTo 0) { veil.alpha(i / 10f); Thread.sleep(30) } }
 }

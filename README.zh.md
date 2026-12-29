@@ -25,7 +25,7 @@ Onemony把您的手机交给HUAWEI原版的HarmonyOS 7。它会结束Android的�
 
 Onemony以NarYuki的[Droidmony](https://github.com/NarYuki/Droidmony)为基础。Droidmony把HarmonyOS作为应用运行在窗口中。如果您的手机没有root权限，请使用Droidmony。
 
-> **仍在开发中。** 手机的切换目前只在模拟环境中试过，尚未在真机上确认。请先备份。目前仅支持搭载Snapdragon芯片的手机。
+> **仍在开发中。** 在Galaxy S25 Ultra上，切换手机和返回Android已经确认可用；HarmonyOS取代Android启动，尚未在真机上确认。请先备份。目前仅支持搭载Snapdragon芯片的手机。
 
 ## 功能
 

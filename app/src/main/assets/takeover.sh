@@ -3,6 +3,7 @@
 # start: ends Android's framework (zygote, system_server, every app, One UI) and starts HarmonyOS on the bare compositor. What is below stays: kernel, drivers, the compositor, the key store, the volumes.
 # Nothing is flashed, no partition is mounted or written to, no setting that outlives a restart of the phone is changed. So a restart is always a way back, and what fails here ends in one.
 # report: gives the app the logs of the last run, which only root can read. The app asks for it after the phone was restarted by hand.
+# on: the second half of start. Only the guard calls it: a root shell that an app has opened dies together with Android's framework, the guard does not.
 # back: ends HarmonyOS and starts the framework again. The guard (native/guard.cc) calls it when the three keys are held or something is wrong.
 # The order of the steps and Samsung's watchdog were measured on a Galaxy S25 Ultra by asoft-ios-android (MIT, github.com/alpersamur3/asoft-ios-android); the code is our own.
 # It runs as root: whatever it removes is named in full, never through a variable. tests/takeover.sh tries it on a computer
@@ -12,6 +13,7 @@ refuse() { say "refused: $*"; tell "refused $*"; exit 3; }
 prop() { getprop "$1"; }
 order() { setprop "$1" "$2" > /dev/null 2>&1; }
 num() { case $1 in ''|*[!0-9]*) return 1;; esac; }
+CTL=$(printf '\001-\010\013-\037')   # all control characters but tab and newline, as they are: Android's tr takes "-" for a letter when the ends of a range are written as numbers
 first() { head -n 1 "$1" 2> /dev/null; }
 before() { sed -n "s/^\[$1\]: \[\(.*\)\]\$/\1/p" "$D/props" 2> /dev/null | head -n 1; }          # a property as it was when Android was whole
 ran() { [ "$(before "init.svc.$1")" = running ]; }
@@ -21,12 +23,14 @@ plan() { sed -n "s/^$1=//p" "$D/plan" 2> /dev/null | head -n 1; }
 # the app reads there what came of it. Written with its own rights, because root does not write into a folder that belongs to an app
 look() { rm -f /data/local/onemony/camera.look; [ "$(plan camera)" = 1 ] || return 0; timeout 5 "$G" as "$APPUID" "$GROUPS_" - /system/bin/head -c 19653 "$APP/files/camera.look" < /dev/null > "$D/camera.look" 2> /dev/null; [ "$(wc -c < "$D/camera.look")" = 19652 ] || { rm -f /data/local/onemony/camera.look; say "no colours for the camera: HarmonyOS has none"; }; }   # the colours of its pictures; without them HarmonyOS sees no camera (native/camera.cc)
 give() { "$G" as "$APPUID" "$GROUPS_" - /system/bin/sh -c "mkdir -p '$APP/files/takeover' && cat > '$APP/files/takeover/$1'"; }
-tell() { [ -n "$APPUID" ] && [ -x "$G" ] || return 0; printf '%s\n' "$*" | tr -d '\000-\011\013-\037' | give said; report; }
+tell() { [ -n "$APPUID" ] && [ -x "$G" ] || return 0; printf '%s\n' "$*" | tr -d "$CTL\\000" | give said; report; }
 # what everybody has written in the last run, for the app's page of logs and for whoever is to find a fault in it
-report() { for f in log guard.log host.log standin.log sensors.log wifi.log; do echo "== $f"; tail -n 400 "$D/$f" 2> /dev/null | tail -c 60000; done | tr -d '\000-\010\013-\037' | give report; }
+report() { for f in log guard.log host.log standin.log sensors.log wifi.log android.log; do echo "== $f"; tail -n 400 "$D/$f" 2> /dev/null | tail -c 60000; done | tr -d "$CTL\\000" | give report; }
+# what Android's own services and its kernel complained of while HarmonyOS had the phone: the graphics memory, the GPU, refused rights. Nothing of the Wi-Fi's, which names networks
+heard() { { timeout 8 logcat -d -v time ${SINCE:+-T "$SINCE"} wpa_supplicant:S wificond:S hostapd:S '*:W' 2>&1 | tail -n 300; echo "-- kernel"; dmesg 2> /dev/null | grep -iE 'kgsl|adreno|gmu|avc: *denied|out of memory|lowmem|libmsh|guard' | tail -n 90; } > "$D/android.log"; }
 
 who() { # the app as Android knows it, not as it describes itself. Without the framework nobody can be asked: then it is the one from the start
-  APK=; [ -z "$(pidof system_server)" ] || APK=$(timeout 10 pm path $PKG 2> /dev/null | sed -n 's/^package:\(.*\/base\.apk\)$/\1/p' | head -n 1); [ -n "$APK" ] || APK=$(first "$D/apk")
+  APK=; [ "$1" = told ] || [ -z "$(pidof system_server)" ] || APK=$(timeout 10 pm path $PKG 2> /dev/null | sed -n 's/^package:\(.*\/base\.apk\)$/\1/p' | head -n 1); [ -n "$APK" ] || APK=$(first "$D/apk")
   case $APK in */../*|*[!A-Za-z0-9._/=~+-]*|'') echo "Onemony ($PKG) is not installed" >&2; return 1;; esac
   LIB=${APK%/base.apk}/lib/arm64; APP=/data/user/0/$PKG; APPUID=$(stat -L -c %u "$APP" 2> /dev/null); num "$APPUID" && [ "$APPUID" -ge 10000 ] || { APPUID=; echo "Onemony's folder is not there" >&2; return 1; }
   GROUPS_=3003,9997,$((APPUID % 100000 + 40000)); }
@@ -51,12 +55,12 @@ take() { # the app's plan, line by line and only what it may say. 1: there is no
   P=$APP/files/takeover/plan; [ -f "$P" ] && [ ! -L "$P" ] || return 1; N=$(date +%s); A=$(sed -n 's/^at=\([0-9]\{1,12\}\)$/\1/p' "$P" | head -n 1); num "$A" && [ $((N - A)) -lt 300 ] && [ $((A - N)) -lt 60 ] && [ "$A" != "$(first "$D/taken")" ] || return 1
   : > "$D/plan"; for k in width height hz dpi turn secure pc camera mic; do v=$(sed -n "s/^$k=\([0-9]\{1,5\}\)\$/\1/p" "$P" | head -n 1); num "$v" || { echo "the plan has no $k" >&2; return 2; }; echo "$k=$v" >> "$D/plan"; done
   ID=$(sed -n 's/^id=\([a-z0-9][a-z0-9-]\{0,30\}\)$/\1/p' "$P" | head -n 1); [ -n "$ID" ] || { echo "the plan names no container" >&2; return 2; }; ROOT=$APP/files/$ID/root; [ -d "$ROOT/system/bin" ] || { echo "container $ID is not there" >&2; return 2; }
-  for k in starting keys leaving again; do v=$(sed -n "s/^text\.$k=//p" "$P" | head -n 1 | tr -d '\000-\037' | cut -c1-240); echo "text.$k=$v" >> "$D/plan"; done
+  for k in starting keys leaving again; do v=$(sed -n "s/^text\.$k=//p" "$P" | head -n 1 | tr -d "$CTL\\000" | cut -c1-240); echo "text.$k=$v" >> "$D/plan"; done
   { echo "id=$ID"; echo "root=$ROOT"; echo "run=$APP/files/$ID/run"; echo "touch=$ROOT/dev/input/event0"; echo "keys=$ROOT/dev/input/event1"; echo "runtime=$LIB/libmsh.so"; echo "guard=$G"; echo "tool=$LIB/libguard.so"; echo "uid=$APPUID"; echo "groups=$GROUPS_"; } >> "$D/plan"; echo "$A" > "$D/taken"; }
 
 clean() { # the marks of the run before
   rm -f /data/local/onemony/guard.armed /data/local/onemony/host.armed /data/local/onemony/stopped /data/local/onemony/go /data/local/onemony/android /data/local/onemony/end /data/local/onemony/ended /data/local/onemony/ask /data/local/onemony/stop /data/local/onemony/done
-  rm -f /data/local/onemony/home /data/local/onemony/picture /data/local/onemony/ready /data/local/onemony/asleep /data/local/onemony/host.pid /data/local/onemony/guard.pid /data/local/onemony/last /data/local/onemony/why /data/local/onemony/standing /data/local/onemony/sensing /data/local/onemony/nosense /data/local/onemony/standin.pid /data/local/onemony/sensors.pid /data/local/onemony/wifi.pid /data/local/onemony/air; [ ! -d /data/local/onemony/back.lock ] || rmdir /data/local/onemony/back.lock; }
+  rm -f /data/local/onemony/home /data/local/onemony/picture /data/local/onemony/ready /data/local/onemony/asleep /data/local/onemony/host.pid /data/local/onemony/guard.pid /data/local/onemony/last /data/local/onemony/why /data/local/onemony/standing /data/local/onemony/sensing /data/local/onemony/nosense /data/local/onemony/standin.pid /data/local/onemony/sensors.pid /data/local/onemony/wifi.pid /data/local/onemony/air /data/local/onemony/since /data/local/onemony/android.log; [ ! -d /data/local/onemony/back.lock ] || rmdir /data/local/onemony/back.lock; }
 drop() { for f in ${*:-host guard standin sensors wifi}; do p=$(first "$D/$f.pid"); if alive "$p" && tr '\0' ' ' < "/proc/$p/cmdline" 2> /dev/null | grep -q -e "$PKG.Host" -e "$PKG.Standin" -e "$PKG.Sensors" -e "$PKG.Wifi" -e "$G"; then kill -9 "$p" 2> /dev/null; fi; done; }
 call_off() { say "called off, Android was not touched: $*"; drop; clean; echo onemony > /sys/power/wake_unlock 2> /dev/null; tell "refused $*"; exit 4; }
 
@@ -76,7 +80,7 @@ start() {
   # what system_server keeps awake: Samsung's kernel restarts the phone 100 seconds after nobody has said that all is well
   { echo /dev/watchdog; echo /dev/softdog; for p in $(pidof system_server); do ls -l "/proc/$p/fd" | sed -n 's/^.* -> //p'; done 2> /dev/null | grep -E '^/dev/(watchdog|softdog)[0-9]*$'; } | sort -u > "$D/dogs"
   mkdir -p "$CG" 2> /dev/null; echo onemony > /sys/power/wake_lock 2> /dev/null
-  say "container $ID, $(plan width)x$(plan height), $(plan hz) Hz, turned $(plan turn); user $APPUID; battery $(first $CELL/capacity) %, $(first $CELL/temp) tenths of a degree; $(prop ro.product.model), Android $(prop ro.build.version.release), $(prop ro.build.display.id), SELinux $(getenforce 2> /dev/null)"
+  say "container $ID, $(plan width)x$(plan height), $(plan hz) Hz, turned $(plan turn); user $APPUID; battery $(first $CELL/capacity) %, $(first $CELL/temp) tenths of a degree; $(prop ro.product.model), Android $(prop ro.build.version.release), $(prop ro.build.display.id), SELinux $(getenforce 2> /dev/null), $(id -Z 2> /dev/null), filter $(sed -n 's/^Seccomp:[^0-9]*//p' /proc/self/status), group $(cut -d" " -f5 /proc/$$/stat) of $(pidof zygote64)"
   CLASSPATH=$APK setsid /system/bin/app_process64 "-Djava.library.path=$LIB" /system/bin $PKG.Host "$D" < /dev/null > "$D/host.log" 2>&1 & echo $! > "$D/host.pid"
   # camera and sound ask Android's framework before they open, and the camera's driver wants the phone's sensors: these two take over from it as soon as it has ended (Standin.kt)
   CLASSPATH=$APK setsid /system/bin/app_process64 /system/bin $PKG.Standin "$D" < /dev/null > "$D/standin.log" 2>&1 & echo $! > "$D/standin.pid"
@@ -88,8 +92,14 @@ start() {
   i=0; while [ ! -f "$D/air" ] && alive "$(first "$D/wifi.pid")" && [ $i -lt 50 ]; do sleep 0.2; i=$((i + 1)); done
   sleep 1.2; [ ! -f "$D/stop" ] || call_off "$(first "$D/stop")"
   date +%s >> "$D/starts"; tail -n 8 "$D/starts" > "$D/starts.new" && mv -f "$D/starts.new" "$D/starts"
-  # the mark comes first: from here on the guard brings Android back whatever happens to this script
-  echo 1 > "$D/stopped" && [ "$(first "$D/stopped")" = 1 ] || call_off "$D cannot be written to"
+  # from here on it is the guard's: it calls "on", and brings Android back whatever happens. This script has no part in it any more, for it is ended with the framework when an app has started it. Android's init ends a service with its whole process group (seen on a Galaxy S25 Ultra: the start broke off here)
+  say "the guard takes over"; echo 1 > "$D/stopped" && [ "$(first "$D/stopped")" = 1 ] || call_off "$D cannot be written to"
+  i=0; while [ ! -f "$D/go" ] && [ ! -f "$D/end" ] && [ $i -lt 500 ]; do sleep 0.2; i=$((i + 1)); done; [ -f "$D/go" ] || { echo "HarmonyOS did not begin: $(first "$D/why")"; exit 5; }
+  echo "HarmonyOS begins"; }
+
+on() {
+  [ -f "$D/stopped" ] && [ "$PPID" = "$(first "$D/guard.pid")" ] && [ ! -f "$D/go" ] && [ ! -f "$D/end" ] || { echo "only the guard calls this" >&2; exit 2; }
+  trap '' HUP PIPE; date '+%m-%d %H:%M:%S.000' > "$D/since"; who told || { say "Onemony's own user is not known"; exit 1; }
   say "Android's framework is ended"; order ctl.stop zygote; ! ran zygote_secondary || order ctl.stop zygote_secondary; i=0; while [ -n "$(pidof system_server)" ] && [ $i -lt 50 ]; do sleep 0.2; i=$((i + 1)); done
   for p in $(pidof system_server zygote64 zygote); do kill -9 "$p" 2> /dev/null; done; order ctl.stop bootanim; for p in $(of "$APPUID"); do kill -9 "$p" 2> /dev/null; done
   for f in standin:standing sensors:sensing; do i=0; while [ ! -f "$D/${f#*:}" ] && alive "$(first "$D/${f%:*}.pid")" && [ $i -lt 40 ]; do sleep 0.2; i=$((i + 1)); done; done
@@ -114,6 +124,7 @@ back() {
   # HarmonyOS switches itself off, so that nothing in it is lost; it has twelve seconds
   echo 1 > "$D/end"; i=0; while [ ! -f "$D/ended" ] && alive "$(first "$D/host.pid")" && [ $i -lt 60 ]; do sleep 0.2; i=$((i + 1)); done
   i=0; while E=$(everything); [ -n "$E" ]; do [ $i -lt 60 ] || restart "programs of HarmonyOS do not end: $(echo $E | cut -c1-80)"; echo 1 > "$CG/cgroup.kill" 2> /dev/null; kill -9 $E 2> /dev/null; sleep 0.5; i=$((i + 1)); done; [ ! -d /sys/fs/cgroup/onemony ] || rmdir /sys/fs/cgroup/onemony 2> /dev/null
+  SINCE=$(first "$D/since"); heard
   drop standin sensors wifi   # before anything of Android's starts anew: whoever has asked it would hold on to it
   /system/bin/ip rule del pref 17950 2> /dev/null; for s in $(getprop | sed -n 's/^\[init\.svc\.\([A-Za-z0-9._-]*supplicant[A-Za-z0-9._-]*\)\]: \[running\]$/\1/p'); do order ctl.stop "$s"; done   # Android asks for its Wi-Fi anew
   while read -r s p; do [ "$(pidof "$s")" = "$p" ] || restart "$s is not the one it was"; done < "$D/daemons"
@@ -134,6 +145,7 @@ back() {
 
 case $1 in
   start) start "$2";;
+  on) on;;
   back) back "$2";;
   check) who || exit 3; if W=$(fit); then echo "it can begin"; else echo "$W"; exit 3; fi;;
   report) who || exit 3; [ -d "$D" ] || exit 0; if [ -f "$D/stopped" ] && [ ! -f "$D/done" ] && [ "$(first "$D/boot")" != "$(first $BOOT)" ]; then echo 1 > "$D/done"; say "the phone has been restarted by hand or by its watchdog"; [ -f "$D/why" ] || tell "restarted the phone was restarted while HarmonyOS had it"; fi; report;;

@@ -25,7 +25,7 @@ Onemony hands your phone over to HUAWEI's own HarmonyOS 7. It ends Android's int
 
 Onemony is built on [Droidmony](https://github.com/NarYuki/Droidmony) by NarYuki, which runs HarmonyOS as an app in a window. If your phone is not rooted, Droidmony is the one for you.
 
-> **Work in progress.** Handing the phone over has been tried on emulated machines and has not been confirmed on a real phone yet. Make a backup first. Only Snapdragon phones are supported.
+> **Work in progress.** On a Galaxy S25 Ultra, handing the phone over and coming back to Android work. HarmonyOS starting in Android's place has not been confirmed on a real phone yet. Make a backup first. Only Snapdragon phones are supported.
 
 ## What it can do
 

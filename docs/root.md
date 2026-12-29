@@ -1,6 +1,6 @@
 # HarmonyOS in the place of Android
 
-State 2026-12-29. **Tried on emulated machines, not confirmed on a real phone.** On an emulated Android 16 the framework was ended and its places were filled, and screen, sound, microphone and camera were used by a program standing in for HarmonyOS. On an emulated ARM computer HarmonyOS' own programs were started with the rights they have here, up to the point where they need the GPU. What is known of phones here was measured on a Galaxy S25 Ultra by [asoft-ios-android](https://github.com/alpersamur3/asoft-ios-android) (MIT), which does the same for another system; the order of the steps and the facts about Samsung's watchdog come from its notes, the code is our own.
+State 2026-12-29. **On a Galaxy S25 Ultra (SM-S938U, Android 17) the framework was ended, the screen, the stand-ins and the Wi-Fi took over, and Android came back without a restart (0.2.0). HarmonyOS itself has not run there yet: see "The second half of the start" below.** On an emulated Android 16 the framework was ended and its places were filled, and screen, sound, microphone and camera were used by a program standing in for HarmonyOS. On an emulated ARM computer HarmonyOS' own programs were started with the rights they have here, up to the point where they need the GPU. What is known of phones here was measured on a Galaxy S25 Ultra by [asoft-ios-android](https://github.com/alpersamur3/asoft-ios-android) (MIT), which does the same for another system; the order of the steps and the facts about Samsung's watchdog come from its notes, the code is our own.
 
 With root, Android's framework can be ended while the phone runs: zygote, `system_server`, One UI, every app. Kernel, drivers, compositor (`surfaceflinger`), key store and volumes stay. HarmonyOS then has the screen, the touch panel and the keys to itself. Nothing is flashed, no partition is mounted or written to, SELinux and the lock screen's files are not touched. **A restart of the phone is always a way back.**
 
@@ -23,7 +23,7 @@ While HarmonyOS starts, the ring shows how far it is, for how long, and the prog
 - From a computer: `sh /data/local/onemony/takeover.sh back`.
 - If nothing answers: power and volume down, held until the phone restarts. That is the hardware's own and needs nothing of ours.
 
-It also comes back by itself: when HarmonyOS switches itself off or has ended three times in a row, when it shows no picture for four minutes or, untouched, has no home screen after fifteen, at 48 degrees, at 3 % battery. If the way back does not succeed, or takes longer than four minutes, the phone is restarted.
+It also comes back by itself: when HarmonyOS switches itself off or has ended three times in a row, when its start breaks off before HarmonyOS begins, when it shows no picture for four minutes or, untouched, has no home screen after fifteen, at 48 degrees, at 3 % battery. If the way back does not succeed, or takes longer than four minutes, the phone is restarted.
 
 ## Who does what
 | | runs as | does |
@@ -47,6 +47,8 @@ It also comes back by itself: when HarmonyOS switches itself off or has ended th
 
 **A start that cannot succeed.** The host reads HarmonyOS' kernel log and the GPU driver's own while the ring turns. A program without which there is no picture that crashes twice, or that says three times that all is well and ends (what the one that draws does without a GPU), ends the start, and Android comes back with its name and what the driver said last. Without such a sign the limits above count.
 
+**The second half of the start belongs to the guard.** Android's `init` ends a service with its whole process group. Every app is in zygote's group, and so is a root shell that an app has opened (measured on the emulated Android 16; the code is `Service::KillProcessGroup` in Android's `init`). In 0.2.0 that shell ended Android and was to start HarmonyOS then: on a Galaxy S25 Ultra it died together with Android, nothing began, and after four minutes the limit brought Android back. Now the shell only arms everything. As soon as it has made the mark, the guard, which has a session of its own, calls `takeover.sh on`: that ends Android, waits for those who take its places and lets HarmonyOS begin. If this breaks off, or takes longer than a minute, Android comes back at once.
+
 **Samsung's watchdog.** `system_server` keeps it open. Once that has ended, the kernel restarts the phone after 100 seconds, so the guard speaks for it every two seconds. If the guard should die, that restart is the way back.
 
 **The sound on the way back.** From Android 16 on `audioserver` registers its policy only when the framework answers it, so nobody may wait for it before zygote is started; the script looks for it afterwards.
@@ -59,4 +61,4 @@ It also comes back by itself: when HarmonyOS switches itself off or has ended th
 `c++ -std=c++20 -Inative tests/guard.cc -o /tmp/guard && /tmp/guard`: keys, fingers, limits. `bash tests/takeover.sh`: script and guard on a phone made of files, in containers without a network (Docker). Neither shows what Android's init, compositor and a real key do.
 
 ## When it does not work
-The app's start page says why the last run ended, and *Logs* there, under *Root*, shows what the script, the guard and the rest wrote. *Save all logs* in its menu puts these and HarmonyOS' own into one file. For a root shell: `sh /data/local/onemony/takeover.sh status`, and the files `log`, `guard.log`, `host.log`, `standin.log` and `sensors.log` in `/data/local/onemony`.
+The app's start page says why the last run ended, and *Logs* there, under *Root*, shows what the script, the guard and the rest wrote. *Save all logs* in its menu puts these and HarmonyOS' own into one file. For a root shell: `sh /data/local/onemony/takeover.sh status`, and the files `log`, `guard.log`, `host.log`, `standin.log`, `sensors.log`, `wifi.log` and `android.log` (what Android's own services and the kernel complained of meanwhile) in `/data/local/onemony`.
