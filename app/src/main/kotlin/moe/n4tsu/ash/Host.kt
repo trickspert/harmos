@@ -1,0 +1,102 @@
+package moe.n4tsu.ash
+
+import android.graphics.*
+import android.os.Looper
+import android.os.SystemClock
+import android.system.Os
+import android.system.OsConstants
+import android.view.Surface
+import android.view.SurfaceControl
+import droidmony.*
+import java.io.File
+import java.io.IOException
+import java.util.concurrent.TimeUnit
+
+/**
+ * HarmonyOS' side when it has the phone to itself: no Activity, no window, no system_server. takeover.sh starts it with app_process as root, for only root may put a picture before Android's compositor without a window.
+ * It makes two layers, HarmonyOS' and the start's ring of light over it, starts HarmonyOS with the app's rights, and tells the guard by marks in its folder how far it is. Going back is not its business but the guard's.
+ * What Main.java prepares for a start, it has prepared already, while Android was there.
+ */
+object Host {
+    private lateinit var dir: File; private lateinit var plan: Map<String, String>
+    private fun at(n: String) = File(dir, n).exists(); private fun mark(n: String, t: String = "1") = File(dir, n).writeText(t)
+    private fun of(k: String) = plan[k] ?: throw IOException("the plan has no $k"); private fun num(k: String) = of(k).toInt()
+    private fun log(t: String) = println("${java.time.LocalTime.now().withNano(0)} $t")
+
+    @JvmStatic fun main(a: Array<String>) {
+        try { dir = File(a[0]); if (Os.getuid() != 0) throw IOException("this is for takeover.sh, as root"); plan = File(dir, "plan").readLines().filter { '=' in it }.associate { it.substringBefore('=') to it.substringAfter('=') }; if (Looper.getMainLooper() == null) @Suppress("DEPRECATION") Looper.prepareMainLooper(); run() } catch (e: Throwable) { println(e.stackTraceToString()); System.out.flush(); Runtime.getRuntime().halt(1) }
+        log("ends"); System.out.flush(); Runtime.getRuntime().halt(0) // threads of the compositor's and of libscreen's go on otherwise
+    }
+
+    // ---- layers ----
+    /** What Android keeps from apps; a program started by root may use it. */
+    private fun call(on: Any, name: String, vararg p: Pair<Class<*>, Any?>): Any? = on.javaClass.getMethod(name, *p.map { it.first }.toTypedArray()).invoke(on, *p.map { it.second }.toTypedArray())
+    private fun layer(name: String, z: Int, w: Int, h: Int): SurfaceControl { val c = SurfaceControl.Builder().setName(name).setBufferSize(w, h).setFormat(PixelFormat.RGBA_8888).build()
+        SurfaceControl.Transaction().use { t -> t.setLayer(c, z); call(t, "setLayerStack", SurfaceControl::class.java to c, Int::class.javaPrimitiveType!! to 0); t.setVisibility(c, true); t.apply() }; return c } // a layer without a parent is seen only on a display's stack; 0 is the phone's own
+
+    /** The start's picture: the ring of light, how far it is, and which keys lead back. */
+    internal class Dawn(private val ww: Int, private val hh: Int, private val dp: Float) { private val ring = Ring(true); private var seen = 0f
+        private val big = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xffe5e7e9.toInt(); textSize = 22 * dp; textAlign = Paint.Align.CENTER; typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) }; private val small = Paint(big).apply { color = 0xff9aa1a8.toInt(); textSize = 14 * dp; typeface = Typeface.create("sans-serif", Typeface.NORMAL) }
+        private fun lines(t: String, p: Paint, wide: Float): List<String> { val l = ArrayList<String>(); var rest = t; while (rest.isNotEmpty() && l.size < 4) { var n = p.breakText(rest, true, wide, null).coerceAtLeast(1); if (n < rest.length) rest.lastIndexOf(' ', n).let { if (it > 0) n = it }; l += rest.take(n).trim(); rest = rest.drop(n).trim() }; return l }
+        private fun put(c: Canvas, t: String, p: Paint, y: Float): Float { var at = y; for (x in lines(t, p, ww - 64 * dp)) { c.drawText(x, ww / 2f, at, p); at += p.textSize * 1.45f }; return at }
+        /** `t`: milliseconds since it is seen; `whole`: how far the start is, below 0 when nothing is known. */
+        fun paint(c: Canvas, t: Long, title: String, below: String, whole: Float) { c.drawColor(Color.BLACK); val wide = ww > hh; val r = if (wide) hh * .2f else ww * .27f; val y = hh * (if (wide) .34f else .38f); val x = (t / 1600f).coerceIn(0f, 1f); val rise = x * x * (3 - 2 * x); seen = if (whole < 0) whole else maxOf(0f, seen) + (whole - maxOf(0f, seen)) * .12f
+            ring.draw(c, ww / 2f, y, r, rise, if (whole < 0) 180 + t * .03f else 360 * seen, .5f - .5f * kotlin.math.cos(t / 900f), seen); if (whole >= 0) c.drawText("${(seen * 100).toInt()} %", ww / 2f, y + big.textSize * .36f, big); val a = (255 * ((t - 900) / 700f).coerceIn(0f, 1f)).toInt(); big.alpha = a; small.alpha = a * 5 / 6; put(c, below, small, put(c, title, big, y + r * (Ring.GROUND + .5f)) + 6 * dp); big.alpha = 255 } }
+    /** The layer it is on, over HarmonyOS'. 720 dots across at most: the compositor makes it large, and the ring is soft anyway. */
+    private class Veil(w: Int, h: Int, dpi: Int) { private val k = maxOf(1f, minOf(w, h) / 720f); private val ww = (w / k).toInt(); private val hh = (h / k).toInt(); private val dawn = Dawn(ww, hh, dpi / 160f / k)
+        private val control = layer("Droidmony's start", Int.MAX_VALUE, ww, hh); private val surface = Surface(control); private val began = SystemClock.uptimeMillis(); private var gone = 1f; private var shown = true
+        init { SurfaceControl.Transaction().use { t -> t.setGeometry(control, Rect(0, 0, ww, hh), Rect(0, 0, w, h), Surface.ROTATION_0); t.apply() } }
+        private fun on(act: (Canvas) -> Unit) { val c = try { surface.lockCanvas(null) } catch (e: RuntimeException) { return }; try { act(c) } finally { surface.unlockCanvasAndPost(c) } }
+        fun draw(title: String, below: String, whole: Float) = on { dawn.paint(it, SystemClock.uptimeMillis() - began, title, below, whole) }
+        /** Black, as a screen that is off. */
+        fun black() = on { it.drawColor(Color.BLACK) }
+        fun alpha(a: Float) { if (a == gone) return; gone = a; SurfaceControl.Transaction().use { t -> t.setAlpha(control, a); val v = a > 0; if (v != shown) { shown = v; t.setVisibility(control, v) }; t.apply() } } }
+
+    // ---- HarmonyOS' programs ----
+    private lateinit var root: File; private lateinit var runs: File; private var helper: java.lang.Process? = null; private var init: java.lang.Process? = null
+    /** With the app's rights, which HarmonyOS has when it runs in a window as well; its log is opened with them too. */
+    private fun guest(log: String, vararg a: String): java.lang.Process { val b = ProcessBuilder(listOf(of("guard"), "as", of("uid"), of("groups"), if (log == "-") "-" else File(runs, log).path) + a).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.appendTo(File(dir, "host.log"))).redirectInput(File("/dev/null")); b.environment().apply { clear(); put("PATH", "/system/bin:/bin") }; return b.start() }
+    private fun runtime(log: String, vararg a: String) = guest(log, of("runtime"), *a)
+    private fun quiet() { for (p in listOf(init, helper)) p?.destroyForcibly(); init = null; helper = null; for (i in 0 until 40) { val l = left(); if (l.isEmpty()) break; for (p in l) try { Os.kill(p, OsConstants.SIGKILL) } catch (_: android.system.ErrnoException) { }; Thread.sleep(100) } }
+    private fun left() = (File("/proc").list() ?: emptyArray()).filter { it[0].isDigit() && Store.read(File("/proc/$it/cmdline")).startsWith("msh\u0000") }.map { it.toInt() }
+
+    private fun begin() { val said = File(runs, "arena"); guest("-", of("guard"), "fresh", root.path, runs.path).waitFor(); val p = runtime("d.log", "-d", root.path); helper = p; var m = 0L; val t = SystemClock.elapsedRealtime()
+        while (m == 0L) { Thread.sleep(50); if (!p.isAlive) throw IOException("HarmonyOS' runtime has ended with ${p.exitValue()}: ${Store.read(File(runs, "d.log")).trim().takeLast(400)}"); if (SystemClock.elapsedRealtime() - t > 30000) throw IOException("HarmonyOS' runtime does not answer"); if (SystemClock.elapsedRealtime() - t > 400 && said.length() >= 8) m = java.nio.ByteBuffer.wrap(said.inputStream().use { it.readNBytes(8) }).order(java.nio.ByteOrder.LITTLE_ENDIAN).long }
+        val e = Main.listen(m); if (e != 0) throw IOException("the screen's address is taken: ${Os.strerror(e)}"); init = runtime("init.log", "1" + root.path, "/system/bin/init", "/bin/init", "--second-stage", "0") }
+
+    private fun kernel(from: Long): Pair<String, Long> = try { java.io.RandomAccessFile(File(runs, "kmsg"), "r").use { r -> val n = r.length(); if (n <= from) "" to minOf(from, n) else { r.seek(from); val b = ByteArray(minOf(n - from, 1L shl 20).toInt()); r.readFully(b); b.toString(Charsets.ISO_8859_1) to from + b.size } } } catch (_: IOException) { "" to from }
+
+    // ---- the panel's light ----
+    private val lights by lazy { Store.read(File(dir, "backlight")).lines().mapNotNull { l -> l.split(' ').takeIf { it.size == 2 }?.let { File(it[0]) to it[1] } } }
+    private fun light(on: Boolean) { for ((f, v) in lights) try { f.writeText(if (on) v else "0") } catch (e: IOException) { log("${f.name}: ${e.message}") } }
+
+    private fun run() {
+        try { Typeface::class.java.getMethod("loadPreinstalledSystemFontMap").invoke(null) } catch (e: ReflectiveOperationException) { log("no fonts of the system's: $e") }
+        root = File(of("root")); runs = File(of("run")); val w = num("width"); val h = num("height"); val hz = num("hz"); val dpi = num("dpi"); val veil = Veil(w, h, dpi)
+        val starting = plan["text.starting"] ?: ""; val keys = plan["text.keys"] ?: ""; val again = plan["text.again"] ?: ""; val leaving = plan["text.leaving"] ?: ""; veil.draw(starting, keys, -1f)
+        val under = layer("HarmonyOS", Int.MAX_VALUE - 1, w, h); Main.guest(num("uid")); if (!Main.layer(under, w, h, hz, dpi)) Main.surface(Surface(under), w, h, hz, dpi); Main.unseen(true)
+        mark("host.armed"); log("the screen is taken: ${w}x$h, $hz Hz, $dpi dots an inch")
+        while (!at("go")) { if (at("end")) return; veil.draw(starting, keys, -1f); Thread.sleep(16) }
+        guest("-", of("guard"), "cell", root.path, runs.path) // the battery, which Android told until now
+        var quick = 0; var first = true
+        while (!at("end")) { val t = SystemClock.elapsedRealtime(); val from = File(runs, "kmsg").length(); begin(); val end = follow(veil, if (first) starting else again, keys, from); first = false; if (at("end")) break
+            log("HarmonyOS has ended${end?.let { " with $it" } ?: ""}"); quiet(); Main.forget(); light(true); File(dir, "asleep").delete(); if (end == 43) { mark("ask", "HarmonyOS was switched off"); break }
+            quick = if (SystemClock.elapsedRealtime() - t < 60000) quick + 1 else 0; if (quick == 3) { mark("ask", "HarmonyOS has ended three times in a row"); break } }
+        leave(veil, leaving)
+    }
+
+    /** One run of HarmonyOS; its exit code, or null when it is to end. */
+    private fun follow(veil: Veil, title: String, keys: String, from: Long): Int? { val s = Startup(); var read = from; var looked = 0L; var clear = 0L; var dark = 0L; var off = false; val t = SystemClock.elapsedRealtime();
+        while (!at("end")) { val now = SystemClock.elapsedRealtime(); val p = init ?: return null; if (!p.isAlive) return p.exitValue()
+            if (!s.up && now - looked > 400) { looked = now; kernel(read).let { (x, n) -> read = n; s.feed(x) }; s.fault?.let { f -> log("${f.kind} ${f.program} ${f.how}"); if (f.kind != Fault.Kind.KILLED) { mark("ask", "${f.program.ifEmpty { "HarmonyOS" }} does not start (${f.how.ifEmpty { f.lines.firstOrNull()?.take(120) ?: "" }})"); return null } }; if (s.up) { log("its home or lock screen stands after ${(now - t) / 1000} s"); mark("ready"); Main.unseen(false) } }
+            if (Main.frames() > 0 && clear == 0L) { clear = now; log("its first picture after ${(now - t) / 1000} s"); mark("picture") }
+            // HarmonyOS darkens its screen by itself; then the panel's light goes too, and fingers are not heard until the power key
+            val sleeps = clear != 0L && Main.asleep() != 0; if (!sleeps) dark = 0L else if (dark == 0L) dark = now; if ((dark != 0L && now - dark > 700) != off) { off = !off; if (off) { veil.black(); veil.alpha(1f); light(false); mark("asleep") } else { File(dir, "asleep").delete(); light(true); veil.alpha(0f) } }
+            if (off) Thread.sleep(60) else { val a = if (clear == 0L) 1f else (1 - (now - clear) / 600f).coerceIn(0f, 1f); if (a > 0) veil.draw(title, keys, s.load?.part ?: -1f); veil.alpha(a); Thread.sleep(if (a > 0) 16 else 100) } }
+        return null }
+
+    /** Android comes back: HarmonyOS switches itself off as with its own power menu, and the ring stays over all of it until Android's home screen stands. */
+    private fun leave(veil: Veil, text: String) { light(true); veil.alpha(1f); val off = Thread { try { val p = init; if (p != null && p.isAlive && Main.frames() > 0) { val l = runtime("hilog.log", root.path, "/system/bin/hilog", "hilog", "-x"); if (!l.waitFor(3, TimeUnit.SECONDS)) l.destroyForcibly(); runtime("off.log", root.path, "/system/bin/reboot", "reboot", "shutdown"); p.waitFor(8, TimeUnit.SECONDS) } } catch (e: Exception) { log("$e") }; quiet(); mark("ended") }.apply { start() }
+        val t = SystemClock.elapsedRealtime(); while ((off.isAlive || !at("home")) && SystemClock.elapsedRealtime() - t < 200000) { veil.draw(text, "", -1f); Thread.sleep(16) }
+        for (i in 10 downTo 0) { veil.alpha(i / 10f); Thread.sleep(30) } }
+}

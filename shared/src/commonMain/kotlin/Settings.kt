@@ -40,8 +40,10 @@ class Settings(text: String = "") {
         const val NET = "net.mode"; const val WIFI = "net.wifi"
         // of the app itself
         const val LAST = "last"; const val AUTOSTART = "start.auto"; const val SETUP = "setup"
-        /** In the place of Android's home screen (Front.kt): the start of Android in which HarmonyOS was last started from there, and the home screen from before. */
+        /** In the place of Android's home screen (Front.kt): the start of the phone in which HarmonyOS was last started from there, and the home screen from before. */
         const val BEGUN = "front.begun"; const val ANDROID = "front.android"
+        /** Every start ends Android's surface and gives HarmonyOS the whole phone; takes root (Takeover.kt). */
+        const val DEEP = "deep"
         /** What opens the menu over HarmonyOS: "swipe" (three fingers), "button" (on the screen), "both". */
         const val MENU = "menu"
         /** Whether GitHub is asked for a new Droidmony at the start; the version the user has put off, and the last one a notification told of. */
@@ -49,7 +51,7 @@ class Settings(text: String = "") {
 
         val DEFAULTS = mapOf(
             KIND to "phone", AWAKE to "1", CAMERA to "1", MIC to "1", LOOK to "natural", STRENGTH to "100", SIZE to "600", FULL to "1", VOLUME to "1",
-            OVERLAY to "0", GLASS to "0", HDR to "0", JOURNAL to "0", NET to "auto", AUTOSTART to "0", MENU to "swipe", CHECK to "1",
+            OVERLAY to "0", GLASS to "0", HDR to "0", JOURNAL to "0", NET to "auto", AUTOSTART to "0", DEEP to "0", MENU to "swipe", CHECK to "1",
         )
     }
 }

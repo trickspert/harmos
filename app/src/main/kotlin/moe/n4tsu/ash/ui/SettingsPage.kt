@@ -20,6 +20,7 @@ import kotlinx.coroutines.*
     val sizes by produceState(emptyMap<String, Long>(), l.devices.map { it.id }) { val m = LinkedHashMap<String, Long>(); for (d in l.devices) { m[d.id] = withContext(Dispatchers.IO) { Installer.size(c, Store.folder(c, d.id)) }; value = LinkedHashMap(m) } }
     // Android answers at once, without having asked, when it was refused before: then only its settings can change it
     var asked by remember { mutableLongStateOf(0L) }; val front = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { if (!Front.on(c)) { if (android.os.SystemClock.uptimeMillis() - asked < 400) Front.settings(c) else Front.off(c) } }
+    var deep by remember { mutableStateOf(false) }; val said = remember { Takeover.said(c) }; if (deep) Sure(t(R.string.deep_title), t(R.string.deep_what), t(R.string.deep_switch_on), close = { deep = false }) { Store.app(c, Settings.DEEP, "1"); s = Store.app(c) }
     val own = remember { Limits.maker(c) }; val yes = allowed(true); val no = allowed(false)
     Page(t(R.string.settings), null, large = true) { p -> Column(p) {
         Surface(Modifier.fillMaxWidth(), RoundedCornerShape(36.dp), MaterialTheme.colorScheme.primaryContainer) { Box(Modifier.padding(24.dp)) { Head("Droidmony", t(R.string.version_settings, v), { Logo(64.dp) }) } }
@@ -28,7 +29,9 @@ import kotlinx.coroutines.*
             switch(R.drawable.ic_refresh, l.t(R.string.check_when_the_app_starts), null, s.on(Settings.CHECK)) { Store.app(c, Settings.CHECK, if (it) "1" else "0"); s = Store.app(c) } }
         Group(t(R.string.start)) { switch(R.drawable.ic_play_arrow, t(R.string.start_the_last_container_with), null, s.on(Settings.AUTOSTART)) { Store.app(c, Settings.AUTOSTART, if (it) "1" else "0"); s = Store.app(c) }
             switch(R.drawable.ic_home, l.t(R.string.harmonyos_as_home_screen), l.t(R.string.starts_with_the_phone), g.front) { if (it) { asked = android.os.SystemClock.uptimeMillis(); front.launch(Front.ask(c)) } else Front.off(c) }
-            if (g.front) tap(R.drawable.ic_phone_android, l.t(R.string.androids_home_screen), l.t(R.string.the_home_key_leads_back)) { Front.android(c) } }
+            if (g.front) tap(R.drawable.ic_phone_android, l.t(R.string.androids_home_screen), l.t(R.string.the_home_key_leads_back)) { Front.android(c) }
+            switch(R.drawable.ic_phone_android, l.t(R.string.deep_title), l.t(R.string.deep_needs), s.on(Settings.DEEP)) { if (it) deep = true else { Store.app(c, Settings.DEEP, "0"); s = Store.app(c) } }
+            if (said.isNotEmpty() && s.on(Settings.DEEP)) info(R.drawable.ic_info, l.t(R.string.deep_last), said) }
         Group(t(R.string.menu_over_harmonyos), t(R.string.if_three_fingers_already_do_settings)) {
             choice(R.drawable.ic_menu, t(R.string.open_it_with), listOf("swipe" to l.t(R.string.n_3_fingers), "button" to l.t(R.string.button), "both" to l.t(R.string.both)), s[Settings.MENU]) { Store.app(c, Settings.MENU, it); s = Store.app(c) } }
         Group(t(R.string.storage)) { for (d in l.devices) info(if (d.pc) R.drawable.ic_laptop_mac else R.drawable.ic_phone_android, d.name, sizes[d.id]?.let { Meter.size(it) } ?: "…"); info(R.drawable.ic_storage, l.t(R.string.free_in_android), Meter.size(l.free)) }

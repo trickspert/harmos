@@ -37,7 +37,7 @@ class Home : ComponentActivity() {
     override fun onStop() { super.onStop(); front = false }
 
     /** The user can have the last device start together with Droidmony; once for each start of the app, so that leaving HarmonyOS leads here and not back. */
-    private fun lifecycleStart() { if (started) return; started = true; if (Store.app(this).on(Settings.CHECK)) MainScope().launch { live.check(false) }; MainScope().launch(Dispatchers.IO) { if (Store.app(this@Home).on(Settings.AUTOSTART) && Store.running().isEmpty()) { val id = Store.last(this@Home); if (Store.installed(this@Home, id)) withContext(Dispatchers.Main) { live.start(id) } } } }
+    private fun lifecycleStart() { if (started) return; started = true; if (Store.app(this).on(Settings.CHECK)) MainScope().launch { live.check(false) }; MainScope().launch(Dispatchers.IO) { if (Store.app(this@Home).on(Settings.AUTOSTART) && Store.running().isEmpty() && !(Takeover.wanted(this@Home) && Takeover.begun(this@Home))) { val id = Store.last(this@Home); if (Store.installed(this@Home, id)) withContext(Dispatchers.Main) { live.start(id) } } } }
 
     @Composable private fun Pages() {
         LaunchedEffect(front) { if (front) live.watch() }

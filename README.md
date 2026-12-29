@@ -30,6 +30,7 @@ Droidmony starts HUAWEI's own HarmonyOS 7 on your Android phone. Its programs ru
 - **Change what is inside.** Edit the model and serial number, open a root shell, read the logs, or start HUAWEI's own recovery.
 - **Three-finger menu.** Swipe down for the on-screen PC keyboard, the performance overlay and power options. A button on the screen can open it too.
 - **In the place of the home screen.** If you switch it on, HarmonyOS opens after the phone starts and with the Home key. Android goes on underneath, and the menu leads to its own home screen.
+- **In the place of Android's whole surface.** With root, HarmonyOS can have the screen, touch and the keys to itself; volume up, volume down and power together bring Android back ([docs/root.md](docs/root.md)). New, and not yet tried on a phone.
 
 ## Not supported yet
 

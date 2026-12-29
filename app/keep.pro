@@ -3,3 +3,4 @@
 -keep class moe.n4tsu.ash.Main { *; }
 -keep interface moe.n4tsu.ash.Image$Ear { *; }
 -keepclassmembers class * implements moe.n4tsu.ash.Image$Ear { boolean at(long, java.lang.String); }
+-keep class moe.n4tsu.ash.Host { public static void main(java.lang.String[]); }

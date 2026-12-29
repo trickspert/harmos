@@ -53,7 +53,7 @@ class Live(private val c: Context) {
     fun set(id: String, k: String, v: String) { val s = Store.change(c, id, k, v); devices = devices.map { if (it.id == id) Device(id, s) else it }; if (k == Settings.CAMERA || k == Settings.LOOK || k == Settings.STRENGTH) if (running.containsKey(id)) Store.colours(c, s) }
 
     private fun main(id: String) = Intent(c, Main::class.java).putExtra("device", id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    fun start(id: String, menu: Boolean = false) { if (!on(id)) pending[id] = Stage.PREPARE to System.currentTimeMillis(); past.remove(id); last = id; Store.app(c, Settings.LAST, id); c.startActivity(main(id).apply { if (menu) putExtra("menu", true) }) }
+    fun start(id: String, menu: Boolean = false) { if (!on(id)) pending[id] = Stage.PREPARE to System.currentTimeMillis(); past.remove(id); last = id; Store.app(c, Settings.LAST, id); c.startActivity(main(id).apply { if (menu) putExtra("menu", true) else if (!on(id) || pending[id]?.first == Stage.PREPARE) putExtra("takeover", moe.n4tsu.ash.Takeover.wanted(c)) }) }
     /** A key of the machine itself: power 116, louder 115, quieter 114, back 158. */
     fun key(id: String, code: Int) = c.startActivity(main(id).putExtra("key", code).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION))
     /** Droidmony's keyboard over HarmonyOS: there, or away again. */

@@ -4,7 +4,6 @@ import android.app.role.RoleManager
 import android.content.*
 import android.content.pm.PackageManager
 import android.os.Bundle
-import android.provider.Settings.Global
 import androidx.activity.ComponentActivity
 import droidmony.*
 import droidmony.Settings
@@ -23,7 +22,7 @@ class Front : ComponentActivity() {
 
     private fun where(): Pair<Way, String> {
         val app = Store.app(this); val running = Store.running(); val last = Store.last(this); val id = if (last in running) last else running.keys.firstOrNull { Fleet.valid(it) } ?: last
-        val boot = Global.getInt(contentResolver, Global.BOOT_COUNT, 0)
+        val boot = Takeover.boot(this)
         val way = Way.of(app.on(Settings.SETUP) && Store.installed(this, id), id in running && Store.screen(this), Store.state(this, id).stage, boot, app[Settings.BEGUN].toIntOrNull())
         if (way == Way.START) Store.app(this, Settings.BEGUN, "$boot") // before it is tried: one that takes the phone down is not tried again by itself
         return way to id
