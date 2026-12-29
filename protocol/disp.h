@@ -12,10 +12,12 @@ struct DMsg { u32 type,n; u64 seq; int w,h,hz,dpi; u32 fmt,stride; u64 usage,siz
 static inline u32 d_bpp(u32 f){ switch(f){ case 0:case 40:return 1; case 3:case 4:case 5:case 6:case 7:case 8:case 9:case 10:case 14:case 15:case 16:case 17:case 18:case 21:case 30:case 31:case 32:case 33:case 41:return 2; case 13:return 3; case 39:return 8; } return 4; }
 // The length of a row as Android's allocator makes it. It avoids multiples of 2048 bytes (its own choice there is much longer), and a buffer whose rows it wants longer cannot be shown.
 static inline u32 d_row(u32 bytes,u32 bpp){ u32 a=bpp==8?512:256,s=(bytes+a-1)&~(a-1); return s&2047?s:s+a; }
-// Pictures that programs fill themselves (read and written by the CPU, not for composition) are never shown directly. Their rows are as long as HarmonyOS expects, multiples of 64 bytes, the least the GPU takes:
+// Pictures the CPU reads and that are not for composition are never shown directly. Their rows are as long as HarmonyOS expects, multiples of 64 bytes, the least the GPU takes:
 // some programs take a picture for rows without a gap without asking. With longer rows HiShell's icon (512 wide) and that of the tips (small, in a notification) came out as stripes.
+// The GPU's snapshots of windows (read by the CPU, never written by it) must be among them: PixelMap::clone puts the copy, which the CPU writes, into new memory with the row length of the original.
+// While that was longer, the copy of a 720x1600 snapshot ran over the end after 1500 rows, and the lock screen and the home screen (sceneboard) crashed.
 static inline u32 d_tight(u32 bytes,u32 bpp){ u32 a=bpp==8?128:64; return (bytes+a-1)&~(a-1); }
-static inline bool d_plain(u64 usage){ return (usage&3)==3&&!(usage&1u<<10); }
+static inline bool d_plain(u64 usage){ return !(usage&1u<<10)&&((usage&3)==3||((usage&1)&&(usage&1u<<8)&&!(usage&1u<<6))); }
 static inline u32 d_android(u32 f){ switch(f){ case 3:return 4; case 11:return 2; case 12:return 1; case 34:return 0x2b; case 39:return 0x16; } return 0; } // HarmonyOS' pixel format -> Android's, 0: the app does not allocate it
 static inline bool d_screen(u32 fmt,u64 usage){ return d_android(fmt)&&!d_plain(usage)&&(usage&(1u<<6|1u<<10|1u<<8)); } // may be shown: memory for the screen, for composition or drawn by the GPU
 // sound: D_AUDIO w: Hz, h: channels, fmt: AAudio's format, stride: bytes per frame, n: frames per write -> the ring's file, size: its length. Samples start at 4096; counters are in frames and run over
