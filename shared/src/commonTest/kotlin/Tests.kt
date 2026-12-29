@@ -141,6 +141,13 @@ class Tests {
         tap("Fn"); assertTrue(b.fn); tap("#+="); assertTrue(b.signs); assertEquals("", told())
     }
 
+    @Test fun homeKey() {
+        assertEquals(Way.START, Way.of(true, false, Stage.OFF, 7, null)); assertEquals(Way.START, Way.of(true, false, Stage.READY, 7, 6)) // a state left over from before the phone went off
+        for (s in Stage.entries) assertEquals(Way.PAGES, Way.of(true, false, s, 7, 7)) // switched off, refused or fallen over: never round in a circle
+        for (s in Stage.entries) assertEquals(if (s == Stage.OFF || s == Stage.STOPPING) Way.PAGES else Way.SHOW, Way.of(true, true, s, 7, 7))
+        assertEquals(Way.PAGES, Way.of(true, true, Stage.STOPPING, 8, 7)); assertEquals(Way.PAGES, Way.of(false, false, Stage.OFF, 7, null))
+    }
+
     @Test fun licencesAreReadAndFlow() { val p = Licences.read("# x\n= @inside\nMesa|26|MIT|A, B|https://x|mesa.txt|@mesa\n\n= @libraries\n"); assertEquals(2, p.size); assertEquals("@inside", p[0].name); assertEquals("@mesa", p[0].list[0].about); assertEquals("mesa.txt", p[0].list.single().file); assertTrue(p[1].list.isEmpty())
         assertEquals(listOf("GNU GPL\nVersion 3", "The licenses for most software are designed to take away your freedom"), Licences.flow("      GNU GPL\n   Version 3\n\n  The licenses for most software are designed to take away your\nfreedom\n")) }
 }

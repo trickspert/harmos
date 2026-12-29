@@ -5,4 +5,5 @@
     <item name="android:windowAnimationStyle">@null</item>
     <item name="android:windowLayoutInDisplayCutoutMode">always</item>
   </style>
+  <style name="Front" parent="@android:style/Theme.DeviceDefault.NoActionBar"><item name="android:windowBackground">@android:color/black</item></style>
 </resources>

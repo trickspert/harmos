@@ -66,6 +66,10 @@ Written in Compose (Material 3 Expressive) with the shared logic in `shared/`. T
 * **the sleep screen** (`Asleep.kt`): a slider that presses HarmonyOS' power button.
 Unsigned HAPs are signed on the phone (`Signer.kt`: HAP signature version 3 and the code signature with its fs-verity tree).
 
+**In the place of the home screen** (`Front.kt`, `shared/.../Front.kt`). An activity for Android's HOME, off in the manifest until the user switches it on; Android itself then asks whether Droidmony may have the role. At every arrival it decides: HarmonyOS runs, its screen is shown; it does not and this start of Android has not seen it yet, it is started; otherwise Droidmony's pages. Started once for each start of Android (`BOOT_COUNT`), because a container that is refused, falls over or was switched off would otherwise go round in a circle. Android and the maker's interface go on underneath: the lock screen, calls, recent apps and the drivers all of this rests on are theirs. Built, but not yet tried on a phone.
+
+`tools/deep.sh` does what takes the rights of `adb` or root: the limit on processes, the battery's list, and the panel of notifications that must not be pulled down. Also not yet tried on a phone.
+
 ## The computer's HarmonyOS on the phone
 The same runtime also runs the firmware of the MateBook Pro. It logs in to the desktop with its windows, HiShell, browser (WebGL included), camera and sound. What it needed beside the phone's:
 * the on-screen keyboard is switched on by a patch of its app, device hosts without hardware are left out (both `Firmware.kt`), libraries for OpenCL are stubs;

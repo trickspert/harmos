@@ -517,6 +517,11 @@
 
     <string name="version_settings">版本 %1$s</string>
     <string name="start_the_last_container_with">打开应用时启动上次的容器</string>
+    <string name="harmonyos_as_home_screen">将HarmonyOS设为主屏幕</string>
+    <string name="starts_with_the_phone">手机启动后及按主屏幕键时打开</string>
+    <string name="androids_home_screen">Android主屏幕</string>
+    <string name="the_home_key_leads_back">按主屏幕键返回HarmonyOS</string>
+    <string name="harmonyos_goes_on_running">HarmonyOS会继续运行</string>
     <string name="update_droidmony">Droidmony更新</string>
     <string name="check_for_updates">检查更新</string>
     <string name="asking_github">正在查询GitHub</string>

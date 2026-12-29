@@ -20,12 +20,18 @@
     <package android:name="com.android.settings"/>
     <package android:name="com.samsung.android.lool"/>
     <package android:name="com.miui.securitycenter"/>
+    <!-- Android's own home screen, to which there is a way back (Front.kt) -->
+    <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.HOME"/></intent>
   </queries>
   <uses-feature android:name="android.hardware.microphone" android:required="false"/>
   <uses-feature android:name="android.hardware.camera" android:required="false"/>
   <application android:label="Droidmony" android:icon="@mipmap/icon" android:allowBackup="false" android:dataExtractionRules="@xml/keep" android:theme="@style/Page" android:enableOnBackInvokedCallback="true">
     <activity android:name=".Home" android:process=":home" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize" android:theme="@style/Page" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|layoutDirection|locale|fontScale">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+    <!-- in the place of Android's home screen, if the user wants that: switched on in the settings (Front.kt) -->
+    <activity android:name=".Front" android:process=":home" android:enabled="false" android:exported="true" android:launchMode="singleTask" android:taskAffinity="moe.n4tsu.ash.front" android:excludeFromRecents="true" android:stateNotNeeded="true" android:resumeWhilePausing="true" android:theme="@style/Front" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|layoutDirection|locale|fontScale">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.HOME"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
     </activity>
     <!-- HarmonyOS' screen: a window of its own beside Droidmony's pages -->
     <activity android:name=".Main" android:label="HarmonyOS" android:taskAffinity="moe.n4tsu.ash.screen" android:exported="false" android:launchMode="singleTask" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density"/>

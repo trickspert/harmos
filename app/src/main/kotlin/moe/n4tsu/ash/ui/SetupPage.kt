@@ -23,9 +23,9 @@ import droidmony.*
 import kotlinx.coroutines.*
 
 /** How the phone stands to Droidmony; looked up anew all the time, because the user changes it in Android's settings and comes back. */
-data class Leave(val battery: Boolean, val processes: Boolean, val developer: Boolean, val switch: String?, val note: Boolean, val media: Boolean, val wifi: Boolean)
+data class Leave(val battery: Boolean, val processes: Boolean, val developer: Boolean, val switch: String?, val note: Boolean, val media: Boolean, val wifi: Boolean, val front: Boolean)
 private fun leave(c: Context): Leave { fun has(p: String) = c.checkSelfPermission(p) == android.content.pm.PackageManager.PERMISSION_GRANTED
-    return Leave(Limits.battery(c), Limits.processes(c), Limits.developer(c), Limits.switchName(c), if (Build.VERSION.SDK_INT >= 33) has(Manifest.permission.POST_NOTIFICATIONS) else c.getSystemService(android.app.NotificationManager::class.java).areNotificationsEnabled(), has(Manifest.permission.CAMERA) && has(Manifest.permission.RECORD_AUDIO), has(Manifest.permission.ACCESS_FINE_LOCATION)) }
+    return Leave(Limits.battery(c), Limits.processes(c), Limits.developer(c), Limits.switchName(c), if (Build.VERSION.SDK_INT >= 33) has(Manifest.permission.POST_NOTIFICATIONS) else c.getSystemService(android.app.NotificationManager::class.java).areNotificationsEnabled(), has(Manifest.permission.CAMERA) && has(Manifest.permission.RECORD_AUDIO), has(Manifest.permission.ACCESS_FINE_LOCATION), Front.on(c)) }
 @Composable fun rememberLeave(): Leave { val c = LocalContext.current; var v by remember { mutableStateOf(leave(c)) }; LaunchedEffect(Unit) { while (true) { delay(700); v = leave(c) } }; return v }
 
 fun askNotes(h: Home?) = if (Build.VERSION.SDK_INT >= 33) h?.ask(Manifest.permission.POST_NOTIFICATIONS) else h?.let { Limits.details(it) }

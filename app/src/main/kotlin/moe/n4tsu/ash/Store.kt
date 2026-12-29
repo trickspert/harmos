@@ -68,6 +68,8 @@ val o = Firmware.offers.first { it.kind == kind }; write(confFile(c, id), Fleet.
         for (p in File("/proc").list() ?: return n) { if (!p[0].isDigit()) continue; val w = try { File("/proc/$p/cmdline").readText() } catch (e: IOException) { continue }; if (!w.startsWith("msh\u0000")) continue; val id = w.split('\u0000').getOrNull(1)?.removeSuffix("/root")?.substringAfterLast('/') ?: continue; n[id] = (n[id] ?: 0) + 1 }
         return n
     }
+    /** The process with HarmonyOS' screen (Main.java) is there. Without it, what is left of HarmonyOS' programs is a remainder. */
+    fun screen(c: Context) = (File("/proc").list() ?: emptyArray()).any { it[0].isDigit() && read(File("/proc/$it/cmdline")).substringBefore('\u0000') == c.packageName }
     /** Ends what runs of one device, at once. */
     fun kill(id: String) { for (p in File("/proc").list() ?: return) { if (!p[0].isDigit()) continue; val w = try { File("/proc/$p/cmdline").readText() } catch (e: IOException) { continue }; if (w.startsWith("msh\u0000") && w.split('\u0000').getOrNull(1)?.endsWith("/$id/root") == true) android.os.Process.killProcess(p.toInt()) } }
 

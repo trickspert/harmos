@@ -517,6 +517,11 @@
 
     <string name="version_settings">バージョン %1$s</string>
     <string name="start_the_last_container_with">アプリを開いたら前回のコンテナを起動</string>
+    <string name="harmonyos_as_home_screen">HarmonyOSをホーム画面にする</string>
+    <string name="starts_with_the_phone">スマホの起動後とホームボタンで開きます</string>
+    <string name="androids_home_screen">Androidのホーム画面</string>
+    <string name="the_home_key_leads_back">ホームボタンでHarmonyOSに戻ります</string>
+    <string name="harmonyos_goes_on_running">HarmonyOSは動き続けます</string>
     <string name="update_droidmony">Droidmonyの更新</string>
     <string name="check_for_updates">更新を確認</string>
     <string name="asking_github">GitHubに問い合わせています</string>

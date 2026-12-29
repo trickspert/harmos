@@ -561,6 +561,11 @@
     <!-- %1$s: version of Droidmony -->
     <string name="version_settings">Version %1$s</string>
     <string name="start_the_last_container_with">Start the last container with the app</string>
+    <string name="harmonyos_as_home_screen">HarmonyOS as the home screen</string>
+    <string name="starts_with_the_phone">Opens after the phone starts and with the Home key</string>
+    <string name="androids_home_screen">Android\'s home screen</string>
+    <string name="the_home_key_leads_back">The Home key leads back to HarmonyOS</string>
+    <string name="harmonyos_goes_on_running">HarmonyOS goes on running</string>
     <string name="update_droidmony">Updates of Droidmony</string>
     <string name="check_for_updates">Check for updates</string>
     <string name="asking_github">Asking GitHub</string>

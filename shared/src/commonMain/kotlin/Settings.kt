@@ -40,6 +40,8 @@ class Settings(text: String = "") {
         const val NET = "net.mode"; const val WIFI = "net.wifi"
         // of the app itself
         const val LAST = "last"; const val AUTOSTART = "start.auto"; const val SETUP = "setup"
+        /** In the place of Android's home screen (Front.kt): the start of Android in which HarmonyOS was last started from there, and the home screen from before. */
+        const val BEGUN = "front.begun"; const val ANDROID = "front.android"
         /** What opens the menu over HarmonyOS: "swipe" (three fingers), "button" (on the screen), "both". */
         const val MENU = "menu"
         /** Whether GitHub is asked for a new Droidmony at the start; the version the user has put off, and the last one a notification told of. */
