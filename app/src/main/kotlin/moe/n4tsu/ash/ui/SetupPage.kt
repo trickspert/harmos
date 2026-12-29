@@ -39,17 +39,15 @@ fun askWifi(h: Home?) = h?.ask(Manifest.permission.ACCESS_FINE_LOCATION, Manifes
     val c = LocalContext.current; val l = LocalLive.current; val home = androidx.activity.compose.LocalActivity.current as? Home; val v = rememberLeave()
     val steps = listOf("hello", "phone", "battery", "processes", "allow", "swipe", "done"); var step by rememberSaveable { mutableIntStateOf(0) }; var tried by rememberSaveable { mutableStateOf(false) }; val at = steps[step]; var way by remember { mutableStateOf(Store.app(c)[Settings.MENU]) }; val practice = rememberPractice(at == "swipe", way) { tried = true }; val on = { if (step < steps.lastIndex) step++ }; BackHandler(step > 0) { step-- }
     val todo = at == "battery" && !v.battery || at == "processes" && !v.processes || at == "swipe" && !tried
-    Box(Modifier.fillMaxSize()) { Steps(step - 1, steps.size - 1, if (first) null else close, if (step > 0) ({ step-- }) else null, if (todo) on else null, { h -> when {
+    val dark = isSystemInDarkTheme(); HarmonyTheme(dark || at == "hello") { Box(Modifier.fillMaxSize()) { Steps(step - 1, steps.size - 1, if (first) null else close, if (step > 0) ({ step-- }) else null, if (todo) on else null, { h -> when {
         at == "hello" -> Onward(t(R.string.begin), h) { on() }
         at == "battery" && todo -> Onward(t(R.string.lift_the_limit), h, R.drawable.ic_battery_full) { Limits.openBattery(c) }
         at == "processes" && todo -> ProcessButton(v, h)
         at == "swipe" -> Onward(t(R.string.next), h, enabled = tried) { on() }
         at == "done" -> if (create != null) Onward(t(R.string.create_a_container), h, R.drawable.ic_add) { create() } else Onward(t(R.string.done), h) { close() }
-        else -> Onward(t(R.string.next), h) { on() } } }) { i -> when (steps[i + 1]) {
-        "hello" -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), Arrangement.spacedBy(32.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
-            Logo(176.dp)
-            Text(t(R.string.welcome_to_droidmony), style = MaterialTheme.typography.headlineLargeEmphasized, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
-        "phone" -> { val room = Firmware.room("phone").first; val much = l.free == 0L || l.free > room; Question(R.drawable.ic_phone_android, t(R.string.requirements), t(R.string.what_it_takes_to_run)) {
+        else -> Onward(t(R.string.next), h) { on() } } }) { i -> HarmonyTheme(dark || i < 0) { when (steps[i + 1]) {
+        "hello" -> Dawn(t(R.string.welcome_to_droidmony))
+        "phone" -> { val room = Firmware.room("phone").first; val much = l.free == 0L || l.free > room; Question(R.drawable.ic_phone_android, t(R.string.requirements), t(R.string.what_it_takes_to_run), { Together(R.drawable.ic_phone_android, listOf(Bubble(R.drawable.ic_memory, Limits.snapdragon), Bubble(R.drawable.ic_settings, true), Bubble(R.drawable.ic_storage, much), Bubble(R.drawable.ic_terminal, Limits.kernelGood))) }) {
             Group { line(R.drawable.ic_memory, l.t(R.string.chip), l.t(R.string.needs_snapdragon, listOf(Build.SOC_MANUFACTURER.replace("QTI", "Qualcomm"), Build.SOC_MODEL).filter { it != Build.UNKNOWN }.joinToString(" ").ifEmpty { "—" })) { State(Limits.snapdragon) }; line(R.drawable.ic_settings, "Android", l.t(R.string.needs_12_or_newer, Build.VERSION.RELEASE)) { State(true) }; line(R.drawable.ic_terminal, l.t(R.string.kernel), l.t(R.string.needs_4_19_or_newer, Limits.kernel.substringBefore('-'))) { State(Limits.kernelGood) }; line(R.drawable.ic_storage, l.t(R.string.free_space), l.t(R.string.needs, Meter.size(l.free), Meter.size(room))) { State(much) } }
             if (!Limits.snapdragon) Notice(R.drawable.ic_error, t(R.string.only_snapdragon_phones_are_supported), true)
             if (!Limits.kernelGood) Notice(R.drawable.ic_error, t(R.string.linux_4_19_or_newer), true)
@@ -63,16 +61,16 @@ fun askWifi(h: Home?) = h?.ask(Manifest.permission.ACCESS_FINE_LOCATION, Manifes
             tap(R.drawable.ic_camera, l.t(R.string.camera_and_microphone), l.t(R.string.for_the_apps_inside_harmonyos), end = { Mark(v.media) }) { askMedia(home) }
             tap(R.drawable.ic_wifi, l.t(R.string.location), l.t(R.string.only_for_the_name_of), end = { Mark(v.wifi) }) { askWifi(home) } } }
         "swipe" -> PracticePage(practice, tried, way) { Store.app(c, Settings.MENU, it); way = it; tried = false }
-        else -> { val all = v.battery && v.processes; Question(if (all) R.drawable.ic_check_circle else R.drawable.ic_warning, if (all) t(R.string.all_is_ready) else t(R.string.a_limit_is_still_on), if (all) t(R.string.next_comes_a_container_one) else t(R.string.android_can_stop_harmonyos_while)) { Group {
+        else -> { val all = v.battery && v.processes; Question(if (all) R.drawable.ic_check_circle else R.drawable.ic_warning, if (all) t(R.string.all_is_ready) else t(R.string.a_limit_is_still_on), if (all) t(R.string.next_comes_a_container_one) else t(R.string.android_can_stop_harmonyos_while), { Together(R.drawable.ic_phone_android, listOf(Bubble(R.drawable.ic_battery_full, v.battery), Bubble(R.drawable.ic_notifications, v.note), Bubble(R.drawable.ic_account_tree, v.processes), Bubble(R.drawable.ic_camera, v.media))) }) { Group {
             tap(R.drawable.ic_battery_full, l.t(R.string.battery_limit), if (v.battery) l.t(R.string.no_limit) else l.t(R.string.limited), end = { State(v.battery) }) { step = steps.indexOf("battery") }
             tap(R.drawable.ic_account_tree, l.t(R.string.limit_on_processes), if (v.processes) l.t(R.string.no_limit) else l.t(R.string.limited), end = { State(v.processes) }) { step = steps.indexOf("processes") } }
             if (create != null) TextButton(close, modifier = Modifier.align(Alignment.CenterHorizontally), shapes = ButtonDefaults.shapes()) { Text(t(R.string.create_one_later)) } } }
-    } }; practice?.let { PracticeMenu(it) } }
+    } } }; practice?.let { PracticeMenu(it) } } }
 }
 @Composable private fun State(good: Boolean) = Sign(if (good) R.drawable.ic_check_circle else R.drawable.ic_warning, null, tint = if (good) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
 private fun Rows.line(icon: Int, title: String, below: String, end: (@Composable () -> Unit)? = null) = row { s -> SegmentedListItem(s, colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceBright), leadingContent = { Sign(icon, tint = MaterialTheme.colorScheme.onSurfaceVariant) }, supportingContent = { Text(below) }, trailingContent = end) { Text(title) } }
 /** How one of the limits stands, large. */
-@Composable fun Standing(good: Boolean, yes: String, no: String, below: String, icon: Int = R.drawable.ic_lock) = Surface(Modifier.fillMaxWidth(), RoundedCornerShape(36.dp), if (good) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceBright) { Box(Modifier.padding(24.dp)) { Head(if (good) yes else no, below, { Art(if (good) R.drawable.ic_check_circle else icon, 56.dp, good) }) } }
+@Composable fun Standing(good: Boolean, yes: String, no: String, below: String, icon: Int = R.drawable.ic_lock) = Surface(Modifier.fillMaxWidth(), RoundedCornerShape(if (LocalHarmony.current) 24.dp else 36.dp), if (good) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceBright) { Box(Modifier.padding(24.dp)) { Head(if (good) yes else no, below, { Art(if (good) R.drawable.ic_check_circle else icon, 56.dp, good) }) } }
 
 fun Rows.maker(l: Live, go: () -> Unit) = if (Limits.samsung) tap(R.drawable.ic_bolt, l.t(R.string.never_auto_sleeping_apps), l.t(R.string.add_droidmony_to_the_list), onClick = go) else tap(R.drawable.ic_bolt, l.t(R.string.background_autostart), l.t(R.string.switch_it_on_for_droidmony), onClick = go)
 
