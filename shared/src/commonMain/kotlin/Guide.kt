@@ -1,4 +1,4 @@
-package droidmony
+package onemony
 
 /**
  * HarmonyOS' setup guide (com.huawei.hmos.hwstartupguide). Its pages are a list in the app, and /sys_prod/etc/oobe/oobe_page.json may take some out of it; that is Huawei's own way of making a guide for a model.

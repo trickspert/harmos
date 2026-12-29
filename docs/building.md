@@ -14,15 +14,15 @@ Once:
 
 Then:
 
-* `sh build.sh all` builds runtime, drivers, Android's side and the app, runs the tests, and leaves `build/droidmony.apk`.
+* `sh build.sh all` builds runtime, drivers, Android's side and the app, runs the tests, and leaves `build/onemony.apk`.
 * `sh build.sh` is enough when only `app/`, `shared/`, `overlay/` or `tools/` changed.
 
-`VARIANT=debug sh build.sh` makes one whose files `adb shell run-as moe.n4tsu.ash` can read. Do not give that one to others.
+`VARIANT=debug sh build.sh` makes one whose files `adb shell run-as app.onemony` can read. Do not give that one to others.
 
-**The key.** The first build makes `build/debug.jks`. Another one is named by `DROIDMONY_KEY`, `DROIDMONY_KEY_ALIAS` and `DROIDMONY_KEY_PASS_FILE`, a file with nothing but the passphrase; `VARIANT=debug` never uses it. Android accepts an update only with the same key; with another one the app has to be removed first, and every container goes with it. How a release is made: [releasing.md](releasing.md).
+**The key.** The first build makes `build/debug.jks`. Another one is named by `ONEMONY_KEY`, `ONEMONY_KEY_ALIAS` and `ONEMONY_KEY_PASS_FILE`, a file with nothing but the passphrase; `VARIANT=debug` never uses it. Android accepts an update only with the same key; with another one the app has to be removed first, and every container goes with it. How a release is made: [releasing.md](releasing.md).
 
 ## Tests
-* `./gradlew :shared:jvmTest` (part of `build.sh`). `DROIDMONY_SIGNER=hap-sign-tool.jar` also checks signed HAPs with OpenHarmony's own tool, `DROIDMONY_HAP=FILE` with a real package.
+* `./gradlew :shared:jvmTest` (part of `build.sh`). `ONEMONY_SIGNER=hap-sign-tool.jar` also checks signed HAPs with OpenHarmony's own tool, `ONEMONY_HAP=FILE` with a real package.
 * `sh tools/try.sh UPDATE.zip DIR` makes a HarmonyOS out of an update package on the computer, with the code that runs on the phone.
 * `sh tools/licenses.sh` after changing a dependency: is every library on the app's page of licences?
 * `tests/` holds small programs for the runtime, each with its use in its head.
@@ -32,7 +32,7 @@ Then:
 |---|---|
 | `app/` | the Android app: pages, the screen HarmonyOS runs in, recovery |
 | `shared/` | the app's logic without Android (firmware, containers, HAP signing), with tests |
-| `native/` | Android's side of screen, sound, video, camera and terminal; reader of firmware images |
+| `native/` | Android's side of screen, sound, video and camera; the guard of root mode; reader of firmware images |
 | `runtime/` | the kernel's parts: system calls, binder, paths, devices, network |
 | `drivers/` | HarmonyOS' side of the hardware, and the patch for Mesa |
 | `protocol/` | what `native/` and `drivers/` say to each other |

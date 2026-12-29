@@ -1,5 +1,5 @@
 name: Report on a phone / 動作報告 / 机型报告
-description: How well Droidmony runs on your phone, good or bad. / お使いの機種でどこまで動いたか / 在您的手机上能运行到什么程度
+description: How well Onemony runs on your phone, good or bad. / お使いの機種でどこまで動いたか / 在您的手机上能运行到什么程度
 title: "[phone] "
 labels: [phone report]
 body:
@@ -13,7 +13,7 @@ body:
     validations: { required: true }
   - type: input
     id: version
-    attributes: { label: Droidmony's version / Droidmonyのバージョン / Droidmony版本, placeholder: "0.1.0" }
+    attributes: { label: Onemony's version / Onemonyのバージョン / Onemony版本, placeholder: "0.1.0" }
     validations: { required: true }
   - type: input
     id: firmware

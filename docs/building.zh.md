@@ -14,11 +14,11 @@
 
 之后：
 
-* `sh build.sh all`：构建运行时、驱动、Android部分和应用，运行测试，并生成`build/droidmony.apk`。
+* `sh build.sh all`：构建运行时、驱动、Android部分和应用，运行测试，并生成`build/onemony.apk`。
 * 如果只修改了`app/`、`shared/`、`overlay/`或`tools/`，执行`sh build.sh`即可。
 
-`VARIANT=debug sh build.sh`会生成调试版，可以用`adb shell run-as moe.n4tsu.ash`读取其中的文件。请不要分发调试版。
+`VARIANT=debug sh build.sh`会生成调试版，可以用`adb shell run-as app.onemony`读取其中的文件。请不要分发调试版。
 
-**签名密钥。** 首次构建时会生成`build/debug.jks`。要使用其他密钥，请设置`DROIDMONY_KEY`、`DROIDMONY_KEY_ALIAS`和`DROIDMONY_KEY_PASS_FILE`（只包含密码的文件）。Android只接受用同一密钥签名的更新；更换密钥后，必须先卸载应用，所有容器也会随之删除。
+**签名密钥。** 首次构建时会生成`build/debug.jks`。要使用其他密钥，请设置`ONEMONY_KEY`、`ONEMONY_KEY_ALIAS`和`ONEMONY_KEY_PASS_FILE`（只包含密码的文件）。Android只接受用同一密钥签名的更新；更换密钥后，必须先卸载应用，所有容器也会随之删除。
 
 测试方法和各文件夹的说明，请参阅[英文版](building.md#tests)。

@@ -1,5 +1,5 @@
 name: Request / 要望 / 建议
-description: Something Droidmony should be able to do. / Droidmonyに加えてほしい機能や変更 / 希望Droidmony增加的功能或改动
+description: Something Onemony should be able to do. / Onemonyに加えてほしい機能や変更 / 希望Onemony增加的功能或改动
 labels: [enhancement, needs triage]
 body:
   - type: textarea
@@ -17,5 +17,5 @@ body:
     attributes:
       label: Before you send it / 送る前に / 提交之前
       options:
-        - label: Nobody has asked for it in the [issues](https://github.com/NarYuki/Droidmony/issues?q=is%3Aissue) yet. / [ほかのissue](https://github.com/NarYuki/Droidmony/issues?q=is%3Aissue)に、同じ要望がないことを確認しました。 / 我已确认其他issue中没有相同的建议。
+        - label: Nobody has asked for it in the [issues](https://github.com/trickspert/harmos/issues?q=is%3Aissue) yet. / [ほかのissue](https://github.com/trickspert/harmos/issues?q=is%3Aissue)に、同じ要望がないことを確認しました。 / 我已确认其他issue中没有相同的建议。
           required: true

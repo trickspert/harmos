@@ -1,6 +1,6 @@
-package droidmony
+package onemony
 
-/** Where Android's Home key leads while Droidmony has the place of Android's home screen. */
+/** Where Android's Home key leads while Onemony has the place of Android's home screen. */
 enum class Way { START, SHOW, PAGES;
     companion object {
         /**

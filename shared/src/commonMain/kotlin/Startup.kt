@@ -1,4 +1,4 @@
-package droidmony
+package onemony
 
 /** How far HarmonyOS' start is: 0 to 1, the program started last, programs started so far, and its own milestones reached out of those it waits for. */
 data class Load(val part: Float, val program: String, val programs: Int, val steps: Int, val of: Int)
@@ -19,7 +19,7 @@ class Fault(val kind: Kind, val program: String, val how: String, val lines: Lis
  */
 class Startup {
     private val started = LinkedHashSet<String>(); private val wanted = HashSet<String>(); private val reached = HashSet<String>(); private var rest = ""; private var program = ""; private var top = 0f
-    private val own = HashMap<String, Int>(); private val shot = HashMap<String, Int>()
+    private val own = HashMap<String, Int>(); private val shot = HashMap<String, Int>(); private val quit = HashMap<String, Int>()
     /** HarmonyOS has said that it is up, or its lock screen or home screen stands: what ends after that is no matter of the start. */
     var up = false; private set
     /** The start cannot succeed; the first such reason. */
@@ -39,7 +39,9 @@ class Startup {
         awaited.find(e)?.let { wanted += it.groupValues[1]; return }
         if ("All boot events are fired" in e) { up = true; return }
         mark.find(e)?.let { val n = it.groupValues[1]; reached += n; if (n == "lockscreen.ready" || n == "launcher.ready") up = true; return }
-        val x = ended.find(e) ?: return; val (n, how, k) = x.destructured; if (up || n !in vital || how == "code" && k == "0" || how == "signal" && k == "15") return
+        val x = ended.find(e) ?: return; val (n, how, k) = x.destructured; if (up || n !in vital || how == "signal" && k == "15") return
+        // it says that all is well, but it is one that never ends in a good start: the one that draws does this when it finds no GPU, and init starts it for ever
+        if (how == "code" && k == "0") { val c = (quit[n] ?: 0) + 1; quit[n] = c; if (c >= 3 && fault == null) fault = Fault(Fault.Kind.CRASH, n, "code 0", listOf("$n: code 0")); return }
         val line = "$n: $how $k"; val killed = how == "signal" && k == "9"; val c = (if (killed) shot else own).let { m -> ((m[n] ?: 0) + 1).also { m[n] = it } }; val f = Fault(if (killed) Fault.Kind.KILLED else Fault.Kind.CRASH, n, "$how $k", listOf(line))
         // init itself ends the others when one of them has ended, so being killed counts only where none ended by itself
         if (!killed) last = f; if (fault == null && (if (killed) c >= 3 && own.isEmpty() else c >= 2)) fault = f

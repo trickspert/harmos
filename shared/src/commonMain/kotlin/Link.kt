@@ -1,4 +1,4 @@
-package droidmony
+package onemony
 
 /** The network as HarmonyOS is told about it: what Android reports, with the user's changes over it. Only the display changes; the data takes Android's way. */
 object Link {
@@ -18,7 +18,7 @@ object Link {
         val mode = s[Settings.NET]
         if (mode == "mobile" || mode == "cable" || mode == "off") return ""
         if (real.isEmpty() && mode != "wifi") return ""
-        val m = lines(real.ifEmpty { "ssid=Droidmony Wi-Fi\nbssid=02:6d:73:68:00:10\nrssi=-50\nfreq=5180\nspeed=866\nsecurity=2\nstandard=5\n" })
+        val m = lines(real.ifEmpty { "ssid=Onemony Wi-Fi\nbssid=02:6d:73:68:00:10\nrssi=-50\nfreq=5180\nspeed=866\nsecurity=2\nstandard=5\n" })
         if (s[Settings.WIFI].isNotEmpty()) m["ssid"] = s[Settings.WIFI]
         return text(m)
     }

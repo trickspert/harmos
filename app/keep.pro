@@ -1,6 +1,8 @@
 -dontobfuscate
--keepclasseswithmembers class moe.n4tsu.ash.** { native <methods>; }
--keep class moe.n4tsu.ash.Main { *; }
--keep interface moe.n4tsu.ash.Image$Ear { *; }
--keepclassmembers class * implements moe.n4tsu.ash.Image$Ear { boolean at(long, java.lang.String); }
--keep class moe.n4tsu.ash.Host { public static void main(java.lang.String[]); }
+-keepclasseswithmembers class app.onemony.** { native <methods>; }
+-keep class app.onemony.Main { *; }
+-keep interface app.onemony.Image$Ear { *; }
+-keepclassmembers class * implements app.onemony.Image$Ear { boolean at(long, java.lang.String); }
+-keep class app.onemony.Host { public static void main(java.lang.String[]); }
+-keep class app.onemony.Sensors { public static void main(java.lang.String[]); }
+-keep class app.onemony.Standin { public static void main(java.lang.String[]); }

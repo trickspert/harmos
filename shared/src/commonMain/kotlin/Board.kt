@@ -1,10 +1,10 @@
-package droidmony
+package onemony
 
 /** A key of the keyboard on the screen: the kernel's number for it, what stands on it without and with Shift, and how wide it is. The numbers from 1000 on are the keyboard's own. */
 class Key(val code: Int, val low: String, val high: String = low, val width: Float = 1f) { val letter get() = low.length == 1 && low[0] in 'a'..'z' }
 
 /**
- * Droidmony's keyboard on the screen, for a computer's HarmonyOS on a device without one: which keys there are, and what HarmonyOS is told when fingers touch them (as a US keyboard by cable would tell it).
+ * Onemony's keyboard on the screen, for a computer's HarmonyOS on a device without one: which keys there are, and what HarmonyOS is told when fingers touch them (as a US keyboard by cable would tell it).
  * Shift, Ctrl and Alt can be held with one finger while another types, or tapped: then they count for the next key. Shift tapped twice stays. HarmonyOS never hears of them alone, as a lone Shift changes
  * the language of the input there; a key of its own does that.
  */

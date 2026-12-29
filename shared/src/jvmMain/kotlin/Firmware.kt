@@ -1,4 +1,4 @@
-package droidmony
+package onemony
 
 import java.io.*
 import java.net.HttpURLConnection
@@ -134,7 +134,7 @@ object Firmware {
     private fun place(f: File) { val p = f.toPath(); if (java.nio.file.Files.isSymbolicLink(p) || f.isFile) java.nio.file.Files.delete(p) }
     private fun link(f: File, to: String) { place(f); java.nio.file.Files.createSymbolicLink(f.toPath(), java.nio.file.Paths.get(to)) }
 
-    // ---- Droidmony's own files, which come as an archive (tools/pack.sh) ----
+    // ---- Onemony's own files, which come as an archive (tools/pack.sh) ----
     /** Goes through a tar archive (ustar): name, kind, mode, link and content of each entry. */
     private class Entry(val name: String, val kind: Char, val run: Boolean, val link: String, val size: Long)
     private fun walk(i: InputStream, each: (Entry, InputStream) -> Unit) { while (true) { val h = try { i.full(512) } catch (e: EOFException) { return }; if (h[0].toInt() == 0) return; fun s(o: Int, n: Int) = String(h, o, n).substringBefore('\u0000')
@@ -150,7 +150,7 @@ object Firmware {
     private fun there(f: File) = f.isFile || java.nio.file.Files.isSymbolicLink(f.toPath())
 
     /**
-     * Puts Droidmony's files into a container, and changes those of the firmware that need it: when it is made (`first`) and again whenever the app brings others. `laid` lists them. What they cover, and what is changed, is put aside in `original` before,
+     * Puts Onemony's files into a container, and changes those of the firmware that need it: when it is made (`first`) and again whenever the app brings others. `laid` lists them. What they cover, and what is changed, is put aside in `original` before,
      * so that a file a later version no longer brings gives its place back, and changes are always made to the firmware's own text. A file the user has changed stays as it is; the new one becomes its original (`edited`).
      * Folders that are links to another container's are left to that one.
      */
@@ -177,7 +177,7 @@ object Firmware {
         save(now)
     }
 
-    /** The sums of what Droidmony has laid into a container or changed in it, by path. Where the user has a version of their own, Droidmony's is meant (`edited`); what belongs to another container is left out. */
+    /** The sums of what Onemony has laid into a container or changed in it, by path. Where the user has a version of their own, Onemony's is meant (`edited`); what belongs to another container is left out. */
     fun sums(dir: File, edited: File?): Map<String, String> { val root = File(dir, "root"); val r = java.util.TreeMap<String, String>()
         fun sum(f: File): String? { val m = MessageDigest.getInstance("SHA-256"); if (java.nio.file.Files.isSymbolicLink(f.toPath())) m.update(java.nio.file.Files.readSymbolicLink(f.toPath()).toString().toByteArray()) else if (f.isFile) f.inputStream().use { i -> val b = ByteArray(1 shl 16); while (true) { val k = i.read(b); if (k < 0) break; m.update(b, 0, k) } } else return null; return m.digest().joinToString("") { "%02x".format(it) } }
         for (p in File(dir, "laid").readLines().filter { it.isNotEmpty() } + altered) { var f = root; if (p.split('/').dropLast(1).any { x -> f = File(f, x); java.nio.file.Files.isSymbolicLink(f.toPath()) }) continue; sum(edited?.let { File(it, p) }?.takeIf { it.isFile } ?: File(root, p))?.let { r[p] = it } }

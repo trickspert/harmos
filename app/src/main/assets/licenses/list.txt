@@ -1,6 +1,11 @@
-# What Droidmony is made of: read by the page "Licenses" of the app (ui/LicensesPage.kt).
+# What Onemony is made of and whom it has to thank: read by the page "Licenses and thanks" of the app (ui/LicensesPage.kt).
 # name | version | licence | copyright | address | file with the text | what it is; @name is a text in res/values/strings.xml
 # tools/licenses.sh compares the libraries with those Gradle really puts in.
+
+= @thanks
+Droidmony|0.1.0|AGPL-3.0|2026 NarYuki|https://github.com/NarYuki/Droidmony|agpl-3.0.txt|@thanks_droidmony
+asoft-ios-android||MIT|2026 ASoftware|https://github.com/alpersamur3/asoft-ios-android|asoft.txt|@thanks_asoft
+OneOS||Apache-2.0|2026 The OneOS Authors|https://github.com/fahadalijaved/OneOS|apache-2.0.txt|@thanks_oneos
 
 = @licenses_inside_the_app
 Mesa|27.0.0-devel|MIT, BSD, BSL-1.0, CC0|Brian Paul, Intel, Red Hat, Valve, Google, Igalia, Collabora …|https://gitlab.freedesktop.org/mesa/mesa|mesa.txt|@license_mesa
@@ -16,7 +21,6 @@ musl||MIT|Rich Felker, et al.|https://musl.libc.org|musl.txt|@license_musl
 Linux||GPL-2.0 WITH Linux-syscall-note|Linus Torvalds and others|https://www.kernel.org|gpl-2.0-syscall-note.txt|@license_linux
 Vulkan Headers||Apache-2.0|The Khronos Group Inc.|https://github.com/KhronosGroup/Vulkan-Headers|apache-2.0.txt|@license_vulkan_headers
 Material Symbols||Apache-2.0|Google LLC|https://github.com/google/material-design-icons|apache-2.0.txt|@license_material_symbols
-Android robot||CC-BY-3.0|Google LLC|https://developer.android.com/distribute/marketing-tools/brand-guidelines|cc-by-3.0.txt|@license_android_robot
 
 = @licenses_libraries
 AndroidX Compose Animation|1.13.1|Apache-2.0|The Android Open Source Project|https://developer.android.com/jetpack/androidx|apache-2.0.txt|androidx.compose.animation: animation, animation-core

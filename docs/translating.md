@@ -1,4 +1,4 @@
-# Translating Droidmony
+# Translating Onemony
 
 [日本語](translating.ja.md) · [简体中文](translating.zh.md)
 

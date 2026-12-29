@@ -1,4 +1,4 @@
-# The functions (f) and data (o) that Droidmony's security chip calls in HarmonyOS' own libraries. chip/names.sh makes empty libraries with these names, which are enough for the linker
+# The functions (f) and data (o) that Onemony's security chip calls in HarmonyOS' own libraries. chip/names.sh makes empty libraries with these names, which are enough for the linker
 libhilog.so f HiLogPrint
 libsec_shared.z.so f memcpy_s
 libsec_shared.z.so f memmove_s

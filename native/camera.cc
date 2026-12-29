@@ -1,4 +1,4 @@
-// libcam.so: this phone's cameras for HarmonyOS (drivers/camera/camera.cc is the other end). Android's Camera2 takes the pictures; the look chosen in Droidmony is laid over them here.
+// libcam.so: this phone's cameras for HarmonyOS (drivers/camera/camera.cc is the other end). Android's Camera2 takes the pictures; the look chosen in Onemony is laid over them here.
 // Back camera: the logical one, which changes between ultra wide, wide and tele by itself as the zoom goes on.
 #include "disp.h"
 #include "cam.h"
@@ -26,12 +26,12 @@
 inline void*operator new(size_t,void*p) noexcept { return p; }
 static i64_ ns(){ timespec t; clock_gettime(CLOCK_MONOTONIC,&t); return t.tv_sec*1000000000ll+t.tv_nsec; }
 // ---- the look ----
-// Droidmony writes camera.look (17 x 17 x 17 colours, droidmony/Look.kt); no file: the camera is switched off. A look moves brightness by brightness and colour by colour and brightness.
+// Onemony writes camera.look (17 x 17 x 17 colours, onemony/Look.kt); no file: the camera is switched off. A look moves brightness by brightness and colour by colour and brightness.
 // In and out as YUV: in BT.601 with all 256 steps (Camera2), out BT.709 with 16..235 (what HarmonyOS' drawing and film expect).
 struct Table { bool there; i64_ stamp; u8 y[256]; signed char c[17][128*128][2]; }; static Table*T; static pthread_mutex_t tl=PTHREAD_MUTEX_INITIALIZER; static char look[256];
 static int lies=-1,lay0=-1; static bool over(){ return lay0>=0&&lies>=0&&lies!=lay0; } // degrees Android has turned the screen by; -1: HarmonyOS for phones, which turns by itself
-extern "C" __attribute__((visibility("default"))) void Java_moe_n4tsu_ash_Main_lies(JNIEnv*,jclass,jint a){ lies=a; }
-extern "C" __attribute__((visibility("default"))) void Java_moe_n4tsu_ash_Main_cameras(JNIEnv*e,jclass,jstring path){ const char*p=e->GetStringUTFChars(path,nullptr); snprintf(look,sizeof look,"%s",p); e->ReleaseStringUTFChars(path,p); }
+extern "C" __attribute__((visibility("default"))) void Java_app_onemony_Main_lies(JNIEnv*,jclass,jint a){ lies=a; }
+extern "C" __attribute__((visibility("default"))) void Java_app_onemony_Main_cameras(JNIEnv*e,jclass,jstring path){ const char*p=e->GetStringUTFChars(path,nullptr); snprintf(look,sizeof look,"%s",p); e->ReleaseStringUTFChars(path,p); }
 static float cl(float v){ return v<0?0:v>1?1:v; }
 static void through(const u8*t,float*c){ float p[3]; int i[3]; for(int k=0;k<3;k++){ p[k]=cl(c[k])*16; i[k]=(int)p[k]; if(i[k]>15)i[k]=15; p[k]-=(float)i[k]; } for(int k=0;k<3;k++){ float v=0; for(int n=0;n<8;n++){ int r=i[0]+(n&1),g=i[1]+(n>>1&1),b=i[2]+(n>>2); v+=t[4*((b*17+g)*17+r)+k]*((n&1)?p[0]:1-p[0])*((n&2)?p[1]:1-p[1])*((n&4)?p[2]:1-p[2]); } c[k]=v/255; } }
 static bool table(){ struct stat q; if(stat(look,&q)||q.st_size<17*17*17*4)return false; i64_ stamp=q.st_mtim.tv_sec*1000000000ll+q.st_mtim.tv_nsec; pthread_mutex_lock(&tl); if(T&&T->stamp==stamp){ pthread_mutex_unlock(&tl); return true; } u8*t=(u8*)malloc(17*17*17*4); FILE*f=fopen(look,"rb"); bool ok=f&&fread(t,17*17*17*4,1,f)==1; if(f)fclose(f);

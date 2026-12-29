@@ -58,18 +58,18 @@ static void order(const char*n,const char*v){
 }
 
 // ---- what there is to listen to ----
-struct Dev { int fd=-1; char path[64]={},name[80]={}; bool touch=false,volume=false,power=false; Panel p; };
+struct Dev { int fd=-1; char path[64]={},name[80]={}; bool touch=false,direct=false,volume=false,power=false; Panel p; };
 static bool bit(const unsigned long*b,int n){ return b[n/(8*sizeof(long))]>>(n%(8*sizeof(long)))&1; }
 static bool look(Dev&d){
 #ifdef GUARD_TEST
   char c[600],q[600]; snprintf(q,sizeof q,"%s.caps",d.path); snprintf(c,sizeof c,"%s",(const char*)Path(q)); char b[256]; if(text(c,b,sizeof b)<=0)return false; char k[32]; if(sscanf(b,"%31s %79s %d %d %d %d",k,d.name,&d.p.x0,&d.p.x1,&d.p.y0,&d.p.y1)<2)return false; d.touch=strchr(k,'t'); d.volume=strchr(k,'v'); d.power=strchr(k,'p'); return true;
 #else
   unsigned long k[KEY_CNT/64+1]={},a[ABS_CNT/64+1]={},pr[1]={}; if(ioctl(d.fd,EVIOCGNAME(sizeof d.name-1),d.name)<0)return false; ioctl(d.fd,EVIOCGBIT(EV_KEY,sizeof k),k); ioctl(d.fd,EVIOCGBIT(EV_ABS,sizeof a),a); ioctl(d.fd,EVIOCGPROP(sizeof pr),pr); int c=CLOCK_MONOTONIC; ioctl(d.fd,EVIOCSCLOCKID,&c);
-  d.volume=bit(k,KEY_VOLUMEUP)||bit(k,KEY_VOLUMEDOWN); d.power=bit(k,KEY_POWER); if(bit(a,ABS_MT_POSITION_X)&&bit(a,ABS_MT_SLOT)&&bit(pr,INPUT_PROP_DIRECT)){ input_absinfo x={},y={}; if(!ioctl(d.fd,EVIOCGABS(ABS_MT_POSITION_X),&x)&&!ioctl(d.fd,EVIOCGABS(ABS_MT_POSITION_Y),&y)&&x.maximum>x.minimum&&y.maximum>y.minimum){ d.touch=true; d.p.x0=x.minimum; d.p.x1=x.maximum; d.p.y0=y.minimum; d.p.y1=y.maximum; } } return true;
+  d.volume=bit(k,KEY_VOLUMEUP)||bit(k,KEY_VOLUMEDOWN); d.power=bit(k,KEY_POWER); if(bit(a,ABS_MT_POSITION_X)&&bit(a,ABS_MT_SLOT)&&!bit(pr,INPUT_PROP_POINTER)){ d.direct=bit(pr,INPUT_PROP_DIRECT); input_absinfo x={},y={}; if(!ioctl(d.fd,EVIOCGABS(ABS_MT_POSITION_X),&x)&&!ioctl(d.fd,EVIOCGABS(ABS_MT_POSITION_Y),&y)&&x.maximum>x.minimum&&y.maximum>y.minimum){ d.touch=true; d.p.x0=x.minimum; d.p.x1=x.maximum; d.p.y0=y.minimum; d.p.y1=y.maximum; } } return true;
 #endif
 }
-// The keys of a headset or a keyboard have volume keys too: all are listened to. Of several touch panels the one that calls itself a touch screen, not a pen's and not a second display's
-static int devices(Dev*o,int most){ int n=0,best=-1,mark=-1; for(int i=0;i<64&&n<most;i++){ Dev d; snprintf(d.path,sizeof d.path,"/dev/input/event%d",i); d.fd=open(Path(d.path),O_RDONLY|O_NONBLOCK|O_CLOEXEC); if(d.fd<0)continue; if(!look(d)||!(d.touch||d.volume||d.power)){ close(d.fd); continue; } if(d.touch){ const int m=(strstr(d.name,"touchscreen")||strstr(d.name,"_ts")||strstr(d.name,"touch_dev")?2:1)-(strstr(d.name,"pen")||strstr(d.name,"pad")||strstr(d.name,"sub")||strstr(d.name,"proximity")?2:0); if(m>mark){ mark=m; best=n; } } o[n++]=d; }
+// The keys of a headset or a keyboard have volume keys too: all are listened to. Of several touch panels the one that says it lies on a screen, then the one that calls itself a touch screen, not a pen's and not a second display's
+static int devices(Dev*o,int most){ int n=0,best=-1,mark=-1; for(int i=0;i<64&&n<most;i++){ Dev d; snprintf(d.path,sizeof d.path,"/dev/input/event%d",i); d.fd=open(Path(d.path),O_RDONLY|O_NONBLOCK|O_CLOEXEC); if(d.fd<0)continue; if(!look(d)||!(d.touch||d.volume||d.power)){ close(d.fd); continue; } if(d.touch){ const int m=(d.direct?4:0)+(strstr(d.name,"touchscreen")||strstr(d.name,"_ts")||strstr(d.name,"touch_dev")?2:1)-(strstr(d.name,"pen")||strstr(d.name,"pad")||strstr(d.name,"sub")||strstr(d.name,"proximity")?2:0); if(best<0||m>mark){ mark=m; best=n; } } o[n++]=d; }
   for(int i=0;i<n;i++)if(i!=best)o[i].touch=false; return n; }
 
 // ---- the guard ----
@@ -86,7 +86,7 @@ struct Guard { char D[256]; Dev d[24]; int n=0,touch=-1,keys=-1,host=-1; long pi
   void hush(){ for(int k=K_DOWN;k<=K_POWER;k++)if(heard>>(k-K_DOWN)&1)key(k,0); }
   // feeding: an open file starts the watchdog's clock, "V" before the end tells it that nobody needs to be watched any more. Said again and again, as something may open it anew
   void feed(){ FILE*l=fopen(in("dogs"),"r"); if(!l)return; char p[128]; while(fgets(p,sizeof p,l)){ p[strcspn(p,"\r\n")]=0; if(strncmp(p,"/dev/",5)||strstr(p,".."))continue; int w=open(Path(p),O_WRONLY|O_CLOEXEC|O_NONBLOCK); if(w<0)continue; if(write(w,"V",1)!=1&&!told){ told=true; say("%s does not take what it is fed: %s",p,strerror(errno)); } close(w); } fclose(l); }
-  void restart(const char*why){ say("the phone is restarted: %s",why); over(in("last"),"restart"); sync(); order("sys.powerctl","reboot,droidmony"); if(*TOP)exit(9); sleep(15); over("/proc/sysrq-trigger","b"); sleep(5); }
+  void restart(const char*why){ say("the phone is restarted: %s",why); over(in("last"),"restart"); sync(); order("sys.powerctl","reboot,onemony"); if(*TOP)exit(9); sleep(15); over("/proc/sysrq-trigger","b"); sleep(5); }
   void home(const char*why){ if(way>=0||back)return; back=now(); say("back to Android: %s",why); hush(); f.leave(at(),[&](const Ev*e,int n){ send(touch,e,n); }); way=fork(); if(!way){ setsid(); char s[300]; snprintf(s,sizeof s,"%s/takeover.sh",D); execl(*TOP?"/bin/sh":"/system/bin/sh","sh",s,"back",why,(char*)nullptr); _exit(127); } if(way<0)restart("the way back could not be started"); }
   Seen see(){ Seen s; if(host>=0){ pollfd q={host,POLLIN,0}; s.host=poll(&q,1,0)<=0; } else if(pid>0)s.host=kill((pid_t)pid,0)==0||errno==EPERM; s.picture=there(in("picture")); s.ready=there(in("ready"))||touched; char v[92]; property("init.svc_debug_pid.surfaceflinger",v); s.compositor=!*sf||!strcmp(sf,v); s.heat=(int)number(Path("/sys/class/power_supply/battery/temp"),0); s.level=(int)number(Path("/sys/class/power_supply/battery/capacity"),100); char c[32]; text(Path("/sys/class/power_supply/battery/status"),c,sizeof c); s.charging=!strcmp(c,"Charging")||!strcmp(c,"Full"); return s; }
   int run(const char*dir){ snprintf(D,sizeof D,"%s",dir); signal(SIGPIPE,SIG_IGN); signal(SIGHUP,SIG_IGN); aside(); n=devices(d,24); bool v=false,p=false,t=false; for(int i=0;i<n;i++){ say("%s \"%s\"%s%s%s",d[i].path,d[i].name,d[i].touch?" touch":"",d[i].volume?" volume":"",d[i].power?" power":""); v|=d[i].volume; p|=d[i].power; if(d[i].touch){ t=true; f.p=d[i].p; } }
@@ -105,12 +105,12 @@ struct Guard { char D[256]; Dev d[24]; int n=0,touch=-1,keys=-1,host=-1; long pi
       if(c.due(T)){ if(stopped)home("the keys were held"); else { over(in("stop"),"the keys were held"); say("the keys were held before Android was stopped: called off"); } }
       if(T-looked>=500){ looked=T; const bool a=there(in("asleep")); if(a&&!asleep)f.leave(at(),[&](const Ev*e,int n){ send(touch,e,n); }); asleep=a; char w[200];
         if(there(in("done"))){ say("done"); return 0; } if(!stopped){ if(T-asked>120000){ say("nobody came: ends"); return 4; } continue; }
-        const bool android=there(in("android")); if(T-held>=10000){ held=T; over("/sys/power/wake_lock","droidmony"); } if(!android){ if(T-fed>=2000){ fed=T; feed(); } char z[92]; property("init.svc.zygote",z); if(!strcmp(z,"running")&&!there(in("android")))order("ctl.stop","zygote"); property("init.svc.zygote_secondary",z); if(!strcmp(z,"running")&&!there(in("android")))order("ctl.stop","zygote_secondary"); }
+        const bool android=there(in("android")); if(T-held>=10000){ held=T; over("/sys/power/wake_lock","onemony"); } if(!android){ if(T-fed>=2000){ fed=T; feed(); } char z[92]; property("init.svc.zygote",z); if(!strcmp(z,"running")&&!there(in("android")))order("ctl.stop","zygote"); property("init.svc.zygote_secondary",z); if(!strcmp(z,"running")&&!there(in("android")))order("ctl.stop","zygote_secondary"); }
         if(!back){ if(text(in("ask"),w,sizeof w)>=0)home(*w?w:"it was asked for"); else if(const char*y=j.why(see(),T-begun))home(y); }
         else { int st; if(way>0&&waitpid(way,&st,WNOHANG)==way){ way=0; if(!there(in("done")))restart("the way back has failed"); } if(T-back>(planned("limit.back")>0?planned("limit.back"):240)*1000ll)restart("the way back takes too long"); } } } }
 };
 
-static const char*const CG="/sys/fs/cgroup/droidmony/cgroup.procs";   // all of HarmonyOS in one place, so that all of it can be ended at once
+static const char*const CG="/sys/fs/cgroup/onemony/cgroup.procs";   // all of HarmonyOS in one place, so that all of it can be ended at once
 static int as(int n,char**a){ const uid_t u=(uid_t)atoi(a[2]); if(n<6||u<10000){ fprintf(stderr,"guard as UID GROUPS LOG PROGRAM ...\n"); return 2; } gid_t g[64]; int k=0; for(char*s=strtok(a[3],",");s&&k<64;s=strtok(nullptr,","))g[k++]=(gid_t)atoi(s);
   char me[16]; snprintf(me,sizeof me,"%d",(int)getpid()); if(there(Path(CG)))over(CG,me); over("/proc/self/oom_score_adj","500"); setpriority(PRIO_PROCESS,0,0); rlimit l={32768,32768}; setrlimit(RLIMIT_NOFILE,&l); l={40,40}; setrlimit(RLIMIT_NICE,&l); umask(077); for(int f=3;f<1024;f++)close(f);
   if(setgroups((size_t)k,g)||setresgid(u,u,u)||setresuid(u,u,u)||getuid()!=u||geteuid()!=u||setuid(0)==0){ fprintf(stderr,"guard: the rights of user %u could not be taken: %s\n",u,strerror(errno)); return 126; }

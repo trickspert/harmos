@@ -5,13 +5,10 @@
     <!-- ==== Setup ==== -->
 
     <string name="allowed">已允许</string>
-    <string name="not_allowed">未允许</string>
     <string name="begin">开始</string>
-    <string name="lift_the_limit">解除限制</string>
     <string name="next">下一步</string>
-    <string name="create_a_container">创建容器</string>
     <string name="done">完成</string>
-    <string name="welcome_to_droidmony">欢迎使用Droidmony</string>
+    <string name="welcome_to_onemony">欢迎使用Onemony</string>
     <string name="requirements">运行要求</string>
     <string name="what_it_takes_to_run">运行HarmonyOS需要满足以下条件。</string>
     <string name="chip">芯片</string>
@@ -24,76 +21,8 @@
     <string name="only_snapdragon_phones_are_supported">目前仅支持搭载Snapdragon芯片的手机。其他芯片无法显示HarmonyOS的画面。</string>
     <string name="linux_4_19_or_newer">需要4.19或更高版本的内核。</string>
     <string name="creating_a_container_takes_make">创建容器需要%1$s可用空间。请先释放空间。</string>
-    <string name="lift_the_battery_limit">解除电池限制</string>
-    <string name="android_stops_apps_to_save">Android会为了省电而停止应用。如果有限制，关闭屏幕或使用其他应用时，HarmonyOS也会停止。</string>
-    <string name="no_limit">无限制</string>
-    <string name="limited">受限制</string>
-    <string name="android_leaves_droidmony_running">HarmonyOS不会因电池限制而停止。</string>
-    <string name="tap_lift_the_limit_and">点按“解除限制”，然后选择“允许”。</string>
-    <string name="samsungs_own_setting">三星特有的设置</string>
-    <string name="xiaomis_own_setting">小米特有的设置</string>
-    <string name="lift_the_limit_on_processes">解除进程数限制</string>
-    <string name="android_allows_32_child_processes">Android将所有应用的子进程总数限制为32个。HarmonyOS需要100个以上，因此有限制时会中途退出。</string>
-    <string name="what_droidmony_may_use">授予Droidmony的权限</string>
-    <string name="all_of_it_can_be">不授予这些权限，HarmonyOS也能启动。之后可以在Droidmony的设置中更改。</string>
-    <string name="notifications">通知</string>
-    <string name="progress_of_a_download_and">显示下载进度和正在运行的容器</string>
-    <string name="camera_and_microphone">相机和麦克风</string>
-    <string name="for_the_apps_inside_harmonyos">供HarmonyOS中的应用拍摄和录音</string>
-    <string name="location">位置信息</string>
-    <string name="only_for_the_name_of">仅用于获取Wi-Fi名称</string>
-    <string name="all_is_ready">准备就绪</string>
-    <string name="a_limit_is_still_on">仍有限制未解除</string>
-    <string name="next_comes_a_container_one">接下来创建一个用于安装HarmonyOS的容器吧。</string>
-    <string name="android_can_stop_harmonyos_while">有限制时，HarmonyOS可能会中途停止。点按相应项目，可返回解除限制的页面。</string>
-    <string name="battery_limit">电池限制</string>
-    <string name="limit_on_processes">进程数限制</string>
-    <string name="create_one_later">稍后创建</string>
-    <string name="never_auto_sleeping_apps">从不自动休眠的应用</string>
-    <string name="add_droidmony_to_the_list">将Droidmony添加到列表</string>
-    <string name="background_autostart">后台自启动</string>
-    <string name="switch_it_on_for_droidmony">在列表中打开Droidmony</string>
-    <string name="disable_child_process_restrictions">停用子进程限制</string>
-    <string name="harmonyos_can_start_all_its">HarmonyOS可以启动所需的全部进程。</string>
-    <string name="androids_settings_have_no_switch">Android设置中没有相应的开关，需要在电脑上用adb更改。</string>
-    <string name="two_steps_in_androids_settings">在Android设置中完成以下两步。</string>
-    <string name="in_software_information_tap_build">在“软件信息”中，连续点按“编译编号”7次</string>
-    <string name="tap_os_version_seven_times">连续点按“OS版本”7次</string>
-    <string name="tap_build_number_seven_times">连续点按“版本号”7次</string>
-    <string name="n_1_developer_options">1. 显示开发者选项</string>
     <string name="on">已启用</string>
-    <string name="n_2_the_switch">2. 打开开关</string>
-    <string name="if_the_switch_is_not">找不到开关时</string>
-    <string name="developer_options_stay_on_switched">请保持开发者选项开启。关闭后，限制会恢复。如果只用adb的device_config更改，即使限制已解除，这里仍会显示“受限制”。</string>
     <string name="copy">复制</string>
-    <string name="with_adb_from_a_computer">在电脑上用adb更改</string>
-    <string name="copy_the_command">复制命令</string>
-    <string name="open_developer_options">打开开发者选项</string>
-    <string name="open_about_phone">打开“关于手机”</string>
-    <plurals name="that_was_fingers_swipe_with">
-        <item quantity="other">检测到%1$s根手指。请用三根手指滑动。</item>
-    </plurals>
-    <string name="begin_further_to_the_left">请从屏幕更靠左的位置开始。</string>
-    <string name="begin_further_up_on_the">请从屏幕更靠上的位置开始。</string>
-    <string name="swipe_a_little_further_straight">请并拢三根手指，向右再多滑动一些。</string>
-    <string name="swipe_a_little_further_straight_practice">请并拢三根手指，向下再多滑动一些。</string>
-    <string name="android_used_the_three_fingers">Android先响应了自己的三指操作，例如截屏。打开下方的“用屏幕按钮打开”，就可以用按钮打开菜单。</string>
-    <string name="open_the_menu_with_three">用三指打开菜单</string>
-    <string name="open_the_menu_with_the">用按钮打开菜单</string>
-    <string name="while_harmonyos_runs_this_gesture">HarmonyOS运行时，用此手势可以打开包含键盘、锁屏和关闭等功能的菜单。竖屏时从上向下滑动，横屏时从左向右滑动。</string>
-    <string name="while_harmonyos_runs_this_button">HarmonyOS运行时，用此按钮可以打开包含键盘、锁屏和关闭等功能的菜单。按钮可以拖动到任意位置。</string>
-    <string name="done_practice">成功了</string>
-    <string name="try_it_now">试一试</string>
-    <string name="the_same_swipe_opens_the">HarmonyOS运行时，用同样的操作也能打开菜单。</string>
-    <string name="the_same_button_is_there">HarmonyOS运行时，用同样的按钮也能打开菜单。</string>
-    <string name="tap_the_round_button_on">请点按屏幕上的圆形按钮。</string>
-    <string name="put_three_fingers_on_the">请将三根手指放在屏幕左侧，然后向右滑动。</string>
-    <string name="put_three_fingers_on_the_practice">请将三根手指放在屏幕上方，然后向下滑动。</string>
-    <string name="does_the_gesture_get_in">手势有冲突吗？</string>
-    <string name="if_three_fingers_already_do">如果与Android的三指截屏等操作冲突，可以改用屏幕上的按钮。之后也可以在设置中更改。</string>
-    <string name="use_a_button_on_the">用屏幕按钮打开</string>
-    <string name="the_menu_is_open">菜单已打开</string>
-    <string name="these_buttons_work_while_harmonyos">这些按钮在HarmonyOS运行时可用。</string>
     <string name="back">返回</string>
     <string name="lock">锁屏</string>
     <string name="keyboard">键盘</string>
@@ -101,24 +30,12 @@
     <string name="stay_on">常亮</string>
     <string name="close">关闭</string>
 
-    <string name="quoted">“%1$s”</string>
-
     <!-- ==== List of containers ==== -->
 
     <string name="switch_to">要切换到“%1$s”吗？</string>
     <string name="is_running_it_will_be">“%1$s”正在运行。同一时间只能运行一个容器，因此会先将它正常关机。</string>
     <string name="switch_it">切换</string>
-    <string name="containers">容器</string>
-    <string name="of_running">共%2$s个，%1$s个正在运行</string>
-    <plurals name="containers_containers">
-        <item quantity="other">共%1$s个，均已停止</item>
-    </plurals>
     <string name="create">创建</string>
-    <string name="no_container_yet">还没有容器</string>
-    <string name="one_container_is_one_harmonyos">每个容器都是一台独立的HarmonyOS设备，有自己的应用和数据。</string>
-    <string name="create_the_first_one">创建第一个容器</string>
-    <string name="frame_rate">帧率</string>
-    <string name="memory">内存</string>
     <string name="force_it_to_stop">要强制停止吗？</string>
     <string name="what_has_not_been_saved">未保存的内容会丢失。</string>
     <string name="force_stop">强制停止</string>
@@ -212,18 +129,14 @@
     <string name="switch_it_off_first">请先关闭它</string>
     <string name="hand_over_the_files">传送文件</string>
     <string name="check_the_signature">检查签名</string>
-    <string name="harmonyos_installs">HarmonyOS正在安装</string>
-    <string name="tidy_up">删除临时文件</string>
-    <string name="start_harmonyos_first">请先启动HarmonyOS</string>
     <string name="no_hap_inside">其中没有HAP</string>
     <string name="packages_without_a_signature_need">要安装未签名的HAP，请先关闭HarmonyOS，再重新启动</string>
-    <string name="the_same_app_is_there">已安装签名不同的同一应用。请先卸载。</string>
     <string name="android_has_too_little_free">Android的可用空间不足。请先释放至少200 MB空间，然后重试。</string>
     <string name="a_file_the_container_needs">找不到容器所需的文件。</string>
-    <string name="the_files_droidmony_brings_cannot">无法读取Droidmony自带的更新文件。请重新安装Droidmony。</string>
+    <string name="the_files_onemony_brings_cannot">无法读取Onemony自带的更新文件。请重新安装Onemony。</string>
     <string name="an_error_came_up_during">更新过程中发生错误。</string>
-    <string name="droidmony_needs_an_update">需要更新Droidmony</string>
-    <string name="this_container_was_used_with">此容器曾由Droidmony %1$s使用，当前的Droidmony %2$s无法启动它。\n\n请将Droidmony更新到%1$s或更高版本，然后重新启动。</string>
+    <string name="onemony_needs_an_update">需要更新Onemony</string>
+    <string name="this_container_was_used_with">此容器曾由Onemony %1$s使用，当前的Onemony %2$s无法启动它。\n\n请将Onemony更新到%1$s或更高版本，然后重新启动。</string>
     <string name="the_container_could_not_be">容器更新失败</string>
     <string name="harmonyos_was_not_started_its">HarmonyOS没有启动。应用和数据仍完整保留。\n\n点按“重试”，将重新开始更新。</string>
     <string name="making_containers">创建容器</string>
@@ -237,22 +150,14 @@
     <string name="more">更多</string>
     <string name="rename">重命名</string>
     <string name="duplicate">复制</string>
-    <string name="started_in_s">启动用时%1$s秒</string>
     <string name="has_its_own_system_files">使用独立的系统文件</string>
     <string name="shares_the_system_of">共享“%1$s”的系统</string>
-    <string name="on_harmonyos_screen_the_round">在HarmonyOS画面中，点按圆形按钮可打开菜单。</string>
-    <string name="on_harmonyos_screen_swipe_with">在HarmonyOS画面中，用三指从左侧滑入可打开菜单。</string>
-    <string name="on_harmonyos_screen_swipe_with_device">在HarmonyOS画面中，用三指从顶部向下滑动可打开菜单（横屏时从左侧滑入）。</string>
-    <string name="performance">性能</string>
-    <string name="overlay_on">已显示悬浮窗</string>
-    <string name="overlay_off">未显示悬浮窗</string>
     <string name="network">网络</string>
     <string name="as_androids">与Android相同</string>
     <string name="apps">应用</string>
     <string name="install_hap">安装HAP</string>
     <string name="logs">日志</string>
     <string name="root_shell">root Shell</string>
-    <string name="open_device">已连接</string>
     <string name="type_commands">用命令操作</string>
     <string name="files">文件</string>
     <string name="look_and_edit">查看和编辑系统与数据文件</string>
@@ -269,19 +174,6 @@
     <string name="cable">有线</string>
     <string name="offline">无服务</string>
     <string name="as_android">与Android相同</string>
-    <string name="drag_it_with_a_finger">可以用手指拖动，点按可切换大小。</string>
-    <string name="overlay_on_harmonyos">在HarmonyOS画面上显示悬浮窗</string>
-    <string name="fps_cpu_memory_temperature_power">帧率、CPU、内存、温度、功耗、流量</string>
-    <string name="nothing_to_measure">没有测量数据</string>
-    <string name="the_curves_appear_while_harmonyos">HarmonyOS运行时会显示曲线。</string>
-    <string name="frame_rate_device">帧率</string>
-    <string name="network_device">流量</string>
-    <string name="soc_temperature">SoC温度</string>
-    <string name="battery_temperature">电池温度</string>
-    <string name="power_android_included">功耗（包括Android在内的整机）</string>
-    <string name="not_measurable_while_plugged_in">充电时无法测量</string>
-    <string name="memory_left_for_android">Android可用内存</string>
-    <string name="programs">进程数</string>
     <string name="off_words">已停止</string>
     <string name="preparing_files">正在准备文件</string>
     <string name="starting_init">正在启动init</string>
@@ -308,13 +200,13 @@
     <string name="film">胶片</string>
     <string name="not_recorded">没有记录</string>
     <string name="state">状态</string>
-    <string name="update_droidmony_to_start_this">更新Droidmony后，即可启动此容器。</string>
-    <string name="the_next_start_upgrades_the">下次启动时，系统文件会更新到与当前Droidmony一致。应用和数据保持不变。</string>
+    <string name="update_onemony_to_start_this">更新Onemony后，即可启动此容器。</string>
+    <string name="the_next_start_upgrades_the">下次启动时，系统文件会更新到与当前Onemony一致。应用和数据保持不变。</string>
     <string name="system_files">系统文件</string>
-    <string name="from_a_newer_droidmony">来自更新版本的Droidmony</string>
+    <string name="from_a_newer_onemony">来自更新版本的Onemony</string>
     <string name="upgrade_waiting">等待更新</string>
     <string name="up_to_date">已是最新</string>
-    <string name="for_droidmony">对应的Droidmony</string>
+    <string name="for_onemony">对应的Onemony</string>
     <string name="format_of_the_container">容器格式</string>
     <string name="version">版本%1$s</string>
     <string name="last_upgrade">上次更新</string>
@@ -323,7 +215,7 @@
     <string name="time">时间</string>
     <string name="creation">创建</string>
     <string name="created">创建时间</string>
-    <string name="droidmony_at_that_time">创建时的Droidmony</string>
+    <string name="onemony_at_that_time">创建时的Onemony</string>
     <string name="made_by">创建方式</string>
     <string name="package_file">从文件</string>
     <string name="system_of">共享“%1$s”的系统</string>
@@ -341,7 +233,7 @@
     <string name="changed_system_files">已更改的系统文件</string>
     <string name="apps_data_and_settings_were">应用、数据和设置没有更改。</string>
     <string name="no_list_of_files">没有已更改文件的记录</string>
-    <string name="which_files_an_upgrade_changes">从Droidmony 0.1.1的更新开始记录已更改的文件。</string>
+    <string name="which_files_an_upgrade_changes">从Onemony 0.1.1的更新开始记录已更改的文件。</string>
     <string name="no_file_has_changed">没有更改系统文件</string>
     <string name="file_added">新增：%1$s</string>
     <string name="file_changed">更改：%1$s</string>
@@ -361,18 +253,10 @@
 
     <!-- ==== Apps of a container ==== -->
 
-    <string name="uninstall">要卸载吗？</string>
-    <string name="uninstall_apps">卸载</string>
-    <string name="refresh">刷新</string>
-    <string name="install_hap_apps">安装HAP</string>
-    <string name="harmonyos_is_not_running">HarmonyOS未在运行</string>
-    <string name="its_own_bundle_manager_installs">应用由HarmonyOS自己的包管理器安装，因此需要先启动它。</string>
-    <string name="no_list">无法获取列表</string>
     <string name="search">搜索</string>
-    <string name="added">已添加的应用</string>
     <string name="all">全部</string>
     <string name="none">没有</string>
-    <string name="packages_without_a_signature_work">未签名的HAP也可以安装。安装前，Droidmony会自动为它签名。</string>
+    <string name="packages_without_a_signature_work">未签名的HAP也可以安装。安装前，Onemony会自动为它签名。</string>
 
     <!-- ==== Files ==== -->
 
@@ -422,7 +306,7 @@
     <string name="errors">错误</string>
     <string name="no_crash_reports">没有崩溃记录</string>
     <string name="the_log_is_empty">没有日志</string>
-    <string name="harmonyos_log_is_kept_when">从Droidmony关闭HarmonyOS时，会保存它的日志。如果异常退出时也要保留日志，请在右上角菜单中选择“持续记录HarmonyOS日志”。</string>
+    <string name="harmonyos_log_is_kept_when">从Onemony关闭HarmonyOS时，会保存它的日志。如果异常退出时也要保留日志，请在右上角菜单中选择“持续记录HarmonyOS日志”。</string>
 
     <!-- ==== Network ==== -->
 
@@ -507,27 +391,15 @@
     <string name="changed_by_you">已修改的参数</string>
     <string name="listed_while_harmonyos_runs">HarmonyOS运行时会显示列表。</string>
 
-    <!-- ==== Root shell ==== -->
-
-    <string name="copy_all">全部复制</string>
-    <string name="new_shell">重新打开</string>
-    <string name="the_shell_runs_inside_it">Shell在HarmonyOS内部以root身份运行。</string>
-    <string name="the_shell_has_ended_open">Shell已结束，点按重新打开</string>
-    <string name="paste">粘贴</string>
-
-    <!-- ==== Settings of Droidmony ==== -->
+    <!-- ==== Settings of Onemony ==== -->
 
     <string name="version_settings">版本 %1$s</string>
-    <string name="start_the_last_container_with">打开应用时启动上次的容器</string>
     <string name="harmonyos_as_home_screen">将HarmonyOS设为主屏幕</string>
     <string name="starts_with_the_phone">手机启动后及按主屏幕键时打开</string>
     <string name="androids_home_screen">Android主屏幕</string>
     <string name="the_home_key_leads_back">按主屏幕键返回HarmonyOS</string>
     <string name="harmonyos_goes_on_running">HarmonyOS会继续运行</string>
     <string name="deep_title">用HarmonyOS取代Android</string>
-    <string name="deep_needs">需要root权限。要返回，请同时长按音量加键、音量减键和电源键</string>
-    <string name="deep_what">Android的界面和所有应用都会结束，屏幕、触控和按键交给HarmonyOS使用。不会刷写任何分区。\n\nHarmonyOS运行期间无法通话，包括紧急呼叫，Android的闹钟也不会响。相机无法使用。\n\n要返回，请同时按住音量加键、音量减键和电源键一秒半。如果没有反应，请按住电源键和音量减键，直到手机重启。\n\n请先备份数据，并取消锁屏密码。</string>
-    <string name="deep_switch_on">开启</string>
     <string name="deep_last">上次的结果</string>
     <string name="deep_starting">正在启动HarmonyOS</string>
     <string name="deep_again">正在重新启动HarmonyOS</string>
@@ -535,49 +407,36 @@
     <string name="deep_keys">要返回Android，请同时长按音量加键、音量减键和电源键</string>
     <string name="deep_refused">HarmonyOS未能接管手机</string>
     <string name="deep_untouched">Android没有任何改动。</string>
-    <string name="deep_no_root">Droidmony没有获得root权限。请在root管理应用中允许后重试，或在五分钟内于root shell中输入以下命令。</string>
+    <string name="deep_no_root">Onemony没有获得root权限。请在root管理应用中允许后重试，或在五分钟内于root shell中输入以下命令。</string>
     <string name="deep_root_shell">用于root shell</string>
     <string name="deep_lock">手机设有锁屏密码。请先在Android的设置中取消。</string>
-    <string name="update_droidmony">Droidmony更新</string>
+    <string name="update_onemony">Onemony更新</string>
     <string name="check_for_updates">检查更新</string>
     <string name="asking_github">正在查询GitHub</string>
     <string name="this_is_the_newest_version">已是最新版本</string>
     <string name="github_could_not_be_reached">无法连接GitHub</string>
     <string name="check_when_the_app_starts">启动应用时检查</string>
     <string name="see_what_is_new">查看更新内容</string>
-    <string name="droidmony_is_available">Droidmony %1$s已发布</string>
+    <string name="onemony_is_available">Onemony %1$s已发布</string>
     <string name="before_updating">更新之前</string>
     <string name="new_in_it">新功能</string>
     <string name="fixed_in_it">修复</string>
     <string name="container_system">容器系统</string>
     <string name="known_issues">已知问题</string>
-    <string name="updates_of_droidmony">Droidmony更新</string>
-    <string name="menu_over_harmonyos">HarmonyOS画面中的菜单</string>
-    <string name="if_three_fingers_already_do_settings">如果与Android的三指截屏等操作冲突，请选择按钮。按钮可以拖动到任意位置。</string>
-    <string name="open_it_with">打开方式</string>
-    <string name="n_3_fingers">三指</string>
-    <string name="button">按钮</string>
-    <string name="both">两者</string>
-    <string name="androids_permissions">Android权限</string>
-    <string name="location_is_only_for_the">位置权限仅用于获取Wi-Fi名称。按照Android的规定，没有此权限就无法获取。</string>
-    <string name="limited_harmonyos_can_stop_with">有限制。关闭屏幕后，HarmonyOS可能会停止</string>
-    <string name="limited_harmonyos_can_end_halfway">有限制。HarmonyOS可能会中途退出</string>
-    <string name="name_of_the_wi_fi">Wi-Fi名称</string>
-    <string name="all_in_androids_settings">在Android设置中查看</string>
-    <string name="about_droidmony">关于Droidmony</string>
-    <string name="runs_harmonyos_own_programs_as">Droidmony将HarmonyOS原本的程序作为Android应用的普通进程运行，不使用虚拟机，也不需要在Android上获取root权限。固件属于HUAWEI，不包含在应用中。本应用并非由HUAWEI开发或认可。</string>
-    <string name="licenses">许可证</string>
+    <string name="updates_of_onemony">Onemony更新</string>
+    <string name="about_onemony">关于Onemony</string>
+    <string name="runs_harmonyos_own_programs_as">Onemony让HarmonyOS原本的程序直接在Android内核上运行，不使用虚拟机，也不刷写任何分区。固件属于HUAWEI，不包含在应用中。本应用并非由HUAWEI或NarYuki开发或认可。</string>
     <string name="go_through_the_setup_again">重新进行初次设置</string>
 
     <!-- ==== Licenses ==== -->
 
     <string name="read_it">查看全文</string>
     <string name="source_code">源代码</string>
-    <string name="license_droidmony">Droidmony是开源软件，以GNU Affero General Public License v3.0发布。您可以在遵守许可证条款的前提下自由使用、修改和分发。本软件不提供任何担保。</string>
+    <string name="license_onemony">Onemony是开源软件，以GNU Affero General Public License v3.0发布。它是Droidmony（© 2026 NarYuki，采用相同许可证）的修改版。您可以在遵守许可证条款的前提下自由使用、修改和分发。本软件不提供任何担保。</string>
     <string name="licenses_inside_the_app">应用中包含的组件</string>
-    <string name="license_mesa">用GPU绘制HarmonyOS画面的驱动程序。使用了为Droidmony修改的Turnip、zink、EGL和OpenGL ES。</string>
-    <string name="license_openharmony_huks">保管HarmonyOS密钥的组件，已为Droidmony修改。</string>
-    <string name="license_openharmony_drivers_peripheral">处理PIN和用户身份验证的组件，已为Droidmony修改。</string>
+    <string name="license_mesa">用GPU绘制HarmonyOS画面的驱动程序。使用了为Onemony修改的Turnip、zink、EGL和OpenGL ES。</string>
+    <string name="license_openharmony_huks">保管HarmonyOS密钥的组件，已为Onemony修改。</string>
+    <string name="license_openharmony_drivers_peripheral">处理PIN和用户身份验证的组件，已为Onemony修改。</string>
     <string name="license_openharmony_drivers_interface">定义HarmonyOS调用驱动程序的方式，也使用了音频驱动的头文件。</string>
     <string name="license_openharmony_hdf_core">HarmonyOS驱动程序的基础框架，也使用了生成驱动调用代码的工具。</string>
     <string name="license_openharmony_c_utils_hilog">构建HarmonyOS组件时使用的头文件。</string>
@@ -587,8 +446,7 @@
     <string name="license_musl">C标准库，构建时使用其头文件。</string>
     <string name="license_linux">构建时使用Linux内核和Adreno驱动的头文件。</string>
     <string name="license_vulkan_headers">构建时使用的Vulkan头文件。</string>
-    <string name="license_material_symbols">Droidmony界面中显示的图标。</string>
-    <string name="license_android_robot">修改后用于Droidmony的图标。Android机器人是根据Google创建并共享的作品复制或修改而成，按照知识共享署名3.0许可证使用。</string>
+    <string name="license_material_symbols">Onemony界面中显示的图标。</string>
     <string name="licenses_libraries">库</string>
 
     <!-- ==== Buttons and other things that are on many pages ==== -->
@@ -611,21 +469,21 @@
     <string name="plugged_in">正在充电</string>
     <string name="try_again_report">重试</string>
     <string name="upgrading_the_container">正在更新容器</string>
-    <string name="harmonyos_system_files_are_being">正在更新HarmonyOS的系统文件，使其与Droidmony %1$s一致。应用和数据保持不变。\n\n完成后，HarmonyOS会自动启动。</string>
+    <string name="harmonyos_system_files_are_being">正在更新HarmonyOS的系统文件，使其与Onemony %1$s一致。应用和数据保持不变。\n\n完成后，HarmonyOS会自动启动。</string>
     <string name="programs_and_steps">程序 %1$s · 步骤 %2$s/%3$s</string>
     <string name="seconds_cpu_memory">%1$s秒   CPU %2$s%%   %3$s</string>
     <string name="the_container_will_be_upgraded">即将更新容器</string>
-    <string name="upgrade_begins_soon">将更新HarmonyOS的系统文件，使其与Droidmony %1$s一致。应用和数据保持不变。\n\n如果取消，HarmonyOS不会启动。下次启动时会再次询问。</string>
+    <string name="upgrade_begins_soon">将更新HarmonyOS的系统文件，使其与Onemony %1$s一致。应用和数据保持不变。\n\n如果取消，HarmonyOS不会启动。下次启动时会再次询问。</string>
     <string name="tap_the_screen_to_cancel">点按屏幕即可取消</string>
     <plurals name="begins_in_seconds">
         <item quantity="other">%1$s秒后开始</item>
     </plurals>
     <string name="harmonyos_could_not_be_started">无法启动HarmonyOS</string>
-    <string name="the_gpu_cannot_be_used">GPU驱动不支持手机的GPU，因此无法显示HarmonyOS的画面。新版Droidmony可能会支持。</string>
-    <string name="the_gpu_driver_does_not">Droidmony自带的GPU驱动不支持%1$s的GPU。</string>
+    <string name="the_gpu_cannot_be_used">GPU驱动不支持手机的GPU，因此无法显示HarmonyOS的画面。新版Onemony可能会支持。</string>
+    <string name="the_gpu_driver_does_not">Onemony自带的GPU驱动不支持%1$s的GPU。</string>
     <string name="a_needed_program_keeps_ending">HarmonyOS启动所需的程序异常退出，因此已停止启动。应用和数据仍完整保留。\n\n如果每次都这样，请在容器的“日志”页面保存全部日志，并在GitHub上报告。</string>
     <string name="ended_with">%1$s异常退出（%2$s）。</string>
-    <string name="android_ends_harmonyos_programs">Android不断结束HarmonyOS的程序，因此已停止启动。请在Droidmony的设置中解除“进程数限制”，然后重试。</string>
+    <string name="android_ends_harmonyos_programs">Android不断结束HarmonyOS的程序，因此已停止启动。请在Onemony的设置中解除“进程数限制”，然后重试。</string>
     <string name="was_ended_from_outside">%1$s被强制结束（signal 9）。</string>
     <string name="the_first_program_did_not">HarmonyOS的第一个程序在系统启动之前就已退出。应用和数据仍完整保留。</string>
     <string name="an_error_came_up_before">准备启动HarmonyOS时发生错误。应用和数据仍完整保留。</string>
@@ -651,6 +509,77 @@
     <string name="done_harmonyos_starts_like_a">已恢复出厂设置。下次启动将从初始设置开始。</string>
     <string name="that_did_not_work">恢复出厂设置失败：%1$s</string>
     <string name="deleting_recovery">正在清除…</string>
-    <string name="droidmony_recovery">Droidmony 恢复模式</string>
+    <string name="onemony_recovery">Onemony 恢复模式</string>
+
+    <!-- ==== Onemony: Start ==== -->
+
+    <string name="install_harmonyos">安装HarmonyOS</string>
+    <string name="no_harmonyos_yet">还没有HarmonyOS</string>
+    <string name="another_harmonyos">再添加一个HarmonyOS</string>
+    <string name="comes_from_huaweis_servers">固件直接从HUAWEI的服务器下载。</string>
+    <string name="see_the_details">查看详情</string>
+    <string name="manage">管理</string>
+    <string name="slide_to_start">滑动启动HarmonyOS</string>
+    <string name="to_come_back">要返回，请同时按住音量加键、音量减键和电源键一秒半。</string>
+    <string name="root">Root</string>
+    <string name="asking">正在询问…</string>
+    <string name="tap_to_check">点按检查</string>
+    <string name="not_given">未授予</string>
+    <string name="not_asked_yet">尚未询问</string>
+    <string name="screen_lock">锁屏</string>
+    <string name="charge_level">电量</string>
+    <string name="needs_a_snapdragon_phone">需要搭载骁龙芯片的手机</string>
+    <string name="temperature">温度</string>
+    <string name="take_the_screen_lock_off">请先取消锁屏密码</string>
+    <string name="charge_the_battery_to">请先充电至%1$s %%</string>
+    <string name="let_the_phone_cool_down">请先让手机降温</string>
+    <string name="start_from_a_root_shell">从root shell启动</string>
+    <string name="paste_this_line">将这一行粘贴到您的root shell中，并保持shell打开。Onemony会准备好HarmonyOS，然后由它接管手机。</string>
+    <string name="type_id_first">不确定您的root shell有什么权限？请在其中输入id，结果必须是uid=0。</string>
+    <string name="ask_for_root">请求root权限</string>
+    <string name="ask_for_root_again">再次询问</string>
+
+    <!-- ==== Onemony: Setup ==== -->
+
+    <string name="android_sleeps_meanwhile">只要您需要，HarmonyOS就是手机的系统。</string>
+    <string name="harmonyos_gets_the_phone">手机交给HarmonyOS</string>
+    <string name="screen_touch_sound_camera">屏幕、触控、按键、声音和相机。Android的界面和所有应用都会结束。</string>
+    <string name="nothing_is_flashed">不刷写任何分区</string>
+    <string name="a_restart_brings_android_back">重启手机总能回到Android。</string>
+    <string name="no_calls_meanwhile">HarmonyOS运行期间无法通话，包括紧急呼叫，也无法收发短信，Android的闹钟不会响。</string>
+    <string name="root_why">Onemony需要root权限来结束Android的界面，并将手机交给HarmonyOS。</string>
+    <string name="onemony_may_take_over">Onemony可以将手机交给HarmonyOS。</string>
+    <string name="allow_it_in_your_root_manager">root管理应用询问时，请允许Onemony。</string>
+    <string name="for_a_phone_whose_root">适用于只有shell、不能给应用授权的root</string>
+    <string name="the_way_back">返回Android的方法</string>
+    <string name="hold_the_three_keys">同时按住音量加键、音量减键和电源键一秒半。</string>
+    <string name="if_nothing_answers">如果没有反应</string>
+    <string name="hold_power_and_volume_down">按住电源键和音量减键，直到手机重启。</string>
+    <string name="back_by_itself">自动返回</string>
+    <string name="when_harmonyos_does_not_come_up">HarmonyOS反复崩溃、主屏幕没有出现或电量过低时。</string>
+    <string name="make_a_backup_first">首次启动前，请先备份手机。</string>
+    <string name="install_it_later">以后再说</string>
+
+    <!-- ==== Onemony: Apps ==== -->
+
+    <string name="choose_hap_apps">选择安装包</string>
+    <string name="no_apps_wait">没有等待安装的应用</string>
+    <string name="chosen_here_installed_by">在这里选择HAP或APP安装包，HarmonyOS会在下次主屏幕出现时安装。</string>
+    <string name="wait_for_the_next_start">等待下次启动</string>
+    <string name="remove">移除</string>
+    <string name="last_time">上次的结果：%1$s</string>
+
+    <!-- ==== Onemony: Settings ==== -->
+
+    <string name="once_after_each_restart">仅在手机重启后仍保留root权限时有效。</string>
+    <string name="licenses_and_thanks">许可证与致谢</string>
+    <string name="based_on_droidmony">基于NarYuki的Droidmony</string>
+    <string name="thanks">致谢</string>
+    <string name="thanks_droidmony">Onemony以Droidmony为基础。让HarmonyOS原本的程序在Android内核上运行的一切都来自于它：运行时，屏幕、触控、声音和相机的驱动，固件下载，以及本应用的最初版本。</string>
+    <string name="thanks_asoft">在同款手机上证明了可以结束Android的界面而保留屏幕服务，并展示了如何维持Samsung的看门狗。</string>
+    <string name="thanks_oneos">带来了用另一个系统取代Android，以及用按键返回的灵感。</string>
+    <plurals name="apps_wait">
+        <item quantity="other">%1$s个安装包等待下次启动</item>
+    </plurals>
 
 </resources>

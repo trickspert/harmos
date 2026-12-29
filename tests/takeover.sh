@@ -3,12 +3,12 @@
 #   sh tests/takeover.sh          all cases side by side, a bit over a minute
 # What it cannot show: what Android's init, compositor and a real key do. That takes a phone (docs/root.md)
 if [ -z "$CASE" ]; then cd "$(dirname "$0")/.." || exit 1; W=$(mktemp -d); g++ -std=c++20 -w -static -DGUARD_TEST -Inative native/guard.cc -o "$W/guard" || exit 1
-  for c in keys byhand host lock empty hot dark link evil sound framework often; do ( docker run --rm --network none --tmpfs /sys:rw,exec --tmpfs /data:rw,exec -v "$PWD:/src:ro" -v "$W/guard:/guard:ro" -v "$(command -v mksh):/usr/bin/mksh:ro" -e CASE=$c ubuntu:24.04 bash /src/tests/takeover.sh > "$W/$c" 2>&1; echo $? > "$W/$c.end" ) & done; wait
+  for c in keys byhand host lock empty hot dark link evil sound framework often camera; do ( docker run --rm --network none --tmpfs /sys:rw,exec --tmpfs /data:rw,exec -v "$PWD:/src:ro" -v "$W/guard:/guard:ro" -v "$(command -v mksh):/usr/bin/mksh:ro" -e CASE=$c ubuntu:24.04 bash /src/tests/takeover.sh > "$W/$c" 2>&1; echo $? > "$W/$c.end" ) & done; wait
   B=0; for f in "$W"/*.end; do c=${f%.end}; if [ "$(cat "$f")" = 0 ]; then echo "ok      ${c##*/}: $(tail -n 1 "$c")"; else echo "FAILED  ${c##*/}"; sed 's/^/          /' "$c" | tail -n 40; B=1; fi; done; exit $B; fi
 
 # ---- inside: the phone ----
-D=/data/local/droidmony; U=10321; APK=/data/app/x/base.apk; A=/data/user/0/moe.n4tsu.ash; M=/mock; mkdir -p $M/prop /prop /system/bin /sys/fs/cgroup /sys/power /sys/class/power_supply/battery /sys/class/power_supply/usb /sys/class/backlight/panel0-backlight /dev/input /data/app/x/lib/arm64 $A/files /data/local /vendor
-ln -s /usr/bin/mksh /system/bin/sh; cp /guard /data/app/x/lib/arm64/libguard.so; chmod 755 /data/app/x/lib/arm64/libguard.so; : > $APK; chown -R $U:$U $A
+D=/data/local/onemony; U=10321; APK=/data/app/x/base.apk; A=/data/user/0/app.onemony; M=/mock; mkdir -p $M/prop /prop /system/bin /sys/fs/cgroup /sys/power /sys/class/power_supply/battery /sys/class/power_supply/usb /sys/class/backlight/panel0-backlight /dev/input /data/app/x/lib/arm64 $A/files /data/local /vendor
+ln -s /usr/bin/mksh /system/bin/sh; ln -s /usr/bin/head /system/bin/head; cp /guard /data/app/x/lib/arm64/libguard.so; chmod 755 /data/app/x/lib/arm64/libguard.so; : > $APK; chown -R $U:$U $A
 echo 77 > /sys/class/power_supply/battery/capacity; echo 305 > /sys/class/power_supply/battery/temp; echo Discharging > /sys/class/power_supply/battery/status; echo 900 > /sys/class/backlight/panel0-backlight/brightness; : > /dev/kgsl-3d0; : > /dev/watchdog; : > /dev/softdog; : > /orders
 for s in zygote surfaceflinger audioserver netd vold; do echo running > /prop/init.svc.$s; done; echo 555 > /prop/init.svc_debug_pid.surfaceflinger; echo SM-S938U > /prop/ro.product.model
 mkfifo /dev/input/event0 /dev/input/event1 /dev/input/event2; exec 20<>/dev/input/event0 21<>/dev/input/event1 22<>/dev/input/event2; echo "p power_key" > /dev/input/event0.caps; echo "v volume_keys" > /dev/input/event1.caps; echo "t sec_touchscreen 0 4095 0 4095" > /dev/input/event2.caps
@@ -31,6 +31,7 @@ echo package:$APK
 X
 fake $B/service <<'X'
 #!/bin/bash
+if [ "$1" = list ]; then echo "Found 1 services:"; echo "0	activity: [android.app.IActivityManager]"; exit; fi
 [ "$(cat /mock/case)" != sound ] && echo "Service $2: found" || echo "Service $2: not found"
 X
 fake $B/vdc < /dev/null; fake $B/getenforce <<< $'#!/bin/bash\necho Enforcing'; fake $B/reboot <<< $'#!/bin/bash\necho reboot >> /orders'
@@ -43,12 +44,16 @@ fake $M/app <<X
 #!/bin/bash
 c=\$(cat /mock/case); R=$A/files/msh-pc/root; mkdir -p \$R/system/bin \$R/dev/input $A/files/msh-pc/run $A/files/takeover; [ -p \$R/dev/input/event0 ] || mkfifo \$R/dev/input/event0 \$R/dev/input/event1
 if [ \$c = link ]; then mv \$R/dev/input/event0 \$R/dev/input/old; ln -s /data/precious \$R/dev/input/event0; echo precious > /data/precious; fi
-id=msh-pc; [ \$c != evil ] || id=../../../../data; printf 'at=%s\nid=%s\nwidth=1080\nheight=2340\nhz=120\ndpi=420\nturn=0\nsecure=%s\ntext.starting=HarmonyOS\n' \$(date +%s) \$id \$([ \$c = lock ] && echo 1 || echo 0) > $A/files/takeover/plan; chown -R $U:$U $A
+head -c 19652 /dev/zero > $A/files/camera.look; id=msh-pc; [ \$c != evil ] || id=../../../../data; printf 'at=%s\nid=%s\nwidth=1080\nheight=2340\nhz=120\ndpi=420\nturn=0\nsecure=%s\npc=0\ncamera=1\nmic=1\ntext.starting=HarmonyOS\n' \$(date +%s) \$id \$([ \$c = lock ] && echo 1 || echo 0) > $A/files/takeover/plan; mkdir -p \$R/dev/unix/socket \$R/sys/class/power_supply/battery \$R/sys/class/power_supply/usb; echo old > \$R/dev/unix/socket/appspawn; echo old > $A/files/msh-pc/run/arena; chown -R $U:$U $A
 X
-# HarmonyOS' side: what Host.kt does, without a screen
+# HarmonyOS' side: what Host.kt does, without a screen; and the two that answer in Android's place (Standin.kt)
 fake /system/bin/app_process64 <<'X'
 #!/bin/bash
-D=${!#}; p() { sed -n "s/^$1=//p" $D/plan; }; c=$(cat /mock/case); if [ $c = dark ]; then echo "no layer"; exit 1; fi; echo 1 > $D/host.armed; while [ ! -f $D/go ]; do sleep 0.1; done
+D=${!#}; W=${*: -2:1}; W=${W##*.}; if [ $W != Host ]; then while [ ! -f $D/stopped ]; do sleep 0.1; done; [ -z "$(pidof system_server)" ] || sleep 0.5; if [ "$(cat /mock/case)" = camera ] && [ $W = Sensors ]; then echo "java.lang.Error: no such service"; exit 1; fi
+  case $W in Standin) echo 1 > $D/standing;; Sensors) echo 1 > $D/sensing;; esac; sleep 9999; fi
+p() { sed -n "s/^$1=//p" $D/plan; }; c=$(cat /mock/case); if [ $c = dark ]; then echo "no layer"; exit 1; fi; echo 1 > $D/host.armed; while [ ! -f $D/go ]; do sleep 0.1; done
+# what the run before has left goes, and the battery is told: both with the app's rights, which cannot look into root's folder
+g() { env -i $D/guard as $(p uid) $(p groups) - $(p tool) $1 $(p root) $(p run); }; g fresh > $D/fresh.log 2>&1 || { echo "nothing is cleaned: $(cat $D/fresh.log)"; exit 1; }; g cell || { echo "no battery"; exit 1; }
 env -i $D/guard as $(p uid) $(p groups) $(p run)/init.log /bin/sleep 600 & sleep 0.5; echo 1 > $D/picture; [ $c != host ] || { sleep 1; exit 7; }; echo 1 > $D/ready
 while [ ! -f $D/end ]; do sleep 0.1; done; echo 1 > $D/ended; while [ ! -f $D/home ]; do sleep 0.2; done
 X
@@ -63,10 +68,10 @@ bad() { echo "BAD: $*"; echo "--- log"; cat $D/log $D/guard.log $D/host.log 2>/d
 is() { eval "$1" || bad "$1"; }; said() { cat $A/files/takeover/said 2>/dev/null; }
 go() { cp /src/app/src/main/assets/takeover.sh /tmp/t.sh; /system/bin/sh /tmp/t.sh start msh-pc; R=$?; }
 untouched() { is '[ -z "$(cat /orders)" ]'; is '[ -d /proc/$(cat /mock/ss) ]'; is '[ ! -f $D/stopped ]'; }
-begun() { is '[ $R = 0 ]'; is 'grep -q "battery 77 %, 305 tenths" $D/log'; is 'grep -q ctl.stop=zygote /orders'; until_ 5 '[ -f $D/picture ]'; is '[ -z "$(pidof system_server)" ]'; }
-whole() { until_ 40 '[ -f $D/done ]'; is '[ -d /proc/$(cat /mock/ss) ]'; is '[ "$(cat /prop/init.svc.zygote)" = running ]'; is '[ -z "$(for p in /proc/[0-9]*; do [ "$(stat -c %u $p 2>/dev/null)" = '$U' ] && echo $p; done)" ]'; is '[ "$(cat /sys/class/backlight/panel0-backlight/brightness)" = 900 ]'; is '[ "$(cat /sys/power/wake_unlock)" = droidmony ]'; is '! grep -q powerctl /orders'; }
+begun() { is '[ $R = 0 ]'; is '[ -f $D/standing ]'; is '[ "$(wc -c < $D/camera.look)" = 19652 ]'; is 'grep -q "battery 77 %, 305 tenths" $D/log'; is 'grep -q ctl.stop=zygote /orders'; until_ 5 '[ -f $D/picture ]'; is '[ -z "$(pidof system_server)" ]'; }
+whole() { is 'grep -q "^== guard.log" $A/files/takeover/report && grep -q "Android.s framework is ended" $A/files/takeover/report'; until_ 40 '[ -f $D/done ]'; is '[ -d /proc/$(cat /mock/ss) ]'; is '[ "$(cat /prop/init.svc.zygote)" = running ]'; is '[ -z "$(for p in /proc/[0-9]*; do [ "$(stat -c %u $p 2>/dev/null)" = '$U' ] && echo $p; done)" ]'; is '[ "$(cat /sys/class/backlight/panel0-backlight/brightness)" = 900 ]'; is '[ "$(cat /sys/power/wake_unlock)" = onemony ]'; is '! grep -q powerctl /orders'; is '! pgrep -f "Standin|Sensors"'; }
 case $CASE in
-  keys) go; begun; exec 23<>$A/files/msh-pc/root/dev/input/event0 24<>$A/files/msh-pc/root/dev/input/event1; is '[ "$(stat -c %u /proc/$(pgrep -x sleep -u '$U' | head -n 1))" = '$U' ]'; is '[ "$(cat /sys/power/wake_lock)" = droidmony ]'
+  keys) go; begun; R=$A/files/msh-pc; is '[ ! -e $R/run/arena ] && [ ! -e $R/root/dev/unix/socket/appspawn ]'; is '[ "$(cat $R/root/sys/class/power_supply/battery/capacity)" = 77 ]'; exec 23<>$A/files/msh-pc/root/dev/input/event0 24<>$A/files/msh-pc/root/dev/input/event1; is '[ "$(stat -c %u /proc/$(pgrep -x sleep -u '$U' | head -n 1))" = '$U' ]'; is '[ "$(cat /sys/power/wake_lock)" = onemony ]'
     ev 2 3 47 0; ev 2 3 57 5; ev 2 3 53 2048; ev 2 3 54 1024; ev 2 0 0 0; N=$(timeout 1 cat <&23 | od -An -v -tu2 -w24 | awk '{ print $9 "/" $10 "=" $11 }' | tr '\n' ' '); is '[ "$N" = "3/47=0 3/57=1 3/53=540 3/54=585 3/0=540 3/1=585 1/330=1 0/0=0 " ]'
     key 1 115 1; key 1 115 0; N=$(timeout 1 cat <&24 | od -An -v -tu2 -w24 | awk '{ print $9 "/" $10 "=" $11 }' | tr '\n' ' '); is '[ "$N" = "1/115=1 0/0=0 1/115=0 0/0=0 " ]'
     : > $M/again; until_ 4 '[ "$(cat /prop/init.svc.zygote)" = stopped ] && [ "$(grep -c ctl.stop=zygote /orders)" -ge 2 ]'; is '[ "$(cat /dev/softdog)" = V ]'; is '[ ! -f $D/end ]'
@@ -81,5 +86,6 @@ case $CASE in
   evil) go; is '[ $R = 3 ]'; untouched; echo "a plan that names a way out of the app's folder is refused";;
   sound) go; begun; echo x > $D/ask; until_ 40 '[ -f /mock/off ]'; is 'said | grep -q "^restarted"'; echo "when Android's sound does not come up the phone is restarted";;
   framework) go; begun; echo x > $D/ask; until_ 80 '[ -f /mock/off ]'; is 'said | grep -q "does not start"'; echo "when Android does not start the phone is restarted";;
+  camera) go; begun; is '[ -f $D/nosense ]'; is '[ ! -f $D/sensing ]'; is 'grep -q "no sensors: java.lang.Error" $D/log'; is 'pgrep -f Standin'; echo x > $D/ask; whole; echo "without the phone's sensors it goes on, and nobody who stood in for Android is left afterwards";;
   often) mkdir -p $D; chmod 700 $D; for i in 1 2 3; do date +%s; done > $D/starts; go; is '[ $R = 3 ]'; untouched; echo "a fourth start within minutes is refused";;
 esac

@@ -1,5 +1,5 @@
 #!/bin/sh
-# stage.sh OUT phone|pc: everything of Droidmony's own that is laid over a firmware's files, as a tree OUT/root. Nothing in it comes from a firmware. Used by pack.sh, which packs it into the app.
+# stage.sh OUT phone|pc: everything of Onemony's own that is laid over a firmware's files, as a tree OUT/root. Nothing in it comes from a firmware. Used by pack.sh, which packs it into the app.
 set -e; cd "$(dirname "$0")/.."; X=$1; O=build; V=$X/root/vendor; mkdir -p $V/etc $X/root/.fake/proc/sys $X/root/.fake/proc/dsmm
 cp overlay/vendor_etc/* $V/etc/; cp overlay/cmdline $X/root/.fake/proc/cmdline
 # services for hardware that is not there

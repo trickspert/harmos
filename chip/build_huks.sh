@@ -1,6 +1,6 @@
 #!/bin/sh
 # Runs inside the container (chip/build.sh): the key engine (HUKS) as software, in place of the vendor library that calls the secure world.
-# Sources: OpenHarmony security_huks in build/chip/src (chip/fetch.sh). The root key and the attestation chain are Droidmony's own (root_key.c).
+# Sources: OpenHarmony security_huks in build/chip/src (chip/fetch.sh). The root key and the attestation chain are Onemony's own (root_key.c).
 cd /src; H=build/chip/src/security_huks; F=$H/frameworks/huks_standard/main; E=$H/services/huks_standard/huks_engine/main; O=/tmp/huks; mkdir -p $O; rm -f $O/*.o $O/*.err
 CF="--target=aarch64-linux-ohos -march=armv8-a -mno-outline-atomics -O2 -fPIC -fno-stack-protector -fno-emulated-tls -ffunction-sections -fdata-sections -w -isystem /usr/include -DOPENSSL_SUPPRESS_DEPRECATED -DHKS_KEY_VERSION=3 -DL2_STANDARD -D_HARDWARE_ROOT_KEY_ -D_HUKS_LOG_ENABLE_ -DHKS_ENABLE_UPGRADE_KEY -DHKS_CHANGE_DERIVE_KEY_ALG_TO_HKDF -DHKS_SUPPORT_USER_AUTH_ACCESS_CONTROL -DHKS_CORE_ENABLE_HDI_DRIVER -DHKS_CONFIG_KEY_STORE_PATH=\"/data/service/el1/public/huks_service\""
 INC="-Ichip/inc -Ibuild/chip/src/third_party_bounds_checking_function/include -Ibuild/chip/src/hiviewdfx_hilog/interfaces/native/innerkits/include"

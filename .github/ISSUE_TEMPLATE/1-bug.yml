@@ -1,5 +1,5 @@
 name: Something does not work / 不具合 / 问题
-description: A fault in Droidmony, or in HarmonyOS running in it. / DroidmonyやHarmonyOSが正しく動かない / Droidmony或HarmonyOS工作不正常
+description: A fault in Onemony, or in HarmonyOS running in it. / OnemonyやHarmonyOSが正しく動かない / Onemony或HarmonyOS工作不正常
 labels: [bug, needs triage]
 body:
   - type: markdown
@@ -11,9 +11,9 @@ body:
     attributes:
       label: Before you send it / 送る前に / 提交之前
       options:
-        - label: I looked for the same fault in the [list of what is not supported yet](https://github.com/NarYuki/Droidmony#not-supported-yet) and in the [issues](https://github.com/NarYuki/Droidmony/issues?q=is%3Aissue). / [未対応の機能](https://github.com/NarYuki/Droidmony/blob/main/README.ja.md#未対応これから)と[ほかのissue](https://github.com/NarYuki/Droidmony/issues?q=is%3Aissue)に、同じ不具合がないことを確認しました。 / 我已确认[尚未支持的功能](https://github.com/NarYuki/Droidmony/blob/main/README.zh.md#尚未支持)和其他issue中没有相同的问题。
+        - label: I looked for the same fault in the [list of what is not supported yet](https://github.com/trickspert/harmos#not-supported-yet) and in the [issues](https://github.com/trickspert/harmos/issues?q=is%3Aissue). / [未対応の機能](https://github.com/trickspert/harmos/blob/main/README.ja.md#未対応これから)と[ほかのissue](https://github.com/trickspert/harmos/issues?q=is%3Aissue)に、同じ不具合がないことを確認しました。 / 我已确认[尚未支持的功能](https://github.com/trickspert/harmos/blob/main/README.zh.md#尚未支持)和其他issue中没有相同的问题。
           required: true
-        - label: It happens with the newest Droidmony. / 最新のDroidmonyで起きることを確認しました。 / 我已确认在最新版Droidmony中会出现。
+        - label: It happens with the newest Onemony. / 最新のOnemonyで起きることを確認しました。 / 我已确认在最新版Onemony中会出现。
           required: true
   - type: dropdown
     id: where
@@ -27,7 +27,7 @@ body:
         - Network, SIM, battery, time / 通信・SIM・電池・時刻 / 网络、SIM卡、电池、时间
         - Touch, keyboard, menu / タッチ・キーボード・メニュー / 触摸、键盘、菜单
         - Apps, HAP packages, HUAWEI ID / アプリ・HAP・HUAWEI ID / 应用、HAP、HUAWEI ID
-        - Droidmony's own pages / Droidmonyの画面 / Droidmony的界面
+        - Onemony's own pages / Onemonyの画面 / Onemony的界面
         - Something else / その他 / 其他
     validations: { required: true }
   - type: textarea
@@ -63,7 +63,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Droidmony's version / Droidmonyのバージョン / Droidmony版本
+      label: Onemony's version / Onemonyのバージョン / Onemony版本
       placeholder: 0.1.0
     validations: { required: true }
   - type: input
@@ -77,6 +77,6 @@ body:
     attributes:
       label: Logs, pictures / ログと画像 / 日志和图片
       description: |
-        In Droidmony: the container › Logs › ⋮ › Save all logs. Drop the zip here. It may contain the name of your network, the container's serial number or names of your files: look through it first.
-        Droidmonyで、コンテナ › ログ › ⋮ ›「すべてのログを保存」を選び、できたzipをここに貼り付けてください。ネットワーク名、コンテナのシリアル番号、ファイル名などが含まれる場合があります。送る前に中を確認してください。
-        在Droidmony中选择：容器 › 日志 › ⋮ ›“保存所有日志”，然后把生成的zip拖到这里。其中可能包含网络名称、容器的序列号或文件名，提交前请先检查内容。
+        In Onemony: the container › Logs › ⋮ › Save all logs. Drop the zip here. It may contain the name of your network, the container's serial number or names of your files: look through it first.
+        Onemonyで、コンテナ › ログ › ⋮ ›「すべてのログを保存」を選び、できたzipをここに貼り付けてください。ネットワーク名、コンテナのシリアル番号、ファイル名などが含まれる場合があります。送る前に中を確認してください。
+        在Onemony中选择：容器 › 日志 › ⋮ ›“保存所有日志”，然后把生成的zip拖到这里。其中可能包含网络名称、容器的序列号或文件名，提交前请先检查内容。

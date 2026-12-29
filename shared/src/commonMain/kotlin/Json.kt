@@ -1,4 +1,4 @@
-package droidmony
+package onemony
 
 /** Just enough JSON for HarmonyOS' configuration files: objects keep their order. Values are Map, List, String, Boolean, null, or Num, which keeps a number as it was written. */
 class Num(val text: String) { override fun toString() = text; override fun equals(other: Any?) = other is Num && other.text == text; override fun hashCode() = text.hashCode() }

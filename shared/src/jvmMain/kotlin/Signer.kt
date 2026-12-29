@@ -1,13 +1,13 @@
-package droidmony
+package onemony
 
-import droidmony.Der.bits
-import droidmony.Der.int
-import droidmony.Der.octets
-import droidmony.Der.oid
-import droidmony.Der.seq
-import droidmony.Der.time
-import droidmony.Der.tlv
-import droidmony.Der.utf8
+import onemony.Der.bits
+import onemony.Der.int
+import onemony.Der.octets
+import onemony.Der.oid
+import onemony.Der.seq
+import onemony.Der.time
+import onemony.Der.tlv
+import onemony.Der.utf8
 import java.io.*
 import java.math.BigInteger
 import java.nio.ByteBuffer
@@ -18,13 +18,13 @@ import java.security.spec.PKCS8EncodedKeySpec
 import java.util.*
 
 /**
- * Signs apps on the phone, so that HarmonyOS takes packages nobody has signed. HarmonyOS' check stays as it is: Droidmony has a key of its own, made on the phone and different on each one,
+ * Signs apps on the phone, so that HarmonyOS takes packages nobody has signed. HarmonyOS' check stays as it is: Onemony has a key of its own, made on the phone and different on each one,
  * and the container's list of trusted publishers gets it as one more. The form is that of OpenHarmony's hap-sign-tool (developtools_hapsigner, Apache 2.0), written anew.
  */
 object Signer {
-    private const val WHO = "C=ZZ, O=msh, OU=Droidmony, CN="; private const val ROOT = "Droidmony Sideload Root"; private const val LEAF = "Droidmony Sideload Application"; private const val SOURCE = "droidmony sideload"
+    private const val WHO = "C=ZZ, O=msh, OU=Onemony, CN="; private const val ROOT = "Onemony Sideload Root"; private const val LEAF = "Onemony Sideload Application"; private const val SOURCE = "onemony sideload"
     class Keys(val root: ByteArray, val leaf: ByteArray, val key: PrivateKey, val serial: BigInteger)
-    private fun name(cn: String) = seq(tlv(0x31, seq(oid("2.5.4.6"), tlv(0x13, "ZZ".toByteArray()))), tlv(0x31, seq(oid("2.5.4.10"), utf8("msh"))), tlv(0x31, seq(oid("2.5.4.11"), utf8("Droidmony"))), tlv(0x31, seq(oid("2.5.4.3"), utf8(cn))))
+    private fun name(cn: String) = seq(tlv(0x31, seq(oid("2.5.4.6"), tlv(0x13, "ZZ".toByteArray()))), tlv(0x31, seq(oid("2.5.4.10"), utf8("msh"))), tlv(0x31, seq(oid("2.5.4.11"), utf8("Onemony"))), tlv(0x31, seq(oid("2.5.4.3"), utf8(cn))))
     private val ecdsa = seq(oid("1.2.840.10045.4.3.2")); private val sha = seq(oid("2.16.840.1.101.3.4.2.1"), tlv(5)); private val data = oid("1.2.840.113549.1.7.1")
     private fun sign(k: PrivateKey, b: ByteArray) = Signature.getInstance("SHA256withECDSA").run { initSign(k); update(b); sign() }
     private fun hash(vararg b: ByteArray) = MessageDigest.getInstance("SHA-256").run { b.forEach { update(it) }; digest() }
@@ -79,7 +79,7 @@ object Signer {
 
     /** What the package may do, as the publisher would state it: an ordinary app, with the permissions its packages ask for. */
     private fun profile(k: Keys, a: About): ByteArray = Json.write(linkedMapOf("version-name" to "2.0.0", "version-code" to Num("2"), "app-distribution-type" to "os_integration", "uuid" to UUID.nameUUIDFromBytes(a.bundle.toByteArray()).toString(), "validity" to linkedMapOf("not-before" to Num("1577836800"), "not-after" to Num("2524608000")), "type" to "release",
-        "bundle-info" to linkedMapOf("developer-id" to "Droidmony", "distribution-certificate" to pem(k.leaf), "bundle-name" to a.bundle, "apl" to "normal", "app-feature" to "hos_normal_app", "app-identifier" to number(k, a)), "acls" to linkedMapOf("allowed-acls" to a.permissions), "permissions" to linkedMapOf("restricted-permissions" to emptyList<String>()), "issuer" to "droidmony")).toByteArray()
+        "bundle-info" to linkedMapOf("developer-id" to "Onemony", "distribution-certificate" to pem(k.leaf), "bundle-name" to a.bundle, "apl" to "normal", "app-feature" to "hos_normal_app", "app-identifier" to number(k, a)), "acls" to linkedMapOf("allowed-acls" to a.permissions), "permissions" to linkedMapOf("restricted-permissions" to emptyList<String>()), "issuer" to "onemony")).toByteArray()
 
     private fun number(k: Keys, a: About) = BigInteger(1, hash(k.leaf, a.bundle.toByteArray())).toString().take(18)
 
@@ -110,7 +110,7 @@ object Signer {
         val start = head + gap + tree.size; return packed(start + 64 + whole.size + native.size) { putLong(-0x1fb93739ac760333L); putInt(1); putInt(capacity()); putInt(3); putInt(if (names.isEmpty()) 1 else 3); position(32); var p = start; for ((i, n) in listOf(64, whole.size, native.size).withIndex()) { putInt(i + 1); putInt(p); putInt(n); p += n }
             position(head + gap); put(tree); putInt(0x1e3831ab); put(1); put(1); put(12); position(start + 64); put(whole); put(native) } }
 
-    /** Writes `from` anew as `to`: code first and on pages, an earlier signature left out, Droidmony's put on. `permissions` are those of all packages of the app together. */
+    /** Writes `from` anew as `to`: code first and on pages, an earlier signature left out, Onemony's put on. `permissions` are those of all packages of the app together. */
     fun hap(from: File, to: File, k: Keys, permissions: Collection<String> = emptyList(), progress: (Float) -> Unit = {}): About = RandomAccessFile(from, "r").use { r -> val z = Zip(r); val own = about(z); val a = About(own.bundle, (own.permissions + permissions).distinct()); to.delete(); RandomAccessFile(to, "rw").use { o ->
         val order = z.items.sortedBy { if (it.code) 0 else if (it.method == 0) 1 else 2 }; var at = 0L; var first = true; var run = 0L; val total = order.sumOf { it.packed }.coerceAtLeast(1); val buf = ByteArray(1 shl 18)
         for (i in order) { val page = i.code || first; if (!i.code) first = false; val step = if (page || i.method == 0 && i.packed >= 1 shl 20 && i.text.startsWith("resources/resfile/")) 4096 else if (i.method == 0) 4 else 1; val pad = ((step - (at + 30 + i.name.size) % step) % step).toInt(); i.to = at; val c = le(i.head); c.putShort(8, (c.getShort(8).toInt() and 8.inv()).toShort()); c.putShort(30, 0); c.putShort(32, 0); c.putInt(42, at.toInt())
@@ -130,5 +130,5 @@ object Signer {
         val signature = pkcs7(k, le32(2, 1, 40, 0x201, 32) + sum); val heads = 36; val block = le32(0x20000003, property.size, heads, 0x20000002, profile.size, heads + property.size, 0x20000000, signature.size, heads + property.size + profile.size) + property + profile + signature; val size = block.size + 32; o.seek(at); o.write(block); o.write(le(ByteArray(32)).apply { putInt(3); putLong(size.toLong()); put(magic); putInt(3) }.array()); o.write(cd); o.write(end(at + size)) }; a }
 }
 
-/** For trying: KEYS IN OUT. On a phone: CLASSPATH=the apk, app_process / droidmony.SignerKt */
+/** For trying: KEYS IN OUT. On a phone: CLASSPATH=the apk, app_process / onemony.SignerKt */
 fun main(a: Array<String>) { val x = Signer.hap(File(a[1]), File(a[2]), Signer.keys(File(a[0]))); println("${x.bundle} ${x.permissions}") }

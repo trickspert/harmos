@@ -1,4 +1,4 @@
-package droidmony
+package onemony
 
 import kotlin.math.abs
 import kotlin.random.Random
@@ -6,14 +6,14 @@ import kotlin.test.*
 
 class Tests {
 
-    @Test fun settingsKeepWhatTheyDoNotKnow() { val s = Settings("a=1\nstart.auto=1\n#x=2\nb = c=d \n"); assertEquals("c=d", s["b"]); assertTrue(s.on(Settings.AUTOSTART)); s[Settings.AUTOSTART] = "0"; assertEquals("a=1\nb=c=d\n", s.toString()); s["a"] = "x\ny"; assertEquals("xy", s["a"]) }
+    @Test fun settingsKeepWhatTheyDoNotKnow() { val s = Settings("a=1\noverlay=1\n#x=2\nb = c=d \n"); assertEquals("c=d", s["b"]); assertTrue(s.on(Settings.OVERLAY)); s[Settings.OVERLAY] = "0"; assertEquals("a=1\nb=c=d\n", s.toString()); s["a"] = "x\ny"; assertEquals("xy", s["a"]) }
     private val notes = "## English\n\nA line.\n\n### Before updating\n- Switch `it` off\n\n### New\n- **One** and [two](https://x)\n- Three\n\n### Container system\n- Mesa\n\n## 日本語\n\n### 新機能\n- 一つ\n- 二つ\n### なぞ\n- x\n### コンテナのシステム\n- メサ\n"
     @Test fun notes() { val e = Notes.read(notes, "en"); assertEquals("A line.", e.intro); assertEquals(listOf(Notes.Kind.BEFORE, Notes.Kind.NEW, Notes.Kind.SYSTEM), e.parts.map { it.first }); assertEquals(listOf("One and two", "Three"), e[Notes.Kind.NEW]); assertEquals(listOf("Switch it off"), e[Notes.Kind.BEFORE])
         val j = Notes.read(notes.replace("\n", "\r\n"), "ja"); assertEquals("", j.intro); assertEquals(listOf("メサ"), j[Notes.Kind.SYSTEM]); assertEquals(listOf("一つ", "二つ"), j[Notes.Kind.NEW]); assertEquals("A line.", Notes.read(notes, "fr").intro)
         val o = Notes.read("Free **text**\n\n---\n\n- a\n", "ja"); assertEquals("Free text\n\n- a", o.intro); assertTrue(o.parts.isEmpty()); assertTrue(Notes.read("", "en").empty) }
     @Test fun releases() { fun v(s: String) = Version.of(s)!!
         assertTrue(v("0.1.10") > v("v0.1.9")); assertEquals(v("0.1.0"), v("0.1.0 (1)")); assertNull(Version.of("v0.1")); assertNull(Version.of("0.1.0-mali.1")); val s = Release.SOURCE
-        fun one(t: String, more: String = "", page: String = "$s/releases/tag/$t") = "{\"tag_name\":\"$t\",\"html_url\":\"$page\",\"body\":\"## English\\r\\n\",\"draft\":false,\"prerelease\":false,\"assets\":[{\"name\":\"SHA256SUMS\",\"size\":1,\"browser_download_url\":\"$s/releases/download/$t/SHA256SUMS\"},{\"name\":\"droidmony-${t.drop(1)}.apk\",\"size\":11364786,\"browser_download_url\":\"$s/releases/download/$t/a.apk\"}]$more}"
+        fun one(t: String, more: String = "", page: String = "$s/releases/tag/$t") = "{\"tag_name\":\"$t\",\"html_url\":\"$page\",\"body\":\"## English\\r\\n\",\"draft\":false,\"prerelease\":false,\"assets\":[{\"name\":\"SHA256SUMS\",\"size\":1,\"browser_download_url\":\"$s/releases/download/$t/SHA256SUMS\"},{\"name\":\"onemony-${t.drop(1)}.apk\",\"size\":11364786,\"browser_download_url\":\"$s/releases/download/$t/a.apk\"}]$more}"
         val l = Release.newer("[${one("v0.1.1")},${one("v0.2.0")},${one("v0.1.0")},${one("v0.3.0", ",\"draft\":true")},${one("v0.4.0", ",\"prerelease\":true")},${one("v0.5.0", page = "https://example.com/")},${one("nightly")}]", v("0.1.0 (1)")); assertEquals(listOf("0.2.0", "0.1.1"), l.map { "${it.version}" }); assertEquals(11364786L, l[0].size); assertEquals("$s/releases/download/v0.2.0/a.apk", l[0].apk)
         assertTrue(Release.newer("[]", v("0.1.0")).isEmpty()); assertFailsWith<IllegalArgumentException> { Release.newer("{\"message\":\"rate limit\"}", v("0.1.0")) } }
     @Test fun changed() { val l = Changed.between(mapOf("a" to "1", "b" to "1", "c" to "1"), mapOf("a" to "1", "b" to "2", "d" to "1")); assertEquals("~ b\n- c\n+ d\n", Changed.write(l)); assertEquals(Changed.write(l), Changed.write(Changed.read(Changed.write(l))))
@@ -27,6 +27,7 @@ class Tests {
         val f = s.fault!!; assertEquals(Fault.Kind.CRASH, f.kind); assertEquals("render_service", f.program); assertEquals("signal 11", f.how) }
     @Test fun startupUp() { val s = Startup(); s.feed(waits("launcher.ready") + begins("render_service") + reaches("launcher.ready") + ends("render_service", "signal : 6").repeat(5)); s.feed(""); assertTrue(s.up); s.driver("TU: error: x: device (chip_id = 1, gpu_id = 2) is unsupported"); s.over(1, false, listOf("x")); assertNull(s.fault); assertEquals(.99f, s.load!!.part) }
     @Test fun startupFaults() { fun of(x: Startup.() -> Unit) = Startup().also { it.x() }.fault
+        assertNull(of { feed(begins("render_service") + ends("render_service", "code : 0").repeat(2)); feed("") }); assertEquals("render_service code 0", of { feed(begins("render_service") + ends("render_service", "code : 0").repeat(3)); feed("") }?.let { it.program + " " + it.how })
         assertEquals(Fault.Kind.KILLED, of { feed(ends("samgr", "signal : 9").repeat(3)); feed("") }!!.kind); assertNull(of { feed(ends("samgr", "signal : 9").repeat(2)); feed("") })
         val g = of { driver("TU: warning: clock\nTU: error: tu_device.cc:1709: device (chip_id = 44030000, gpu_id = 6830) is unsupported (VK_ERROR_INCOMPATIBLE_DRIVER)\n") }!!; assertEquals(Fault.Kind.GPU, g.kind); assertTrue("44030000" in g.lines[0]); assertNull(of { without("x") }); assertEquals(Fault.Kind.GPU, of { feed(begins("render_service")); feed(""); without("x") }!!.kind)
         assertEquals("code 127", of { over(127, false, listOf("msh: bad root")) }!!.how); assertEquals(Fault.Kind.KILLED, of { over(137, false, emptyList()) }!!.kind); assertNull(of { over(1, true, emptyList()) }); assertEquals(Fault.Kind.CRASH, of { feed(ends("foundation", "signal : 6")); over(1, true, emptyList()) }!!.kind) }
@@ -67,7 +68,7 @@ class Tests {
     @Test fun link() {
         val s = Settings(); val real = "state=5\nsim=44010\nsimname=A\nnet=44010\nnetname=A\nlevel=3\ntype=13\nzone=32400\n"
         assertEquals(real, Link.sim(s, 0, real)); s["sim.0.type"] = "20"; s["sim.0.name"] = "My Net"; assertTrue(Link.sim(s, 0, real).contains("netname=My Net\nlevel=3\ntype=20\nzone=32400")); assertTrue(Link.sim(s, 0, "state=1\n").contains("sim=00101")); assertEquals(real, Link.sim(s, 1, real))
-        assertEquals("", Link.wifi(s, "")); assertEquals(2, Link.mode(s, 2)); s[Settings.NET] = "wifi"; assertTrue(Link.wifi(s, "").contains("ssid=Droidmony Wi-Fi")); s[Settings.WIFI] = "家"; assertTrue(Link.wifi(s, "ssid=x\nrssi=-40\n").startsWith("ssid=家\nrssi=-40")); s[Settings.NET] = "mobile"; assertEquals("", Link.wifi(s, "ssid=x\n")); assertEquals(3, Link.mode(s, 2)); s[Settings.KIND] = "pc"; assertEquals(1, Link.mode(s, 2))
+        assertEquals("", Link.wifi(s, "")); assertEquals(2, Link.mode(s, 2)); s[Settings.NET] = "wifi"; assertTrue(Link.wifi(s, "").contains("ssid=Onemony Wi-Fi")); s[Settings.WIFI] = "家"; assertTrue(Link.wifi(s, "ssid=x\nrssi=-40\n").startsWith("ssid=家\nrssi=-40")); s[Settings.NET] = "mobile"; assertEquals("", Link.wifi(s, "ssid=x\n")); assertEquals(3, Link.mode(s, 2)); s[Settings.KIND] = "pc"; assertEquals(1, Link.mode(s, 2))
         assertFalse(Link.fits("あいうえおかきくけこさ", true)); assertTrue(Link.fits("あいうえお", true))
     }
     @Test fun logs() {
@@ -76,17 +77,6 @@ class Tests {
         assertTrue(Params.valid("persist.sys.x_y", "1")); assertFalse(Params.valid("a b.c", "1")); assertFalse(Params.valid("abc", "1")); assertEquals(listOf("a.b" to "c = d"), Params.parse("# x.y=1\n    a.b = c = d\nz=1\n"))
         assertEquals(671, Params.token("""[{"processName":"x","tokenId":1},{"processName":"hdcd","APL":3,"tokenId":671,"dcaps":[]}]""")); assertNull(Params.token("[]"))
     }
-    private fun term(s: String, c: Int = 10, r: Int = 4) = Term(c, r).also { it.feed(s) }
-    @Test fun terminal() {
-        assertEquals("ab\ncd", term("ab\r\ncd").text()); assertEquals("0123456789\nx", term("0123456789x").text()); assertEquals("1\n2\n3\n4\n5", term("1\r\n2\r\n3\r\n4\r\n5").text())
-        val h = term("1\r\n2\r\n3\r\n4\r\n5"); assertEquals(1, h.history.size); assertEquals("a  d", term("abcd\u001b[1;2H  ").text()); assertEquals("ad", term("abcd\u001b[1;2H\u001b[2P").text()); assertEquals("a  bcd", term("abcd\u001b[1;2H\u001b[2@").text())
-        val t = term("\u001b[1;38;5;196mA\u001b[48;2;1;2;3mB\u001b[0mC"); assertEquals(196, t.row(0).fg[0]); assertEquals(0x1010203, t.row(0).bg[1]); assertEquals(-1, t.row(0).fg[2]); assertEquals(1, t.row(0).look[0].toInt())
-        val v = term("one\u001b[?1049h\u001b[2Jfull"); assertEquals(" ".repeat(3) + "full", v.row(0).text()); v.feed("\u001b[?1049l"); assertEquals("one", v.row(0).text()); assertEquals(3, v.x)
-        val s = term("a\r\nb\r\nc\r\nd\u001b[2;3r\u001b[3;1H\n"); assertEquals("a\nc\n\nd", s.text()); s.feed("\u001b[2;1H\u001bM"); assertEquals("a\n\nc\nd", s.text())
-        val w = term("日本"); assertEquals(4, w.x); assertEquals("日本", w.row(0).text()); val u = Term(10, 2); for (b in "é漢".encodeToByteArray()) u.feed(byteArrayOf(b)); assertEquals("é漢", u.row(0).text())
-        var said = ""; Term(10, 4) { said += it }.feed("ab\u001b[6n\u001b]0;title\u0007c"); assertEquals("\u001b[1;3R", said); val z = term("1\r\n2\r\n3\r\n4"); z.resize(6, 2); assertEquals("1\n2\n3\n4", z.text()); assertEquals(1, z.y); term("\u001b[999999999;5H\u001b[;m\u001b[99999L\u001b[?9hX")
-    }
-
     @Test fun threeFingers() {
         fun run(w: Int, h: Int, from: Pair<Float, Float>, by: Pair<Float, Float>, n: Int = 3): Pair<Int, Boolean> { val s = Swipe(1f); var opened = 0; fun p(k: Int, i: Int) = (from.first + 60 * i * (if (w > h) 0 else 1) + by.first * k / 10) to (from.second + 60 * i * (if (w > h) 1 else 0) + by.second * k / 10)
             for (c in 1..n) s.see(FloatArray(c) { p(0, it).first }, FloatArray(c) { p(0, it).second }, w, h, true, false); for (k in 1..10) if (s.see(FloatArray(n) { p(k, it).first }, FloatArray(n) { p(k, it).second }, w, h, false, false) == Swipe.Turn.OPEN) opened++

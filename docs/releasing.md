@@ -51,6 +51,6 @@ One line that says what the release is about, 240 characters at most.
 - One entry is one line. `code`, **bold** and links may be used; pictures, tables and HTML not.
 - "Container system" is also shown under "About this container" › "Upgrades", when an upgrade is tapped.
 
-**The key.** Lost, no phone with Droidmony can ever be updated again; in other hands, anybody can make updates. So it lies outside of this repository, with a copy in another place. `local.env` names it for builds on the computer. For GitHub, `sh tools/secrets.sh` stores it once as the secrets `DROIDMONY_KEY` and `DROIDMONY_KEY_PASS`. Only the job that signs sees them. `tools/key.sha256` is its certificate, and `tools/sign.sh` refuses any other.
+**The key.** Lost, no phone with Onemony can ever be updated again; in other hands, anybody can make updates. So it lies outside of this repository, with a copy in another place. `local.env` names it for builds on the computer. For GitHub, `sh tools/secrets.sh` stores it once as the secrets `ONEMONY_KEY` and `ONEMONY_KEY_PASS`. Only the job that signs sees them. `tools/key.sha256` is its certificate, and `tools/sign.sh` refuses any other.
 
 **GitHub's settings** are made by `sh tools/github.sh`: labels, merging, which actions may run, warnings about dependencies. Private reports, the protection of `main` and of tags, the approval of releases and the search for secrets only exist for public repositories: run it again right after making the repository public.

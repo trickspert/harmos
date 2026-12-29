@@ -1,7 +1,7 @@
-package droidmony
+package onemony
 
 /**
- * Three fingers that call Droidmony's menu over HarmonyOS: on an upright screen from the upper part downwards, on one that lies on its side from the left part to the right.
+ * Three fingers that call Onemony's menu over HarmonyOS: on an upright screen from the upper part downwards, on one that lies on its side from the left part to the right.
  * Fingers that come down there are kept for a moment: HarmonyOS cannot be told that a touch did not count, so it is better that it never hears of it. Anywhere else three fingers are HarmonyOS' own (it takes screenshots that way).
  */
 class Swipe(private val density: Float) {

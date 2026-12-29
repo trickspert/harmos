@@ -1,4 +1,4 @@
-// Takes the files out of an image of a file system, as HarmonyOS' firmware has them: EROFS (lz4, blocks of 4 KB) and ext4 (extents). For Droidmony (Firmware.kt); with a main() for the computer.
+// Takes the files out of an image of a file system, as HarmonyOS' firmware has them: EROFS (lz4, blocks of 4 KB) and ext4 (extents). For Onemony (Firmware.kt); with a main() for the computer.
 // Every number comes out of a file the user brought: each is checked against the size of the image before it is used, and names can not lead out of the target folder.
 #include <errno.h>
 #include <fcntl.h>
@@ -97,7 +97,7 @@ int main(int c,char**v){ char skip[2000]={},err[200]={}; int n=0; for(int k=5;k<
 #include <jni.h>
 void*operator new(size_t n){ void*p=malloc(n); if(!p)abort(); return p; } void operator delete(void*p) noexcept { free(p); } void operator delete(void*p,size_t) noexcept { free(p); } // without the C++ library
 struct Ear{ JNIEnv*e; jobject o; jmethodID m; u64 last; };
-extern "C" __attribute__((visibility("default"))) jstring Java_moe_n4tsu_ash_Image_unpack(JNIEnv*e,jclass,jint fd,jstring from,jstring as,jstring out,jstring skip,jobject ear){ char p[4][400]={}; jstring s[4]={from,as,out,skip}; char err[200]={}; for(int k=0;k<4;k++){ if(e->GetStringUTFLength(s[k])>390)return e->NewStringUTF("too long"); e->GetStringUTFRegion(s[k],0,e->GetStringLength(s[k]),p[k]); } for(char*q=p[3];*q;q++)if(*q=='\n')*q=0; // one path a line
+extern "C" __attribute__((visibility("default"))) jstring Java_app_onemony_Image_unpack(JNIEnv*e,jclass,jint fd,jstring from,jstring as,jstring out,jstring skip,jobject ear){ char p[4][400]={}; jstring s[4]={from,as,out,skip}; char err[200]={}; for(int k=0;k<4;k++){ if(e->GetStringUTFLength(s[k])>390)return e->NewStringUTF("too long"); e->GetStringUTFRegion(s[k],0,e->GetStringLength(s[k]),p[k]); } for(char*q=p[3];*q;q++)if(*q=='\n')*q=0; // one path a line
   Ear a{e,ear,e->GetMethodID(e->GetObjectClass(ear),"at","(JLjava/lang/String;)Z"),0}; u64 b=0;
   unpack(fd,p[0],p[1],p[2],p[3],[](void*x,u64 bytes,const char*name){ Ear&a=*(Ear*)x; if(bytes-a.last<8<<20)return true; a.last=bytes; jstring n=a.e->NewStringUTF(name); bool r=a.e->CallBooleanMethod(a.o,a.m,(jlong)bytes,n); a.e->DeleteLocalRef(n); return r&&!a.e->ExceptionCheck(); },&a,err,&b); if(e->ExceptionCheck())return nullptr; return e->NewStringUTF(err); }
 #endif

@@ -1,8 +1,7 @@
-<!-- the robot's head on the lower half of an O; also the one-coloured icon of Android's themes -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-  <group android:scaleX="0.97" android:scaleY="0.97" android:translateX="1.62" android:translateY="5.5">
-    <path android:fillColor="#0b57d0" android:pathData="M45.68,34.26L39.08,22.16A1.04,1.04 0 0,0 37.24,23.16L43.84,35.26A1.04,1.04 0 0,0 45.68,34.26zM64.16,35.26L70.76,23.16A1.04,1.04 0 0,0 68.92,22.16L62.32,34.26A1.04,1.04 0 0,0 64.16,35.26z"/>
-    <path android:fillColor="#0b57d0" android:fillType="evenOdd" android:pathData="M32,49.06A22,22 0 0,1 76,49.06Q76,50.6 74.46,50.6H33.54Q32,50.6 32,49.06zM42.38,41.36a1.94,1.94 0 1,0 3.87,0a1.94,1.94 0 1,0 -3.87,0zM61.74,41.36a1.94,1.94 0 1,0 3.87,0a1.94,1.94 0 1,0 -3.87,0z"/>
-    <path android:fillColor="#0b57d0" android:pathData="M32,55.3Q32,54.2 33.1,54.2H37.5Q38.6,54.2 38.6,55.3A15.4,15.4 0 0,0 69.4,55.3Q69.4,54.2 70.5,54.2H74.9Q76,54.2 76,55.3A22,22 0 0,1 32,55.3z"/>
-  </group>
+<!-- an O and a 1 that together are the sign for switching on; also the one-coloured icon of Android's themes -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+  <path android:strokeWidth="5" android:strokeLineCap="round" android:pathData="M65.57,41.21A18,18 0 1,1 42.43,41.21">
+    <aapt:attr name="android:strokeColor"><gradient android:type="linear" android:startX="38" android:startY="40" android:endX="70" android:endY="73"><item android:offset="0" android:color="#ffffff"/><item android:offset="0.45" android:color="#9fd0ff"/><item android:offset="1" android:color="#2f8bff"/></gradient></aapt:attr>
+  </path>
+  <path android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#ffffff" android:pathData="M48.6,38.4L54,33.6V55"/>
 </vector>

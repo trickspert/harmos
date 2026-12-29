@@ -1,5 +1,5 @@
 # Where the tools are. Sourced by every build script, with the repository's folder as the current one. Everything can be set in the environment or in local.env (not in git), for example:
-#   SYSROOT=$HOME/sysroot NDK=$HOME/android-ndk-r29 DROIDMONY_KEY=$HOME/keys/droidmony.jks
+#   SYSROOT=$HOME/sysroot NDK=$HOME/android-ndk-r29 ONEMONY_KEY=$HOME/keys/onemony.jks
 [ ! -f local.env ] || . ./local.env
 # musl's and the kernel's headers for aarch64 (include/), clang's own headers (cl/), HarmonyOS' or musl's libc.so (lib/), Vulkan's headers (vulkan/): docs/building.md
 SYSROOT=${SYSROOT:-$PWD/build/sysroot}

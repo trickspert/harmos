@@ -1,4 +1,4 @@
-package droidmony
+package onemony
 
 enum class Level(val sign: Char) { DEBUG('D'), INFO('I'), WARN('W'), ERROR('E'), FATAL('F') }
 

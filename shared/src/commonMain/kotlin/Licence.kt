@@ -1,6 +1,6 @@
-package droidmony
+package onemony
 
-/** One part of Droidmony that others made, as a line of assets/licenses/list.txt says. */
+/** One part of Onemony that others made, as a line of assets/licenses/list.txt says. */
 data class Part(val name: String, val version: String, val licence: String, val holder: String, val url: String, val file: String, val about: String)
 class Parts(val name: String, val list: List<Part>)
 

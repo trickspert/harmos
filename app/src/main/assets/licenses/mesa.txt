@@ -1,4 +1,4 @@
-Mesa 27.0.0-devel, changed for Droidmony (drivers/mesa/mesa.patch).
+Mesa 27.0.0-devel, changed for Onemony (drivers/mesa/mesa.patch).
 Used here: Turnip, zink, EGL, OpenGL ES.
 
 Most of it is under the MIT license. The parts with another license follow after the list of copyright holders.

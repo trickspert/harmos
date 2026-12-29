@@ -1,85 +1,92 @@
 <p align="center">
-  <img src="docs/header.svg" alt="Droidmony" width="880">
+  <img src="docs/header.svg" alt="Onemony" width="880">
 </p>
 
 <p align="center">
-  在Android手机上运行HarmonyOS的应用，无需root，也不使用虚拟机。
+  让已获取root权限的Android手机以HarmonyOS作为系统。无需刷机，按住三个按键即可返回Android。
 </p>
 
 <p align="center">
   <a href="#开始使用">开始使用</a> ·
   <a href="#工作原理">工作原理</a> ·
+  <a href="docs/root.md">root模式</a> ·
   <a href="docs/building.zh.md">构建</a> ·
   <a href="README.md">English</a> ·
   <a href="README.ja.md">日本語</a>
 </p>
 
+<p align="center">
+  <img src="docs/app.webp" alt="Onemony的开始页、初次设置和HarmonyOS的管理页" width="880">
+</p>
+
 ---
 
-Droidmony可以在Android手机上启动HUAWEI原版的HarmonyOS 7。程序直接在手机的CPU上运行，内核的工作由Droidmony的运行时承担。除了Pura 70 Pro+的HarmonyOS，也可以运行MateBook Pro的桌面版HarmonyOS。
+Onemony把您的手机交给HUAWEI原版的HarmonyOS 7。它会结束Android的界面和所有应用，由HarmonyOS使用屏幕、触控、按键、声音和相机。程序直接在手机的CPU上运行。同时按住音量加键、音量减键和电源键一秒半，即可返回Android。
 
-> **仍在开发中。** 部分功能还无法使用，显示也存在一些问题。目前仅支持搭载Snapdragon芯片的手机。
+Onemony以NarYuki的[Droidmony](https://github.com/NarYuki/Droidmony)为基础。Droidmony把HarmonyOS作为应用运行在窗口中。如果您的手机没有root权限，请使用Droidmony。
+
+> **仍在开发中。** 手机的切换目前只在模拟环境中试过，尚未在真机上确认。请先备份。目前仅支持搭载Snapdragon芯片的手机。
 
 ## 功能
 
-- **多个容器。** 手机版和桌面版HarmonyOS可以并存，应用和数据各自独立。
-- **GPU渲染。** 画面、玻璃效果和WebGL都由手机的GPU绘制，并支持120 Hz屏幕。
-- **声音和相机。** HarmonyOS可以使用Android的扬声器、麦克风和相机。
-- **与Android同步。** 网络、SIM卡状态、电量、时间和时区会随Android变化。
-- **安装`.hap`。** 未签名的包也可以安装，Droidmony会在手机上为它签名。
-- **编辑系统。** 可以更改型号和序列号，打开root Shell、日志以及HUAWEI原装的恢复模式。
-- **三指菜单。** 从屏幕顶部向下滑动，可以打开电脑布局的键盘、性能显示和电源菜单。也可以改用屏幕上的按钮打开。
-- **代替主屏幕。** 在设置中开启后，手机启动后及按主屏幕键时会打开HarmonyOS。Android仍在后台运行，也可以从菜单进入原来的主屏幕。
-- **取代Android。** 有root权限时，屏幕、触控和按键可以完全交给HarmonyOS使用；同时长按音量加键、音量减键和电源键即可返回Android（[docs/root.md](docs/root.md)，英文）。这是新功能，尚未在真机上试过。
+- **使用整部手机。** HarmonyOS取代Android的界面，而不是在窗口中运行。
+- **随时可以返回。** 按住三个按键，或者重启手机。如果HarmonyOS无法启动、手机过热或电量过低，会自动返回Android。
+- **无需刷机。** 不更改任何分区，Android的应用和数据保持不变。
+- **最高100倍变焦的相机。** 在镜头变焦的基础上，通过裁剪画面再放大最多十倍。
+- **GPU渲染。** 界面和玻璃效果由手机的GPU绘制，并支持120 Hz屏幕。
+- **多个HarmonyOS并存。** Pura 70 Pro+的手机版和MateBook Pro的桌面版可以并存，应用和数据各自独立。同一时间只能运行一个。
+- **安装`.hap`。** 未签名的包也可以，Onemony会在手机上签名，并在下次启动时安装。
+- **编辑系统。** 可以更改型号和序列号，查看文件和日志，或启动HUAWEI原装的恢复模式。
+
+## 使用之前
+
+- **HarmonyOS运行期间无法打电话，包括紧急呼叫。** 也不会收到Android的闹钟和消息。
+- **需要真正的root权限。** `id`必须显示`uid=0`，`adb`的shell（`uid=2000`）不够。如果您的root只是一个shell，Onemony会显示一行命令，粘贴到那里即可。
+- **需要先取消锁屏密码，** 因为HarmonyOS运行期间Android的锁屏不会工作。
 
 ## 尚未支持
 
-以下是接下来想要实现的内容，没有固定的先后顺序，也欢迎参与。
-
-- **Adreno以外的GPU。** 图形驱动目前只支持Qualcomm的Adreno，因此搭载Mali、Immortalis、Xclipse或PowerVR的手机还无法运行HarmonyOS。
-- **从AppGallery下载应用。** 它要求提供只有HUAWEI真机才有的证书，因此无法使用。HUAWEI ID可以登录，应用可以通过Droidmony安装 `.hap` 文件。
-- **通话和短信。** 可以显示SIM卡状态，但无法在HarmonyOS中打电话或收发短信。
-- **蓝牙、NFC和定位。**
-- **运动传感器、振动和指纹识别。**
-- **USB。** HarmonyOS无法识别连接到USB接口的设备，只有键盘和鼠标可以通过Android使用。调试只能通过Wi-Fi进行，且尚未充分测试。
-- **休眠时的闹钟。** HarmonyOS无法唤醒休眠中的Android。
-- **在HarmonyOS中更新系统。** 尚未确认能否正常更新。
-- **相机拍摄模式。** 人像、夜景和专业模式拍出的照片与普通拍照模式相同。
-- **HDR。** 可以开启，但仍在试验阶段。
-- **同时运行多个容器。** 可以创建多个容器，但同一时间只能运行一个。
+- **Adreno以外的GPU。** 搭载Mali、Immortalis、Xclipse或PowerVR的手机还无法运行HarmonyOS。
+- **从AppGallery下载应用。** 它要求提供只有HUAWEI真机才有的证书。HUAWEI ID可以登录，应用可以通过Onemony安装 `.hap` 文件。
+- **通话和短信、蓝牙、NFC、定位、指纹识别和振动。**
+- **选择Wi-Fi网络。** HarmonyOS使用切换时Android所连接的网络。
+- **设备端AI。** 系统中有HUAWEI的助手，但设备端模型需要HUAWEI自己的芯片。
 - **其他机型的固件。** 目前只测试过Pura 70 Pro+和MateBook Pro。
-
-## 工作原理
-
-HarmonyOS的每个进程都作为应用内的普通Linux进程运行。Android内核没有的功能，以及应用无权使用的系统调用，都由Droidmony的运行时代为处理。
-
-图形部分使用Mesa的Turnip驱动，加上为HarmonyOS编写的适配层，交给手机的GPU绘制。画面、触摸、声音、视频、相机、Wi-Fi和SIM卡通过专用驱动与Android连接。
-
-详情请参阅[docs/how-it-works.md](docs/how-it-works.md)（英文）。
 
 ## 开始使用
 
-1. 从[发布页面](https://github.com/NarYuki/Droidmony/releases/latest)下载APK并安装，也可以[自行构建](docs/building.zh.md)。
-2. 打开Droidmony，在初次设置中解除电池和进程数的限制。HarmonyOS会使用100多个进程。
-3. 创建容器。应用会从HUAWEI的服务器下载固件（7 GB，桌面版为12 GB），也可以使用已有的更新包。
-4. 启动容器，完成初始设置。默认使用精简流程，可在容器的“系统编辑”页面改为完整流程。
+1. [构建APK](docs/building.zh.md)并安装；如果[发布页面](https://github.com/trickspert/harmos/releases)已有版本，也可以直接下载。
+2. 打开Onemony。初次设置会请求root权限，并介绍用来返回的三个按键。
+3. 点按“安装HarmonyOS”。应用会从HUAWEI的服务器下载固件（7 GB，桌面版为12 GB），也可以使用已有的更新包。
+4. 滑动开始页上的滑块。第一次启动所需的时间最长。
 
-需要Android 12或更高版本，以及4.19或更高版本的内核。创建容器需要13 GB可用空间，桌面版需要22 GB。
+需要Android 12或更高版本，以及4.19或更高版本的内核。安装需要13 GB可用空间，桌面版需要22 GB。
+
+如果启动失败，开始页会显示原因。点按那里的“日志”，再在菜单中选择“保存所有日志”，即可得到一个文件，请附在[issue](https://github.com/trickspert/harmos/issues/new/choose)中。
+
+## 工作原理
+
+以root运行的脚本会结束Android的框架，但保留内核、驱动和画面合成器。旁边的一个小程序负责按键和触控面板，监视电量和温度，并重新启动Android。
+
+HarmonyOS本身得不到root权限。它的每个程序都是普通的Linux进程，只有应用的权限。Android内核没有的功能由每个进程中的运行时承担，图形通过Mesa的Turnip驱动交给手机的GPU绘制。
+
+详情请参阅[docs/root.md](docs/root.md)和[docs/how-it-works.md](docs/how-it-works.md)（均为英文）。
 
 ## 参与项目
 
-问题、建议和机型测试结果请提交到[issue](https://github.com/NarYuki/Droidmony/issues/new/choose)，使用上的疑问请发到[Discussions](https://github.com/NarYuki/Droidmony/discussions)。提交Pull Request的方法见[CONTRIBUTING.zh.md](CONTRIBUTING.zh.md)。也欢迎翻译应用（[翻译方法](docs/translating.zh.md)）。安全漏洞请[私下报告](SECURITY.md#安全)。
-
-## 权利声明
-
-Droidmony是独立项目，与Huawei和Google没有关联。HarmonyOS、HUAWEI、Pura、MateBook和AppGallery是Huawei的商标，Android是Google LLC的商标。本仓库不包含HUAWEI的固件。
-
-图标中的机器人由Google创建并共享的Android机器人修改而成，依照[知识共享 署名3.0](https://creativecommons.org/licenses/by/3.0/)许可证使用。
-
-## 许可证
-
-[AGPL-3.0](LICENSE)。他人的成果适用各自的许可证（[THIRD_PARTY.md](THIRD_PARTY.md)）。
+问题、建议和机型测试结果请提交到[issue](https://github.com/trickspert/harmos/issues/new/choose)。提交Pull Request的方法见[CONTRIBUTING.zh.md](CONTRIBUTING.zh.md)。也欢迎翻译应用（[翻译方法](docs/translating.zh.md)）。安全问题请[私下报告](SECURITY.md)。
 
 ## 致谢
 
-Droidmony的灵感来自[iDroid](https://github.com/tiann/iDroid)，在此衷心感谢。
+- **[Droidmony](https://github.com/NarYuki/Droidmony)**（NarYuki，AGPL-3.0）。Onemony是它的修改版，运行时、驱动、安全芯片和固件处理都来自Droidmony。
+- **[asoft-ios-android](https://github.com/alpersamur3/asoft-ios-android)**（ASoftware，MIT）。它在Galaxy S25 Ultra上测出了如何结束并重新启动Android的框架，以及三星看门狗的要求。
+- **[OneOS](https://github.com/fahadalijaved/OneOS)**（The OneOS Authors，Apache-2.0）。它证明了无需刷机就能把手机交给另一个系统。
+- **[iDroid](https://github.com/tiann/iDroid)**。它不用虚拟机运行系统程序的方法启发了Droidmony。
+
+本项目不包含asoft-ios-android和OneOS的代码。应用中的其他成果见[THIRD_PARTY.md](THIRD_PARTY.md)。
+
+## 权利声明
+
+Onemony是独立项目，与Huawei、Google、Samsung以及上述项目没有关联。HarmonyOS、HUAWEI、Pura、MateBook和AppGallery是Huawei的商标，Android是Google LLC的商标。本仓库不包含HUAWEI的固件。
+
+[AGPL-3.0](LICENSE)。他人的成果适用各自的许可证。

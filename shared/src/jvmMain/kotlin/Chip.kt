@@ -1,4 +1,4 @@
-package droidmony
+package onemony
 
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -10,18 +10,18 @@ import java.security.interfaces.RSAPrivateCrtKey
 import java.security.spec.ECGenParameterSpec
 import java.text.SimpleDateFormat
 import java.util.*
-import droidmony.Der.bits
-import droidmony.Der.int
-import droidmony.Der.octets
-import droidmony.Der.oid
-import droidmony.Der.seq
-import droidmony.Der.time
-import droidmony.Der.tlv
-import droidmony.Der.utf8
+import onemony.Der.bits
+import onemony.Der.int
+import onemony.Der.octets
+import onemony.Der.oid
+import onemony.Der.seq
+import onemony.Der.time
+import onemony.Der.tlv
+import onemony.Der.utf8
 
 /**
  * The secrets of a new device's security chip, made on the phone. Once per device, never replaced and never taken from another one.
- * The certificates are Droidmony's own and say so in every name.
+ * The certificates are Onemony's own and say so in every name.
  */
 object Chip {
     const val WHO = "msh software attestation (not a Huawei device)"

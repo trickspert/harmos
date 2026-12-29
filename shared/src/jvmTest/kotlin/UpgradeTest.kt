@@ -1,4 +1,4 @@
-package droidmony
+package onemony
 
 import java.io.*
 import java.nio.ByteBuffer
@@ -6,7 +6,7 @@ import java.nio.ByteOrder
 import java.nio.file.Files
 import kotlin.test.*
 
-/** Containers from an older Droidmony meet a newer one. With small stand-ins for the firmware's files; DROIDMONY_LIBC can name a real C library. */
+/** Containers from an older Onemony meet a newer one. With small stand-ins for the firmware's files; ONEMONY_LIBC can name a real C library. */
 class UpgradeTest {
     private val d = File(System.getProperty("java.io.tmpdir"), "upgrade-test-" + System.nanoTime()).also { it.mkdirs() }
     @AfterTest fun end() { d.deleteRecursively() }
@@ -27,7 +27,7 @@ class UpgradeTest {
     private fun after(c: File) { val r = File(c, "root"); assertEquals("firmware a", r.text("system/etc/init/a.cfg")); assertEquals("off", r.text("system/etc/init/b.cfg")); assertEquals("two", r.text("vendor/etc/fstab")); assertEquals("two", r.text("vendor/lib64/m/l.so")); assertEquals("two", r.text("vendor/etc/more")); assertNull(r.text("vendor/lib64/gone.so")); assertEquals("theirs", r.text("vendor/lib64/theirs.so"))
         assertEquals("mine", r.text("data/user")); assertEquals("secret", r.text("dev/msh_tee/key")); val (l, s) = Firmware.library(library(1, 2, 3), 0x9000, setOf(1, 3)); assertContentEquals(l, File(r, "system/lib/ld-musl-aarch64.so.1").readBytes()); assertContentEquals(s, File(r, "system/lib/ld-musl-aarch64.so.1.stubs").readBytes()); assertTrue(File(c, "root").walk().none { it.name.endsWith(".msh-new") }) }
 
-    @Test fun library() { for (x in listOfNotNull(library(1, 2, 3, 220), System.getenv("DROIDMONY_LIBC")?.let { File(it).readBytes() })) { val l = Firmware.library(x.copyOf(), 0x7000, setOf(1, 3, 56, 57)).first; assertFalse(x.contentEquals(l)); assertContentEquals(x, Firmware.pristine(l)); assertContentEquals(x, Firmware.pristine(x.copyOf())) } }
+    @Test fun library() { for (x in listOfNotNull(library(1, 2, 3, 220), System.getenv("ONEMONY_LIBC")?.let { File(it).readBytes() })) { val l = Firmware.library(x.copyOf(), 0x7000, setOf(1, 3, 56, 57)).first; assertFalse(x.contentEquals(l)); assertContentEquals(x, Firmware.pristine(l)); assertContentEquals(x, Firmware.pristine(x.copyOf())) } }
 
     @Test fun upgrades() { val c = firmware("d1"); Firmware.adjust(c, "phone", old); born(c, "old"); val r = File(c, "root"); assertEquals("off", r.text("system/etc/init/a.cfg")); assertEquals("firmware a", c.text("original/system/etc/init/a.cfg")); assertFalse("FLAG_FAST" in r.text("vendor/etc/audio/audio_policy_config.xml")!!); assertEquals(sound, c.text("original/vendor/etc/audio/audio_policy_config.xml"))
         val box = Upgrade.Box(c, "phone", conf("d1")); assertFalse(Upgrade.run(box, null, "1.0", "old", 5, mine = old)); assertTrue(Upgrade.due(Record.read(c), "new")); val seen = ArrayList<Float>(); assertTrue(Upgrade.run(box, null, "1.1", "new", 7, ear = { p, n, all -> seen += p.whole(n, all) }, mine = new)); after(c); assertEquals(seen.sorted(), seen); assertTrue(seen.size > 6 && seen.last() <= 1f); assertEquals(1f, Upgrade.Part.entries.last().whole(1, 1), .001f); assertEquals("two", c.text("recovery/lib64/r.so")); assertEquals("u", c.text("recovery/bin/updater"))
@@ -51,7 +51,7 @@ class UpgradeTest {
         val want = listOf("+system/etc/init/b.cfg", "+vendor/etc/more", "-system/etc/init/a.cfg", "-vendor/lib64/gone.so", "~system/lib/ld-musl-aarch64.so.1", "~vendor/etc/fstab", "~vendor/lib64/m/l.so")
         val all = new().use { it.readBytes() }; var k = 0; assertFailsWith<IOException> { Upgrade.run(box, null, "1.1", "new", 1) { if (++k == 3) object : InputStream() { var at = 0; override fun read(): Int = if (at >= 7000) throw IOException("no space") else all[at++].toInt() and 255 } else ByteArrayInputStream(all) } }
         assertTrue(File(c, "before").isFile); assertNull(Record.changes(c, 1)); assertTrue(Upgrade.run(box, null, "1.1", "new", 2, mine = new)); assertFalse(File(c, "before").exists())
-        // what the firmware had at the place of a.cfg is back, and b.cfg covers one of the firmware's: for Droidmony's own files that is one gone and one more
+        // what the firmware had at the place of a.cfg is back, and b.cfg covers one of the firmware's: for Onemony's own files that is one gone and one more
         assertEquals(want.sorted(), list(1).sorted()); assertTrue(Upgrade.run(box, null, "1.2", "old", 3, mine = old)); assertEquals(want.size, list(2).size); assertNull(Record.changes(c, 3))
         val b = firmware("ch2"); Firmware.adjust(b, "phone", old); File(b, "laid").delete(); File(b, "original").deleteRecursively(); assertTrue(Upgrade.run(Upgrade.Box(b, "phone", conf("ch2")), null, "1.1", "new", 1, mine = new)); assertNull(Record.changes(b, 1)) }
 
@@ -64,13 +64,13 @@ class UpgradeTest {
         assertFailsWith<IOException> { Upgrade.run(box, null, "2.0", "new", 1, s, mine = new) }; assertEquals(2, Record.level(Record.read(c))); assertEquals("one", c.text("root/vendor/etc/fstab")); bad = false; assertTrue(Upgrade.run(box, null, "2.0", "new", 2, s, mine = new)); assertEquals(listOf(2, 3, 3), did); after(c); assertEquals(3, Record.level(Record.read(c)))
         assertEquals("2.0", assertFailsWith<Upgrade.Newer> { Upgrade.run(box, null, "1.0", "old", 3, s.take(1), mine = old) }.app); after(c); assertEquals(Upgrade.steps.indices.map { it + 1 }, Upgrade.steps.map { it.to }) }
 
-    /** The system names the PIN's host without its arguments. That entry goes, in new containers and in those of an older Droidmony; the rest of the list stays. DROIDMONY_INIT can name the firmware's real list. */
+    /** The system names the PIN's host without its arguments. That entry goes, in new containers and in those of an older Onemony; the rest of the list stays. ONEMONY_INIT can name the firmware's real list. */
     @Test fun pinHost() { val f = "system/etc/init/resource_schedule_service.cfg"; val list = "{\"jobs\":[{\"name\":\"boot\",\"cmds\":[\"mkdir /a\"]}],\"services\":[{\"name\":\"rss\",\"path\":[\"/system/bin/sa_main\",\"/r.json\"],\"once\":1},{\"name\":\"pin_auth_host\",\"path\":[\"/vendor/bin/hdf_devhost\"],\"writepid\":[\"/x\"]}]}"
         fun check(t: String, from: String) { val was = Json.parse(from) as Map<*, *>; val now = Json.parse(t) as Map<*, *>; val gone = (was["services"] as List<*>).filterNot { it in (now["services"] as List<*>) }.map { (it as Map<*, *>)["name"] }; assertEquals(listOf<Any?>("pin_auth_host"), gone); assertEquals(was - "services", now - "services") }
         val c = firmware("pin"); c.put("root/$f", list); Firmware.adjust(c, "phone", old); check(c.text("root/$f")!!, list); assertEquals(list, c.text("original/$f"))
         c.put("root/$f", list); File(c, "original/$f").delete(); born(c, "old"); assertTrue(Upgrade.run(Upgrade.Box(c, "phone", conf("pin")), null, "1.1", "new", 1, mine = new)); check(c.text("root/$f")!!, list); assertEquals(list, c.text("original/$f"))
         for (same in listOf("not a list", "{}", "{\"services\":[{\"name\":\"h\",\"path\":[\"/vendor/bin/hdf_devhost\",\"-i\",\"3\"]},{\"name\":\"n\"}]}")) assertEquals(same, Firmware.bare(same))
-        System.getenv("DROIDMONY_INIT")?.let { val r = File(it).readText(); check(Firmware.bare(r), r) } }
+        System.getenv("ONEMONY_INIT")?.let { val r = File(it).readText(); check(Firmware.bare(r), r) } }
 
     /** The numbers of the driver hosts are in a file of the firmware that one of ours covers. */
     @Test fun computer() { fun list(n: Int, more: String = "") = "{\"services\":[{\"name\":\"h\",\"path\":[\"/vendor/bin/hdf_devhost\",\"$n\"]}$more]}"
@@ -79,6 +79,6 @@ class UpgradeTest {
         for (kept in listOf(true, false)) { val c = firmware("pc-$kept"); c.put("root/chip_prod/etc/init/hdf_devhost.cfg", list(42, ",{\"name\":\"usb_host\",\"path\":[\"/u\"]}")); Firmware.adjust(c, "pc", a); born(c, "one"); if (!kept) { File(c, "original").deleteRecursively(); File(c, "laid").delete() }
             Upgrade.run(Upgrade.Box(c, "pc", conf("pc")), null, "1.1", "two", 1, mine = b); val t = c.text("root/vendor/etc/init.msh.cfg")!!; assertTrue("42" in t && "/bin/two" in t && "/bin/one" !in t && t.split("usb_host").size == 2, t); assertEquals("{}", c.text("root/chip_prod/etc/init/hdf_devhost.cfg")) } }
 
-    /** Real logs, if there are any: DROIDMONY_STARTS names files, "+" before those of starts that came through and "-" before those that did not. */
-    @Test fun starts() { for (x in System.getenv("DROIDMONY_STARTS")?.split(':') ?: return) { val s = Startup(); val t = File(x.drop(1)).readText(); var was = 0f; for (c in t.chunked(9000)) { s.feed(c); s.load?.let { assertTrue(it.part >= was); was = it.part } }; s.feed(""); println("$x ${s.load} up=${s.up} ${s.fault?.kind} ${s.fault?.program} ${s.fault?.how}"); assertEquals(x[0] == '-', s.fault != null, x) } }
+    /** Real logs, if there are any: ONEMONY_STARTS names files, "+" before those of starts that came through and "-" before those that did not. */
+    @Test fun starts() { for (x in System.getenv("ONEMONY_STARTS")?.split(':') ?: return) { val s = Startup(); val t = File(x.drop(1)).readText(); var was = 0f; for (c in t.chunked(9000)) { s.feed(c); s.load?.let { assertTrue(it.part >= was); was = it.part } }; s.feed(""); println("$x ${s.load} up=${s.up} ${s.fault?.kind} ${s.fault?.program} ${s.fault?.how}"); assertEquals(x[0] == '-', s.fault != null, x) } }
 }

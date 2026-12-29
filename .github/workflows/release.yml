@@ -33,10 +33,10 @@ jobs:
       - name: Is the key there?
         if: github.ref_type == 'tag'
         env:
-          KEY: ${{ secrets.DROIDMONY_KEY != '' }}
-          PASS: ${{ secrets.DROIDMONY_KEY_PASS != '' }}
+          KEY: ${{ secrets.ONEMONY_KEY != '' }}
+          PASS: ${{ secrets.ONEMONY_KEY_PASS != '' }}
         run: |
-          [ "$KEY $PASS" = "true true" ] || { echo "::error::the secrets DROIDMONY_KEY and DROIDMONY_KEY_PASS are missing: sh tools/secrets.sh"; exit 1; }
+          [ "$KEY $PASS" = "true true" ] || { echo "::error::the secrets ONEMONY_KEY and ONEMONY_KEY_PASS are missing: sh tools/secrets.sh"; exit 1; }
   build:
     needs: version
     uses: ./.github/workflows/build.yml
@@ -59,20 +59,20 @@ jobs:
           persist-credentials: false
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: build/droidmony.apk
+          path: build/onemony.apk
           key: release-${{ github.run_id }}-${{ github.run_attempt }}
           fail-on-cache-miss: true
       - name: Is it the one that was built?
         env:
           WANT: ${{ needs.build.outputs.sha256 }}
-        run: echo "$WANT  build/droidmony.apk" | sha256sum -c
+        run: echo "$WANT  build/onemony.apk" | sha256sum -c
       - name: Sign
         env:
-          KEY: ${{ secrets.DROIDMONY_KEY }}
-          PASS: ${{ secrets.DROIDMONY_KEY_PASS }}
+          KEY: ${{ secrets.ONEMONY_KEY }}
+          PASS: ${{ secrets.ONEMONY_KEY_PASS }}
         run: |
           umask 077; K=$RUNNER_TEMP/key.jks; trap 'rm -f "$K"' EXIT; printf %s "$KEY" | base64 -d > "$K"
-          mkdir out; sh tools/sign.sh build/droidmony.apk "out/droidmony-${GITHUB_REF_NAME#v}.apk" "$K"
+          mkdir out; sh tools/sign.sh build/onemony.apk "out/onemony-${GITHUB_REF_NAME#v}.apk" "$K"
           cd out; sha256sum ./*.apk | sed 's|\./||' > SHA256SUMS; chmod 644 ./*; cat SHA256SUMS
       - name: Where it was built, for everybody to check
         if: ${{ !github.event.repository.private }}
@@ -82,4 +82,4 @@ jobs:
       - name: The release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" --verify-tag --notes-file "docs/notes/${GITHUB_REF_NAME#v}.md" --title "Droidmony ${GITHUB_REF_NAME#v}"
+        run: gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" --verify-tag --notes-file "docs/notes/${GITHUB_REF_NAME#v}.md" --title "Onemony ${GITHUB_REF_NAME#v}"

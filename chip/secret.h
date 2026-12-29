@@ -1,4 +1,4 @@
-// The secrets of one container. Droidmony makes them on the phone (Chip.kt) and puts each service's part into /dev/msh_tee/<service>/.
+// The secrets of one container. Onemony makes them on the phone (Chip.kt) and puts each service's part into /dev/msh_tee/<service>/.
 #pragma once
 #include <fcntl.h>
 #include <stddef.h>

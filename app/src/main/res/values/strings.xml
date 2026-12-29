@@ -1,17 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Droidmony's texts in English, which all other languages are made from. How to translate: docs/translating.md -->
+<!-- Onemony's texts in English, which all other languages are made from. How to translate: docs/translating.md -->
 <resources>
 
     <!-- ==== Setup ==== -->
 
     <string name="allowed">Allowed</string>
-    <string name="not_allowed">Not allowed</string>
     <string name="begin">Begin</string>
-    <string name="lift_the_limit">Lift the limit</string>
     <string name="next">Next</string>
-    <string name="create_a_container">Create a container</string>
     <string name="done">Done</string>
-    <string name="welcome_to_droidmony">Welcome to Droidmony</string>
+    <string name="welcome_to_onemony">Welcome to Onemony</string>
     <string name="requirements">Requirements</string>
     <string name="what_it_takes_to_run">What it takes to run HarmonyOS.</string>
     <string name="chip">Chip</string>
@@ -29,87 +26,14 @@
     <string name="linux_4_19_or_newer">Linux 4.19 or newer is needed.</string>
     <!-- %1$s: a size, like 7 GB -->
     <string name="creating_a_container_takes_make">Creating a container takes %1$s. Make some space first.</string>
-    <string name="lift_the_battery_limit">Lift the battery limit</string>
-    <string name="android_stops_apps_to_save">Android stops apps to save power. HarmonyOS then ends with the screen off or while you use another app.</string>
-    <string name="no_limit">No limit</string>
-    <string name="limited">Limited</string>
-    <string name="android_leaves_droidmony_running">Android leaves Droidmony running.</string>
-    <string name="tap_lift_the_limit_and">Tap “Lift the limit” and answer “Allow”.</string>
-    <string name="samsungs_own_setting">Samsung\'s own setting</string>
-    <string name="xiaomis_own_setting">Xiaomi\'s own setting</string>
-    <string name="lift_the_limit_on_processes">Lift the limit on processes</string>
-    <string name="android_allows_32_child_processes">Android allows 32 child processes for all apps together. HarmonyOS needs more than 100, and is ended when they are too many.</string>
-    <string name="what_droidmony_may_use">What Droidmony may use</string>
-    <string name="all_of_it_can_be">All of it can be left out, and changed later in the settings.</string>
-    <string name="notifications">Notifications</string>
-    <string name="progress_of_a_download_and">Progress of a download, and a running container</string>
-    <string name="camera_and_microphone">Camera and microphone</string>
-    <string name="for_the_apps_inside_harmonyos">For the apps inside HarmonyOS</string>
-    <string name="location">Location</string>
-    <string name="only_for_the_name_of">Only for the name of the Wi-Fi, which Android tells no app without</string>
-    <string name="all_is_ready">All is ready</string>
-    <string name="a_limit_is_still_on">A limit is still on</string>
-    <string name="next_comes_a_container_one">Next comes a container: one HarmonyOS of its own.</string>
-    <string name="android_can_stop_harmonyos_while">Android can stop HarmonyOS while a limit is on. Tap a limit to lift it.</string>
-    <string name="battery_limit">Battery limit</string>
-    <string name="limit_on_processes">Limit on processes</string>
-    <string name="create_one_later">Create one later</string>
-    <string name="never_auto_sleeping_apps">Never auto sleeping apps</string>
-    <string name="add_droidmony_to_the_list">Add Droidmony to the list</string>
-    <string name="background_autostart">Background autostart</string>
-    <string name="switch_it_on_for_droidmony">Switch it on for Droidmony</string>
-    <string name="disable_child_process_restrictions">Disable child process restrictions</string>
-    <string name="harmonyos_can_start_all_its">HarmonyOS can start all its processes.</string>
-    <string name="androids_settings_have_no_switch">Android\'s settings have no switch for it here. It takes a computer with adb.</string>
-    <string name="two_steps_in_androids_settings">Two steps in Android\'s settings.</string>
-    <string name="in_software_information_tap_build">In “Software information”, tap “Build number” seven times</string>
-    <string name="tap_os_version_seven_times">Tap “OS version” seven times</string>
-    <string name="tap_build_number_seven_times">Tap “Build number” seven times</string>
-    <string name="n_1_developer_options">1. Developer options</string>
     <string name="on">On</string>
-    <string name="n_2_the_switch">2. The switch</string>
-    <string name="if_the_switch_is_not">If the switch is not there</string>
-    <string name="developer_options_stay_on_switched">Developer options stay on: switched off, Android sets the limit again. A limit lifted with device_config alone is not shown here.</string>
     <string name="copy">Copy</string>
-    <string name="with_adb_from_a_computer">With adb, from a computer</string>
-    <string name="copy_the_command">Copy the command</string>
-    <string name="open_developer_options">Open developer options</string>
-    <string name="open_about_phone">Open “About phone”</string>
-    <!-- %1$s: number of fingers -->
-    <plurals name="that_was_fingers_swipe_with">
-        <item quantity="one">That was %1$s finger. Swipe with three.</item>
-        <item quantity="other">That was %1$s fingers. Swipe with three.</item>
-    </plurals>
-    <string name="begin_further_to_the_left">Begin further to the left.</string>
-    <string name="begin_further_up_on_the">Begin further up on the screen.</string>
-    <string name="swipe_a_little_further_straight">Swipe a little further, straight to the right.</string>
-    <string name="swipe_a_little_further_straight_practice">Swipe a little further, straight down.</string>
-    <string name="android_used_the_three_fingers">Android used the three fingers for a gesture of its own, such as a screenshot. Switch to the button on the screen below.</string>
-    <string name="open_the_menu_with_three">Open the menu with three fingers</string>
-    <string name="open_the_menu_with_the">Open the menu with the button</string>
-    <string name="while_harmonyos_runs_this_gesture">While HarmonyOS runs, this gesture opens the menu with the keyboard, the lock and the power switch. Upright you swipe down from the top, sideways from the left to the right.</string>
-    <string name="while_harmonyos_runs_this_button">While HarmonyOS runs, this button opens the menu with the keyboard, the lock and the power switch. Drag it anywhere on the screen.</string>
-    <string name="done_practice">Done</string>
-    <string name="try_it_now">Try it now</string>
-    <string name="the_same_swipe_opens_the">The same swipe opens the menu while HarmonyOS runs.</string>
-    <string name="the_same_button_is_there">The same button is there while HarmonyOS runs.</string>
-    <string name="tap_the_round_button_on">Tap the round button on the screen.</string>
-    <string name="put_three_fingers_on_the">Put three fingers on the left part of the screen and swipe to the right.</string>
-    <string name="put_three_fingers_on_the_practice">Put three fingers on the upper part of the screen and swipe down.</string>
-    <string name="does_the_gesture_get_in">Does the gesture get in the way?</string>
-    <string name="if_three_fingers_already_do">If three fingers already do something else in Android, such as a screenshot, use a button on the screen. It can be changed later in the settings.</string>
-    <string name="use_a_button_on_the">Use a button on the screen</string>
-    <string name="the_menu_is_open">The menu is open</string>
-    <string name="these_buttons_work_while_harmonyos">These buttons work while HarmonyOS runs.</string>
     <string name="back">Back</string>
     <string name="lock">Lock</string>
     <string name="keyboard">Keyboard</string>
     <string name="meter">Meter</string>
     <string name="stay_on">Stay on</string>
     <string name="close">Close</string>
-
-    <!-- %1$s: name of a switch in Android's settings, in Android's language -->
-    <string name="quoted">“%1$s”</string>
 
     <!-- ==== List of containers ==== -->
 
@@ -118,20 +42,7 @@
     <!-- %1$s: name of the running container -->
     <string name="is_running_it_will_be">%1$s is running. It will be switched off in order first; one HarmonyOS runs at a time.</string>
     <string name="switch_it">Switch</string>
-    <string name="containers">Containers</string>
-    <!-- %1$s: a number; %2$s: number of containers -->
-    <string name="of_running">%1$s of %2$s running</string>
-    <!-- %1$s: number of containers -->
-    <plurals name="containers_containers">
-        <item quantity="one">%1$s container</item>
-        <item quantity="other">%1$s containers</item>
-    </plurals>
     <string name="create">Create</string>
-    <string name="no_container_yet">No container yet</string>
-    <string name="one_container_is_one_harmonyos">One container is one HarmonyOS, with apps and data of its own.</string>
-    <string name="create_the_first_one">Create the first one</string>
-    <string name="frame_rate">Frame rate</string>
-    <string name="memory">Memory</string>
     <string name="force_it_to_stop">Force it to stop?</string>
     <string name="what_has_not_been_saved">What has not been saved is lost.</string>
     <string name="force_stop">Force stop</string>
@@ -233,19 +144,15 @@
     <string name="switch_it_off_first">Switch it off first</string>
     <string name="hand_over_the_files">Hand over the files</string>
     <string name="check_the_signature">Check the signature</string>
-    <string name="harmonyos_installs">HarmonyOS installs</string>
-    <string name="tidy_up">Tidy up</string>
-    <string name="start_harmonyos_first">Start HarmonyOS first</string>
     <string name="no_hap_inside">No HAP inside</string>
     <string name="packages_without_a_signature_need">Packages without a signature need HarmonyOS to be started once more</string>
-    <string name="the_same_app_is_there">The same app is there with another signature: uninstall it first.</string>
     <string name="android_has_too_little_free">Android has too little free space. Make room for at least 200 MB, then try again.</string>
     <string name="a_file_the_container_needs">A file the container needs is missing.</string>
-    <string name="the_files_droidmony_brings_cannot">The files Droidmony brings cannot be read. Install Droidmony again.</string>
+    <string name="the_files_onemony_brings_cannot">The files Onemony brings cannot be read. Install Onemony again.</string>
     <string name="an_error_came_up_during">An error came up during the upgrade.</string>
-    <string name="droidmony_needs_an_update">Droidmony needs an update</string>
-    <!-- %1$s: version of Droidmony the container was used with; %2$s: version of Droidmony that is installed -->
-    <string name="this_container_was_used_with">This container was used with Droidmony %1$s. The Droidmony installed now, %2$s, cannot start it.\n\nUpdate Droidmony to %1$s or later, then start it again.</string>
+    <string name="onemony_needs_an_update">Onemony needs an update</string>
+    <!-- %1$s: version of Onemony the container was used with; %2$s: version of Onemony that is installed -->
+    <string name="this_container_was_used_with">This container was used with Onemony %1$s. The Onemony installed now, %2$s, cannot start it.\n\nUpdate Onemony to %1$s or later, then start it again.</string>
     <string name="the_container_could_not_be">The container could not be upgraded</string>
     <string name="harmonyos_was_not_started_its">HarmonyOS was not started. Its apps and data are still there.\n\n“Try again” starts the upgrade from the beginning.</string>
     <string name="making_containers">Making containers</string>
@@ -260,24 +167,15 @@
     <string name="more">More</string>
     <string name="rename">Rename</string>
     <string name="duplicate">Duplicate</string>
-    <!-- %1$s: seconds -->
-    <string name="started_in_s">Started in %1$s s</string>
     <string name="has_its_own_system_files">Has its own system files</string>
     <!-- %1$s: name of the other container -->
     <string name="shares_the_system_of">Shares the system of %1$s</string>
-    <string name="on_harmonyos_screen_the_round">On HarmonyOS\' screen, the round button opens the menu.</string>
-    <string name="on_harmonyos_screen_swipe_with">On HarmonyOS\' screen, swipe with three fingers from the left for the menu.</string>
-    <string name="on_harmonyos_screen_swipe_with_device">On HarmonyOS\' screen, swipe with three fingers from the top for the menu (from the left when it lies on its side).</string>
-    <string name="performance">Performance</string>
-    <string name="overlay_on">Overlay on</string>
-    <string name="overlay_off">Overlay off</string>
     <string name="network">Network</string>
     <string name="as_androids">As Android\'s</string>
     <string name="apps">Apps</string>
     <string name="install_hap">Install HAP</string>
     <string name="logs">Logs</string>
     <string name="root_shell">Root shell</string>
-    <string name="open_device">Open</string>
     <string name="type_commands">Type commands</string>
     <string name="files">Files</string>
     <string name="look_and_edit">Look and edit</string>
@@ -294,19 +192,6 @@
     <string name="cable">Cable</string>
     <string name="offline">Offline</string>
     <string name="as_android">As Android</string>
-    <string name="drag_it_with_a_finger">Drag it with a finger; a tap makes it small or large.</string>
-    <string name="overlay_on_harmonyos">Overlay on HarmonyOS</string>
-    <string name="fps_cpu_memory_temperature_power">FPS, CPU, memory, temperature, power, network</string>
-    <string name="nothing_to_measure">Nothing to measure</string>
-    <string name="the_curves_appear_while_harmonyos">The curves appear while HarmonyOS runs.</string>
-    <string name="frame_rate_device">Frame rate</string>
-    <string name="network_device">Network</string>
-    <string name="soc_temperature">SoC temperature</string>
-    <string name="battery_temperature">Battery temperature</string>
-    <string name="power_android_included">Power, Android included</string>
-    <string name="not_measurable_while_plugged_in">Not measurable while plugged in</string>
-    <string name="memory_left_for_android">Memory left for Android</string>
-    <string name="programs">Programs</string>
     <string name="off_words">Off</string>
     <string name="preparing_files">Preparing files</string>
     <string name="starting_init">Starting init</string>
@@ -333,13 +218,13 @@
     <string name="film">Film</string>
     <string name="not_recorded">Not recorded</string>
     <string name="state">State</string>
-    <string name="update_droidmony_to_start_this">Update Droidmony to start this container.</string>
-    <string name="the_next_start_upgrades_the">The next start upgrades the system files for the Droidmony installed now. Apps and data stay as they are.</string>
+    <string name="update_onemony_to_start_this">Update Onemony to start this container.</string>
+    <string name="the_next_start_upgrades_the">The next start upgrades the system files for the Onemony installed now. Apps and data stay as they are.</string>
     <string name="system_files">System files</string>
-    <string name="from_a_newer_droidmony">From a newer Droidmony</string>
+    <string name="from_a_newer_onemony">From a newer Onemony</string>
     <string name="upgrade_waiting">Upgrade waiting</string>
     <string name="up_to_date">Up to date</string>
-    <string name="for_droidmony">For Droidmony</string>
+    <string name="for_onemony">For Onemony</string>
     <string name="format_of_the_container">Format of the container</string>
     <!-- %1$s: a number -->
     <string name="version">Version %1$s</string>
@@ -349,7 +234,7 @@
     <string name="time">Time</string>
     <string name="creation">Creation</string>
     <string name="created">Created</string>
-    <string name="droidmony_at_that_time">Droidmony at that time</string>
+    <string name="onemony_at_that_time">Onemony at that time</string>
     <string name="made_by">Made by</string>
     <string name="package_file">Package file</string>
     <!-- %1$s: name of the other container -->
@@ -369,7 +254,7 @@
     <string name="changed_system_files">Changed system files</string>
     <string name="apps_data_and_settings_were">Apps, data and settings were not changed.</string>
     <string name="no_list_of_files">No list of changed files</string>
-    <string name="which_files_an_upgrade_changes">The files an upgrade changes are recorded from Droidmony 0.1.1 on.</string>
+    <string name="which_files_an_upgrade_changes">The files an upgrade changes are recorded from Onemony 0.1.1 on.</string>
     <string name="no_file_has_changed">No system file was changed</string>
     <!-- %1$s: name of a file -->
     <string name="file_added">Added: %1$s</string>
@@ -392,18 +277,10 @@
 
     <!-- ==== Apps of a container ==== -->
 
-    <string name="uninstall">Uninstall?</string>
-    <string name="uninstall_apps">Uninstall</string>
-    <string name="refresh">Refresh</string>
-    <string name="install_hap_apps">Install HAP</string>
-    <string name="harmonyos_is_not_running">HarmonyOS is not running</string>
-    <string name="its_own_bundle_manager_installs">Its own bundle manager installs the apps, so it has to run.</string>
-    <string name="no_list">No list</string>
     <string name="search">Search</string>
-    <string name="added">Added</string>
     <string name="all">All</string>
     <string name="none">None</string>
-    <string name="packages_without_a_signature_work">Packages without a signature work too: Droidmony signs them before they are installed.</string>
+    <string name="packages_without_a_signature_work">Packages without a signature work too: Onemony signs them before they are installed.</string>
 
     <!-- ==== Files ==== -->
 
@@ -435,7 +312,7 @@
 
     <string name="log_harmonyos" translatable="false">HarmonyOS</string>
     <string name="log_init" translatable="false">init</string>
-    <string name="log_droidmony" translatable="false">Droidmony</string>
+    <string name="log_onemony" translatable="false">Onemony</string>
     <string name="runtime">Runtime</string>
     <string name="helper">Helper</string>
     <string name="crashes">Crashes</string>
@@ -464,7 +341,7 @@
     <string name="errors">Errors</string>
     <string name="no_crash_reports">No crash reports</string>
     <string name="the_log_is_empty">The log is empty</string>
-    <string name="harmonyos_log_is_kept_when">HarmonyOS’ log is kept when it is switched off from Droidmony. To keep it after a crash too, choose “Always record HarmonyOS’ log” in the menu.</string>
+    <string name="harmonyos_log_is_kept_when">HarmonyOS’ log is kept when it is switched off from Onemony. To keep it after a crash too, choose “Always record HarmonyOS’ log” in the menu.</string>
 
     <!-- ==== Network ==== -->
 
@@ -550,28 +427,16 @@
     <string name="changed_by_you">Changed by you</string>
     <string name="listed_while_harmonyos_runs">Listed while HarmonyOS runs.</string>
 
-    <!-- ==== Root shell ==== -->
+    <!-- ==== Settings of Onemony ==== -->
 
-    <string name="copy_all">Copy all</string>
-    <string name="new_shell">New shell</string>
-    <string name="the_shell_runs_inside_it">The shell runs inside it, as root.</string>
-    <string name="the_shell_has_ended_open">The shell has ended. Open again</string>
-    <string name="paste">Paste</string>
-
-    <!-- ==== Settings of Droidmony ==== -->
-
-    <!-- %1$s: version of Droidmony -->
+    <!-- %1$s: version of Onemony -->
     <string name="version_settings">Version %1$s</string>
-    <string name="start_the_last_container_with">Start the last container with the app</string>
     <string name="harmonyos_as_home_screen">HarmonyOS as the home screen</string>
     <string name="starts_with_the_phone">Opens after the phone starts and with the Home key</string>
     <string name="androids_home_screen">Android\'s home screen</string>
     <string name="the_home_key_leads_back">The Home key leads back to HarmonyOS</string>
     <string name="harmonyos_goes_on_running">HarmonyOS goes on running</string>
     <string name="deep_title">HarmonyOS in place of Android</string>
-    <string name="deep_needs">Needs root. To go back, hold volume up, volume down and power</string>
-    <string name="deep_what">Android\'s interface and all its apps end, and HarmonyOS gets the screen, touch and the keys. Nothing is flashed.\n\nWhile HarmonyOS has the phone there are no calls, not even emergency calls, and no alarms from Android. The camera does not work.\n\nTo go back, hold volume up, volume down and power for a second and a half. If nothing answers, hold power and volume down until the phone restarts.\n\nMake a backup first, and remove the screen lock.</string>
-    <string name="deep_switch_on">Switch on</string>
     <string name="deep_last">Last time</string>
     <string name="deep_starting">HarmonyOS is starting</string>
     <string name="deep_again">HarmonyOS is starting again</string>
@@ -579,18 +444,18 @@
     <string name="deep_keys">To go back to Android, hold volume up, volume down and power</string>
     <string name="deep_refused">HarmonyOS could not take over the phone</string>
     <string name="deep_untouched">Android was not changed.</string>
-    <string name="deep_no_root">Droidmony did not get root. Allow it in your root manager and try again, or enter this command in a root shell within five minutes.</string>
+    <string name="deep_no_root">Onemony did not get root. Allow it in your root manager and try again, or enter this command in a root shell within five minutes.</string>
     <string name="deep_root_shell">For a root shell</string>
     <string name="deep_lock">The phone has a screen lock. Remove it in Android\'s settings first.</string>
-    <string name="update_droidmony">Updates of Droidmony</string>
+    <string name="update_onemony">Updates of Onemony</string>
     <string name="check_for_updates">Check for updates</string>
     <string name="asking_github">Asking GitHub</string>
     <string name="this_is_the_newest_version">The newest version is installed</string>
     <string name="github_could_not_be_reached">GitHub could not be reached</string>
     <string name="check_when_the_app_starts">Check when the app starts</string>
     <string name="see_what_is_new">See what is new</string>
-    <!-- %1$s: version of Droidmony -->
-    <string name="droidmony_is_available">Droidmony %1$s is available</string>
+    <!-- %1$s: version of Onemony -->
+    <string name="onemony_is_available">Onemony %1$s is available</string>
     <!-- Headings of a release's text -->
     <string name="before_updating">Before updating</string>
     <string name="new_in_it">New</string>
@@ -598,33 +463,20 @@
     <string name="container_system">Container system</string>
     <string name="known_issues">Known issues</string>
     <!-- Name of the kind of notification, in Android's settings -->
-    <string name="updates_of_droidmony">Updates of Droidmony</string>
-    <string name="menu_over_harmonyos">Menu over HarmonyOS</string>
-    <string name="if_three_fingers_already_do_settings">If three fingers already do something else in Android, choose the button. It can be dragged anywhere on the screen.</string>
-    <string name="open_it_with">Open it with</string>
-    <string name="n_3_fingers">3 fingers</string>
-    <string name="button">Button</string>
-    <string name="both">Both</string>
-    <string name="androids_permissions">Android\'s permissions</string>
-    <string name="location_is_only_for_the">Location is only for the name of the Wi-Fi network: Android tells it to no app without.</string>
-    <string name="limited_harmonyos_can_stop_with">Limited: HarmonyOS can stop with the screen off</string>
-    <string name="limited_harmonyos_can_end_halfway">Limited: HarmonyOS can end halfway</string>
-    <string name="name_of_the_wi_fi">Name of the Wi-Fi</string>
-    <string name="all_in_androids_settings">All in Android\'s settings</string>
-    <string name="about_droidmony">About Droidmony</string>
-    <string name="runs_harmonyos_own_programs_as">Runs HarmonyOS\' own programs as ordinary processes of an Android app: no virtual machine, no root. The firmware is HUAWEI\'s and not part of the app. Not made or endorsed by HUAWEI.</string>
-    <string name="licenses">Licenses</string>
+    <string name="updates_of_onemony">Updates of Onemony</string>
+    <string name="about_onemony">About Onemony</string>
+    <string name="runs_harmonyos_own_programs_as">Runs HarmonyOS\' own programs directly on Android\'s kernel: no virtual machine, nothing flashed. The firmware is HUAWEI\'s and not part of the app. Not made or endorsed by HUAWEI or NarYuki.</string>
     <string name="go_through_the_setup_again">Go through the setup again</string>
 
     <!-- ==== Licenses ==== -->
 
     <string name="read_it">Read it</string>
     <string name="source_code">Source code</string>
-    <string name="license_droidmony">Droidmony is open source software, released under the GNU Affero General Public License v3.0. You may use, change and share it under the terms of that license. It comes without any warranty.</string>
+    <string name="license_onemony">Onemony is open source software, released under the GNU Affero General Public License v3.0. It is a changed version of Droidmony, © 2026 NarYuki, under the same license. You may use, change and share it under the terms of that license. It comes without any warranty.</string>
     <string name="licenses_inside_the_app">Inside the app</string>
-    <string name="license_mesa">Turnip, zink, EGL and OpenGL ES: the drivers for the GPU. Changed for Droidmony</string>
-    <string name="license_openharmony_huks">The key store. Changed for Droidmony</string>
-    <string name="license_openharmony_drivers_peripheral">PIN and user authentication. Changed for Droidmony</string>
+    <string name="license_mesa">Turnip, zink, EGL and OpenGL ES: the drivers for the GPU. Changed for Onemony</string>
+    <string name="license_openharmony_huks">The key store. Changed for Onemony</string>
+    <string name="license_openharmony_drivers_peripheral">PIN and user authentication. Changed for Onemony</string>
     <string name="license_openharmony_drivers_interface">How HarmonyOS calls its drivers, with the headers of the audio driver</string>
     <string name="license_openharmony_hdf_core">The frame of the drivers and the tool that writes their calls</string>
     <string name="license_openharmony_c_utils_hilog">Headers</string>
@@ -635,7 +487,6 @@
     <string name="license_linux">Headers of the kernel and of the Adreno driver</string>
     <string name="license_vulkan_headers">Headers</string>
     <string name="license_material_symbols">The icons on the pages</string>
-    <string name="license_android_robot">In the app icon, changed. The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the Creative Commons 3.0 Attribution License.</string>
     <string name="licenses_libraries">Libraries</string>
 
     <!-- ==== Buttons and other things that are on many pages ==== -->
@@ -659,15 +510,15 @@
     <string name="plugged_in">Plugged in</string>
     <string name="try_again_report">Try again</string>
     <string name="upgrading_the_container">Upgrading the container</string>
-    <!-- %1$s: version of Droidmony -->
-    <string name="harmonyos_system_files_are_being">HarmonyOS\' system files are being brought up to Droidmony %1$s. Apps and data stay as they are.\n\nHarmonyOS starts by itself afterwards.</string>
+    <!-- %1$s: version of Onemony -->
+    <string name="harmonyos_system_files_are_being">HarmonyOS\' system files are being brought up to Onemony %1$s. Apps and data stay as they are.\n\nHarmonyOS starts by itself afterwards.</string>
     <!-- %1$s: programs started so far; %2$s: milestones reached; %3$s: milestones in all -->
     <string name="programs_and_steps">Programs %1$s · Steps %2$s/%3$s</string>
     <!-- %1$s: seconds since the start; %2$s: load of the processor; %3$s: memory in use, like 1.2 GB -->
     <string name="seconds_cpu_memory">%1$s s   CPU %2$s%%   %3$s</string>
     <string name="the_container_will_be_upgraded">The container will be upgraded</string>
-    <!-- %1$s: version of Droidmony -->
-    <string name="upgrade_begins_soon">HarmonyOS\' system files will be brought up to Droidmony %1$s. Apps and data stay as they are.\n\nIf you cancel, HarmonyOS does not start. You are asked again at the next start.</string>
+    <!-- %1$s: version of Onemony -->
+    <string name="upgrade_begins_soon">HarmonyOS\' system files will be brought up to Onemony %1$s. Apps and data stay as they are.\n\nIf you cancel, HarmonyOS does not start. You are asked again at the next start.</string>
     <string name="tap_the_screen_to_cancel">Tap the screen to cancel</string>
     <!-- %1$s: seconds -->
     <plurals name="begins_in_seconds">
@@ -675,13 +526,13 @@
         <item quantity="other">Begins in %1$s seconds</item>
     </plurals>
     <string name="harmonyos_could_not_be_started">HarmonyOS could not be started</string>
-    <string name="the_gpu_cannot_be_used">HarmonyOS cannot draw its screen, because the GPU driver does not support the GPU of the phone. A newer Droidmony may support it.</string>
+    <string name="the_gpu_cannot_be_used">HarmonyOS cannot draw its screen, because the GPU driver does not support the GPU of the phone. A newer Onemony may support it.</string>
     <!-- %1$s: maker and name of the chip -->
-    <string name="the_gpu_driver_does_not">The GPU driver in Droidmony does not support the GPU of the %1$s.</string>
+    <string name="the_gpu_driver_does_not">The GPU driver in Onemony does not support the GPU of the %1$s.</string>
     <string name="a_needed_program_keeps_ending">A program that HarmonyOS needs to start has crashed, so the start was stopped. Apps and data are still there.\n\nIf it happens every time, save all logs on the container\'s “Logs” page and report it on GitHub.</string>
     <!-- %1$s: name of a program; %2$s: how it ended, like signal 11 -->
     <string name="ended_with">%1$s ended unexpectedly (%2$s).</string>
-    <string name="android_ends_harmonyos_programs">Android keeps ending HarmonyOS\' programs, so the start was stopped. Lift the “Limit on processes” in Droidmony\'s settings, then try again.</string>
+    <string name="android_ends_harmonyos_programs">Android keeps ending HarmonyOS\' programs, so the start was stopped. Lift the “Limit on processes” in Onemony\'s settings, then try again.</string>
     <!-- %1$s: name of a program -->
     <string name="was_ended_from_outside">%1$s was forced to end (signal 9).</string>
     <string name="the_first_program_did_not">HarmonyOS\' first program ended before the system was running. Apps and data are still there.</string>
@@ -713,6 +564,82 @@
     <!-- %1$s: what the system said -->
     <string name="that_did_not_work">That did not work: %1$s</string>
     <string name="deleting_recovery">Deleting…</string>
-    <string name="droidmony_recovery">Droidmony recovery</string>
+    <string name="onemony_recovery">Onemony recovery</string>
+
+    <!-- ==== Onemony: Start ==== -->
+
+    <string name="install_harmonyos">Install HarmonyOS</string>
+    <string name="no_harmonyos_yet">No HarmonyOS yet</string>
+    <string name="another_harmonyos">Another HarmonyOS</string>
+    <string name="comes_from_huaweis_servers">The firmware comes straight from HUAWEI\'s servers.</string>
+    <string name="see_the_details">See the details</string>
+    <string name="manage">Manage</string>
+    <string name="slide_to_start">Slide to start HarmonyOS</string>
+    <string name="to_come_back">To come back, hold volume up, volume down and power for a second and a half.</string>
+    <!-- what gives a program all rights on the phone; usually not translated -->
+    <string name="root">Root</string>
+    <!-- a question to the root manager is open -->
+    <string name="asking">Asking…</string>
+    <string name="tap_to_check">Tap to check</string>
+    <string name="not_given">Not given</string>
+    <string name="not_asked_yet">Not asked yet</string>
+    <string name="screen_lock">Screen lock</string>
+    <string name="charge_level">Battery</string>
+    <string name="needs_a_snapdragon_phone">Needs a Snapdragon phone</string>
+    <string name="temperature">Temperature</string>
+    <string name="take_the_screen_lock_off">Remove the screen lock first</string>
+    <!-- %1$s: a number -->
+    <string name="charge_the_battery_to">Charge the battery to %1$s %% first</string>
+    <string name="let_the_phone_cool_down">Let the phone cool down first</string>
+    <string name="start_from_a_root_shell">Start from a root shell</string>
+    <string name="paste_this_line">Paste this line into your root shell and keep the shell open. Onemony prepares HarmonyOS, and then it takes over the phone.</string>
+    <string name="type_id_first">Not sure what your root shell can do? Type id in it. It has to say uid=0.</string>
+    <string name="ask_for_root">Ask for root</string>
+    <string name="ask_for_root_again">Ask again</string>
+
+    <!-- ==== Onemony: Setup ==== -->
+
+    <string name="android_sleeps_meanwhile">HarmonyOS becomes the phone\'s system for as long as you want it.</string>
+    <string name="harmonyos_gets_the_phone">HarmonyOS gets the phone</string>
+    <string name="screen_touch_sound_camera">Screen, touch, keys, sound and camera. Android\'s interface and all its apps end.</string>
+    <string name="nothing_is_flashed">Nothing is flashed</string>
+    <string name="a_restart_brings_android_back">Restarting the phone always brings Android back.</string>
+    <string name="no_calls_meanwhile">While HarmonyOS runs there are no calls, not even emergency calls, no messages and no alarms from Android.</string>
+    <string name="root_why">Onemony needs root to end Android\'s interface and hand the phone to HarmonyOS.</string>
+    <string name="onemony_may_take_over">Onemony can hand the phone to HarmonyOS.</string>
+    <string name="allow_it_in_your_root_manager">Allow Onemony in your root manager when it asks.</string>
+    <string name="for_a_phone_whose_root">If your root is a shell and gives apps nothing</string>
+    <string name="the_way_back">The way back</string>
+    <string name="hold_the_three_keys">Hold volume up, volume down and power for a second and a half.</string>
+    <string name="if_nothing_answers">If nothing answers</string>
+    <string name="hold_power_and_volume_down">Hold power and volume down until the phone restarts.</string>
+    <string name="back_by_itself">By itself</string>
+    <string name="when_harmonyos_does_not_come_up">If HarmonyOS keeps crashing or its home screen does not come, or the battery runs low.</string>
+    <string name="make_a_backup_first">Make a backup of your phone before the first start.</string>
+    <string name="install_it_later">Later</string>
+
+    <!-- ==== Onemony: Apps ==== -->
+
+    <string name="choose_hap_apps">Choose packages</string>
+    <string name="no_apps_wait">No packages waiting</string>
+    <string name="chosen_here_installed_by">Choose HAP or APP packages here. HarmonyOS installs them the next time its home screen comes up.</string>
+    <string name="wait_for_the_next_start">Waiting for the next start</string>
+    <string name="remove">Remove</string>
+    <!-- %1$s: how the last run of HarmonyOS ended, in English -->
+    <string name="last_time">Last time: %1$s</string>
+
+    <!-- ==== Onemony: Settings ==== -->
+
+    <string name="once_after_each_restart">Works only if the phone keeps its root after a restart.</string>
+    <string name="licenses_and_thanks">Licenses and thanks</string>
+    <string name="based_on_droidmony">Based on Droidmony by NarYuki</string>
+    <string name="thanks">Thanks</string>
+    <string name="thanks_droidmony">Onemony is built on Droidmony. Everything that lets HarmonyOS\' own programs run on Android\'s kernel comes from there: the runtime, the drivers for screen, touch, sound and camera, the firmware download and the first version of this app.</string>
+    <string name="thanks_asoft">Showed on this very phone that Android\'s interface can be ended while its screen service goes on, and how to keep Samsung\'s watchdog fed.</string>
+    <string name="thanks_oneos">Gave the idea of another system in Android\'s place, and of the keys that lead back.</string>
+    <plurals name="apps_wait">
+        <item quantity="one">%1$s package waits for the next start</item>
+        <item quantity="other">%1$s packages wait for the next start</item>
+    </plurals>
 
 </resources>

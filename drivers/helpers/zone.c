@@ -1,6 +1,6 @@
 // msh_zone FILE: keeps HarmonyOS on the time zone and the battery of the phone it runs on, while it runs. A service of init.msh.cfg, because only those have the permission to set the zone.
 // It goes through HarmonyOS' time service, as Settings does, so every program is told and clocks change at once.
-// FILE has "ZONE"; Droidmony writes it anew at every change. The clock itself is Android's.
+// FILE has "ZONE"; Onemony writes it anew at every change. The clock itself is Android's.
 // FILE may also be a terminal with a machine at the other end: "ZONE SECONDS.NANOSECONDS", "OFF", "RESTART", "RECOVERY", and
 // "BATTERY PERCENT CHARGING PLUGGED", kept as the files of a driver in /dev/msh/class, which init.msh.cfg lays over /sys/class.
 // "msh.clock" as FILE: the terminal the kernel's command line names there.
