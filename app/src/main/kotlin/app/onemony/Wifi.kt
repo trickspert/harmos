@@ -29,7 +29,7 @@ object Wifi {
 
     // ---- while Android is there ----
     /** The way out that Android has given this interface. */
-    private fun way(on: String): Way? { val a = Regex("inet (\\d+\\.\\d+\\.\\d+\\.\\d+)/(\\d+)").find(ip("-4", "addr", "show", "dev", on)) ?: return null; val gate = Regex("default via (\\S+) dev ${Regex.escape(on)}\\b").find(ip("-4", "route", "show", "table", "all"))?.groupValues?.get(1) ?: return null
+    private fun way(on: String): Way? { val a = Regex("inet (\\d+\\.\\d+\\.\\d+\\.\\d+)/(\\d+)").find(ip("-4", "addr", "show", "dev", on)) ?: run { log("$on has no address (${of(on, "operstate").ifEmpty { "there is no $on" }})"); return null }; val gate = Regex("default via (\\S+) dev ${Regex.escape(on)}\\b").find(ip("-4", "route", "show", "table", "all"))?.groupValues?.get(1) ?: run { log("$on has an address, but no way out of it"); return null }
         val server = Regex("serverAddress: /?(\\d+\\.\\d+\\.\\d+\\.\\d+)").findAll(run("/system/bin/dumpsys", "wifi")).lastOrNull()?.groupValues?.get(1) ?: gate; return Way(on, a.groupValues[1], a.groupValues[2].toInt(), gate, server, of(on, "address")) }
     private fun bare(s: String) = if (s.length > 1 && s.startsWith('"') && s.endsWith('"')) s.substring(1, s.length - 1) else null
     private fun bytes(s: String) = bare(s)?.toByteArray() ?: s.chunked(2).map { it.toInt(16).toByte() }.toByteArray() // a name that is no text is written as numbers

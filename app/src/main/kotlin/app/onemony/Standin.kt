@@ -52,6 +52,9 @@ object Standin {
             r.ok().writeInt(YES); true } },
         // one name for each user, if an empty one: media.metrics takes the first without looking whether there is any, and crashes
         Place("package_native", "android.content.pm.IPackageManagerNative") { n, d, r -> if (n != "getNamesForUids") false else { r.ok().writeStringArray(Array(d.createIntArray()?.size ?: 0) { "" }); true } },
+        // The sensors' service (Sensors, below) writes every sensor that is switched on or off into the battery's book, and asks for it anew each time, five seconds long, when it is not there (AOSP 17, BatteryService.cpp).
+        // A Galaxy S25 Ultra's camera driver switches several on before the first picture: it came after 47 seconds, or never
+        Place("batterystats", "com.android.internal.app.IBatteryStats"),
         // Samsung's camera service asks three more of Samsung's own before it opens a camera, and waits five seconds for each that is not there; HarmonyOS gives up after eight. Found by OneOS on a Galaxy S25 Ultra
         // (OneOSEdmStub, OneOSCameraWorker, OneOSCfmsStub.java). Knox: may the camera be used? Its answer is one bare number, without the word before it that says whether all went well. 1: yes
         Place("edmnativehelper", "mdm.edmnativehelperservice") { _, _, r -> r.writeInt(if (ours(Binder.getCallingUid())) 1 else 0); true }.apply { maker = "samsung" },
@@ -79,20 +82,31 @@ object Standin {
             try { val at = o.dataPosition(); if (p.answer(n, d, o)) return true; o.setDataSize(at); o.setDataPosition(at) } catch (e: Exception) { said("${p.name}: $n: $e"); o.setDataSize(0); o.setDataPosition(0) } finally { if (r == null) o.recycle() }
             if (r != null) { r.writeNoException(); for (i in 0 until 16) r.writeInt(0) }; return true } }
 
-    /** Nobody stands here: whoever asks is told so at once, instead of after five seconds. */
-    private class Nobody(val name: String, type: String) : Binder() { init { attachInterface(null, type) }
+    /** Nobody stands here: whoever asks is told so at once, instead of after five seconds, or never. */
+    private class Nobody(val name: String, type: String) : Binder() { init { attachInterface(null, type); if ('/' in name) Binder::class.java.getMethod("markVintfStability").invoke(this) }
         override fun onTransact(code: Int, d: Parcel, r: Parcel?, flags: Int): Boolean = if (code < FIRST_CALL_TRANSACTION || code > LAST_CALL_TRANSACTION) super.onTransact(code, d, r, flags) else { said("$name: call $code, for user ${getCallingUid()}: there is nobody"); false } }
+    /** What Android's framework and its apps offer the others. They end now, so nobody comes back to these places; whatever else is missing for a while may only be starting. */
+    private fun leaving(): Set<String> = try { val java = HashMap<Int, Boolean>(); (Class.forName("android.os.ServiceManager").getMethod("getServiceDebugInfo").invoke(null) as Array<*>).filterNotNull().filter { x -> val pid = x.javaClass.getField("debugPid").getInt(x)
+            java.getOrPut(pid) { try { "/app_process" in android.system.Os.readlink("/proc/$pid/exe") } catch (_: android.system.ErrnoException) { false } } }.mapTo(HashSet()) { it.javaClass.getField("name").get(it) as String } } catch (e: Exception) { said("Android does not say whose the services are: ${e.cause ?: e}"); emptySet() }
     private val WAITS = Regex("^\\S+ \\S+ +(\\d+) .*(?:Waiting for service '([^']+)'|Service (\\S+) didn't start|Waited one second for (\\S+))")
-    /** Camera and sound can ask for more than is known here, other makers' above all. Android's log says for whom they wait. That goes into ours, and when one has waited its five seconds in vain ("Waiting", then "didn't start") or two have begun to, the place is given to Nobody, if the framework had it: the next one does not wait. */
-    private fun waits(had: String, stopped: () -> Boolean, take: (String, Binder) -> Unit) { val p = ProcessBuilder("/system/bin/logcat", "-v", "threadtime", "-T", "1", "-e", "Waiting for service|didn.t start|Waited one second").redirectErrorStream(true).start(); val count = HashMap<String, Int>()
-        p.inputStream.bufferedReader().forEachLine { x -> val m = WAITS.find(x); if (m != null && stopped()) { val n = m.groupValues.drop(2).first { it.isNotEmpty() }; val who = try { File("/proc/${m.groupValues[1]}/cmdline").readText().substringBefore('\u0000').substringAfterLast('/') } catch (_: java.io.IOException) { "" }
-            if (who.startsWith("camera") || who.startsWith("audio") || who.startsWith("media") || "camera.provider" in who) { said("$who waits for $n"); val k = (count[n] ?: 0) + (if ("Waited" in x) 0 else 1); if (k != count[n]) { count[n] = k; if (k == 2 && '/' !in n) Regex("\\b${Regex.escape(n)}: \\[([^\\]]*)]").find(had)?.let { take(n, Nobody(n, it.groupValues[1])) } } } } } }
+    private const val SCREEN = "HarmonyOS' screen"
+    /**
+     * Camera, sound and the sensors can ask for more than is known here, other makers' above all. Android's log says for whom they wait. That goes into ours, and the place is given to Nobody: at once when it was the framework's, otherwise
+     * when one has waited its five seconds in vain ("Waiting", then "didn't start") or two have begun to. Host.kt's own decoders are among those who wait: on a Galaxy S25 Ultra for a service of Samsung's, without end, and no film moved.
+     * What is given for them is written down as a trial: should that end the screen's program, takeover.sh remembers it, and the next run leaves the place empty as before.
+     */
+    private fun waits(dir: File, had: String, left: Set<String>, ours: Set<String>, take: (String, Binder) -> Unit) { val p = ProcessBuilder("/system/bin/logcat", "-v", "threadtime", "-T", "1", "-e", "Waiting for service|didn.t start|Waited one second").redirectErrorStream(true).start(); val count = HashMap<String, Int>(); val bad = Store.read(File(dir, "refused")).lines().toSet(); val given = HashSet<String>()
+        p.inputStream.bufferedReader().forEachLine { x -> val m = WAITS.find(x); if (m != null && File(dir, "stopped").exists()) { val n = m.groupValues.drop(2).first { it.isNotEmpty() }; val a = try { File("/proc/${m.groupValues[1]}/cmdline").readText().split('\u0000') } catch (_: java.io.IOException) { listOf("") }; val b = a[0].substringAfterLast('/')
+            val who = if (a.any { it.endsWith(".Host") }) SCREEN else if (a.any { it.endsWith(".Sensors") }) "the sensors' service" else if (b.startsWith("camera") || b.startsWith("audio") || b.startsWith("media") || "camera.provider" in b) b else return@forEachLine
+            said("$who waits for $n"); val k = (count[n] ?: 0) + (if ("Waited" in x) 0 else 1); val more = k != count[n]; count[n] = k; if (n in ours || n in given || !(if (n in left) who != SCREEN || n !in bad else more && k == 2 && '/' !in n && who != SCREEN)) return@forEachLine
+            given.add(n); if (who == SCREEN) File(dir, "trial").appendText("$n\n"); Regex("(?m)\\s${Regex.escape(n)}: \\[([^\\]]*)]").find(had)?.let { take(n, Nobody(n, it.groupValues[1])) } } } }
 
     /** FOLDER: takeover.sh's own. `services` there is the list of what Android had; it ends with this program, not by itself. */
     @JvmStatic fun main(a: Array<String>) { try { if (Process.myUid() != 0) throw SecurityException("this is for takeover.sh, as root"); val dir = File(a[0]); val m = Class.forName("android.os.ServiceManager"); val look = m.getMethod("checkService", String::class.java); val add = m.getMethod("addService", String::class.java, IBinder::class.java)
             val maker = Store.read(File(dir, "maker")).trim(); val had = File(dir, "services").let { if (it.isFile) it.readText() else "" }; val open = places.filter { if (it.maker.isEmpty()) had.isEmpty() || Regex("\\b${Regex.escape(it.name)}: \\[").containsMatchIn(had) else it.maker == maker }.map { Desk(it) }.toMutableList(); val none = open.filter { !it.known }; for (d in none) said("this Android has no ${d.p.type}"); open -= none.toSet()
+            val left = leaving(); said("${left.size} services end with Android's framework"); val ours = open.mapTo(HashSet()) { it.p.name } + "sensorservice" /* Sensors' own */
             fun take(n: String, b: Binder) { try { add.invoke(null, n, b); said("$n is taken") } catch (e: ReflectiveOperationException) { said("$n is not to be had: ${e.cause ?: e}") } }
-            Thread { try { waits(had, { File(dir, "stopped").exists() }) { n, b -> if (look.invoke(null, n) == null) take(n, b) } } catch (e: Exception) { said("Android's log is not to be read: $e") } }.apply { isDaemon = true }.start()
+            Thread { try { waits(dir, had, left, ours) { n, b -> if (look.invoke(null, n) == null) take(n, b) } } catch (e: Exception) { said("Android's log is not to be read: $e") } }.apply { isDaemon = true }.start()
             var ready = 0L; while (true) { if (File(dir, "stopped").exists()) { for (d in open) if ((!d.late || File(dir, "nosense").exists()) && look.invoke(null, d.p.name) == null) take(d.p.name, d); if (ready == 0L) { ready = android.os.SystemClock.elapsedRealtime(); File(dir, "standing").writeText("1") } }
                 Thread.sleep(if (ready == 0L) 50 else if (android.os.SystemClock.elapsedRealtime() - ready < 60000) 500 else 3000) } // a place can come free again (OneOS has seen it): then it is taken once more
         } catch (e: Throwable) { println(e.stackTraceToString()); System.out.flush(); Runtime.getRuntime().halt(1) } }

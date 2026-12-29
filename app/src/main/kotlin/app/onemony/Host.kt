@@ -128,9 +128,10 @@ object Host {
     private fun look(k: Int) = eyes.execute { val far = Panel.look(dir, k, num("width"), num("height")) { log(it) }; if (far != null) { if (far <= Panel.APART) log("the panel shows HarmonyOS ($far)") else { log("the panel shows something else than HarmonyOS draws ($far)"); if (k == 1) try { anew(); log("its layers are made anew") } catch (e: Exception) { log("its layers cannot be made anew: $e") } } } }
 
     // ---- the camera ----
-    private var asked = 0; private var askedAt = 0L
+    private var asked = 0; private var askedAt = 0L; private var renewed = 0L
     /** What happened to the camera goes into the log; when it does not open or does not answer, Android's camera service is asked what it is about (Lens in Panel.kt). */
-    private fun camera(now: Long) { var bad: String? = null; while (true) { val x = Main.cameraSays() ?: break; log(x); if (" fails after " in x || " reports error " in x || " is taken away" in x) bad = x }; if (bad == null && Main.cameraWaits() > 3000) bad = "no answer for three seconds"
+    private fun camera(now: Long) { var bad: String? = null; while (true) { val x = Main.cameraSays() ?: break; log(x); if (" fails after " in x || " reports error " in x || " is taken away" in x) bad = x }; val still = Main.cameraWaits(); if (bad == null && still > 3000) bad = "no answer for three seconds"
+        if (still > 20000 && (renewed == 0L || now - renewed > 60000)) { renewed = now; log("Android's camera has not answered for ${still / 1000} s: ${Lens.anew()} of its programs begin anew") }
         if (bad != null && asked < 3 && (asked == 0 || now - askedAt > 8000)) { askedAt = now; val k = ++asked; eyes.execute { try { Lens.look(dir, k, bad); if (k == 1) { val l = runtime("hilog-camera.log", root.path, "/system/bin/hilog", "hilog", "-x"); if (!l.waitFor(5, TimeUnit.SECONDS)) l.destroyForcibly() } } catch (e: Exception) { log("Android's camera service cannot be asked: $e") } } } }
 
     /** One run of HarmonyOS; its exit code, or null when it is to end. */

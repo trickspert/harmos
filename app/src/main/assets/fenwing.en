@@ -1,0 +1,129 @@
+搜索或输入网址	Search or type an address
+页内查找	Find in page
+Bing / Baidu / Google 或 https://…?q=%s	Bing / Baidu / Google, or https://...?q=%s
+原生桥未初始化	The engine has not started
+会话无效	This tab no longer works
+渲染表面错误	The page cannot be drawn
+引擎崩溃或脚本异常	The engine has crashed, or a script has failed
+当前里程碑尚未支持	Not supported yet
+文件读写失败	A file could not be read or written
+操作超时	That took too long
+权限被拒绝	Permission denied
+未知错误	Unknown error
+停止	Stop
+刷新	Reload
+前往	Go
+新标签页	New tab
+正在初始化原生桥…	Starting the engine...
+隐私模式不保存书签。	Private mode does not save bookmarks.
+当前标签页没有可收藏的地址。	This tab has no address to bookmark.
+已收藏：	Bookmarked: 
+收藏失败。	The bookmark could not be saved.
+数据库初始化失败：	The database could not be opened: 
+设置读取失败：	The settings could not be read: 
+ · 可用性=	 - available=
+原生桥不可用（HSP/NAPI 未加载）	The engine could not be loaded
+历史已清空。	History cleared.
+清空历史失败。	The history could not be cleared.
+已导出到 	Exported to 
+已取消导出。	Export cancelled.
+导出失败。	The export failed.
+该下载没有可导出的文件。	This download has no file to export.
+已导出 	Exported 
+（	 (
+ 字节）。	 bytes).
+导出失败或已取消。	The export failed or was cancelled.
+已导入 	Imported 
+ 条记录。	 entries.
+已取消导入。	Import cancelled.
+导入失败：文件格式不正确。	The import failed: this is not the right kind of file.
+开始下载：	Downloading: 
+下载中：	Downloading: 
+下载完成：	Downloaded: 
+下载失败：	Download failed: 
+无法打开诊断页。	The diagnostics page cannot be opened.
+打开下载文件失败，可使用“导出”。	The file could not be opened. You can export it instead.
+删除书签失败。	The bookmark could not be deleted.
+主页	Home
+搜索（引擎待接入）	Search
+已进入隐私模式：不写历史、书签、下载记录，也不保存标签会话。	Private mode is on: no history, bookmarks, downloads or tabs are kept.
+已退出隐私模式。	Private mode is off.
+下载文件不存在。	The downloaded file is gone.
+已在新标签页打开下载文件。	The file is open in a new tab.
+页面加载超时：请检查网络连接，或重试。	The page took too long. Check your connection, or try again.
+已请求系统应用打开下载文件。	Another app was asked to open the file.
+没有可用的查看器，可使用“导出”保存到系统位置。	No app can open this file. You can export it instead.
+Gecko 渲染未启用：XComponent(SURFACE) 已就绪，内容渲染按 M3 门禁推进。	The engine is not drawing yet.
+隐私模式：历史与书签不写入，退出后会话清理。	Private mode: no history or bookmarks are kept, and the tabs are forgotten when you leave.
+检测到上次异常退出，已自动恢复 	The browser closed unexpectedly. Tabs brought back: 
+ 个标签	.
+（上次停留：	 (last page: 
+）	)
+知道了	OK
+书签	Bookmarks
+历史	History
+下载	Downloads
+设置	Settings
+收藏	Bookmark
+退出私密	Leave private
+私密	Private
+隐藏查找	Hide find
+查找	Find
+输入	Type
+收起	Close
+退出全屏	Leave full screen
+网页输入	Type into the page
+确定	OK
+取消	Cancel
+页面加载失败	The page could not be loaded
+重试	Try again
+回到首页	Back to the start page
+上一个	Previous
+下一个	Next
+关闭	Close
+本地用户	Local user
+百度	Baidu
+谷歌	Google
+搜狗	Sogou
+360搜索	360 Search
+隐私模式下不展示书签数据	Bookmarks are hidden in private mode
+暂无书签。打开页面后点击“收藏”即可添加。	No bookmarks yet. Open a page and tap Bookmark to add it.
+打开	Open
+删除	Delete
+排队中	Waiting
+下载中	Downloading
+已暂停	Paused
+已完成	Done
+失败	Failed
+已取消	Cancelled
+清空	Clear
+隐私模式不会保留下载记录。	Private mode keeps no list of downloads.
+暂无下载。	No downloads yet.
+导出	Export
+隐私模式不记录历史；切换到普通模式后再查看。	Private mode keeps no history. Leave it to see your history.
+暂无历史记录。	No history yet.
+启用 JavaScript	JavaScript
+关闭后仅显示静态内容	When off, pages show only their fixed contents
+加载图片	Load pictures
+关闭后节省流量	When off, pages use less data
+发送 Do Not Track	Send Do Not Track
+请求站点不要跟踪	Asks sites not to track you
+默认隐私模式	Start in private mode
+新标签不写历史与记录	New tabs leave no history
+标准（Gecko）	Standard (Gecko)
+手机	Phone
+桌面	Desktop
+Chrome 兼容	Like Chrome
+导入	Import
+引擎	Engine
+Gecko 嵌入层按里程碑推进：M2 headless、M3 渲染、M4 网络。	Gecko 142, the engine of Firefox
+打开 M0 诊断页	Open diagnostics
+内容	Contents
+隐私	Privacy
+兼容性（浏览器标识）	What sites take this browser for
+部分网站会按 UA 判断设备；遇到排版/功能异常可切换。	Some sites look different on phones and computers. Change this if one looks wrong.
+搜索	Search
+保存	Save
+本地账户	Local account
+已登录：	Signed in: 
+未创建本地账户	No local account

@@ -2,6 +2,7 @@ package app.onemony
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.os.Process
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -27,12 +28,15 @@ internal object Panel {
 
     /** Look number `k`. null: nothing can be said, `why` tells it. */
     fun look(dir: File, k: Int, w: Int, h: Int, why: (String) -> Unit): Int? { val ow = ACROSS; val oh = h * ACROSS / w; val f = File(dir, "panel.big"); val record = File(dir, "panel.log")
-        try { layers(record, k, f); val well = run(15, f, "/system/bin/screencap", "-p") // it can end with a complaint and still have given the picture
+        try { nameless(); layers(record, k, f); val well = run(15, f, "/system/bin/screencap", "-p") // it can end with a complaint and still have given the picture
             val big = BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply { inSampleSize = maxOf(1, w / ACROSS / 2) }) ?: run { why("Android gives no picture of its panel (${if (well) "it cannot be read" else "failed or took too long"}, ${f.length()} bytes)"); return null }
             val seen = Bitmap.createScaledBitmap(big, ow, oh, true); val a = IntArray(ow * oh); seen.getPixels(a, 0, ow, 0, 0, ow, oh); save(seen, File(dir, "panel$k.png"))
             val held = Main.hold(false); if (held == 0L) { why("HarmonyOS has drawn nothing"); return null }; val b = IntArray(ow * oh); Main.shot(held, b, ow, oh); save(Bitmap.createBitmap(b, ow, oh, Bitmap.Config.ARGB_8888), File(dir, "harmony$k.png"))
             return apart(a, b, ow, oh)
         } catch (e: Exception) { why("the panel cannot be compared: $e"); return null } finally { f.delete() } }
+    /** Samsung's Android asks its list of apps who reads a picture (seen on a Galaxy S25 Ultra), and that ended with the framework: in this program somebody answers who knows nothing. */
+    private fun nameless() { try { val t = Class.forName("android.app.ActivityThread"); val at = t.getDeclaredField("sPackageManager").apply { isAccessible = true }; val c = Class.forName("android.content.pm.IPackageManager")
+        if (at.get(null) == null) at.set(null, java.lang.reflect.Proxy.newProxyInstance(c.classLoader, arrayOf(c)) { _, m, _ -> when (m.returnType) { Boolean::class.javaPrimitiveType -> false; Int::class.javaPrimitiveType -> 0; Long::class.javaPrimitiveType -> 0L; String::class.java -> "android"; else -> null } }) } catch (_: ReflectiveOperationException) {} }
     private fun save(b: Bitmap, f: File) = f.outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
 
     /** What the compositor has, from below to above, and how it puts it on the panel. */
@@ -45,13 +49,16 @@ internal object Panel {
  */
 internal object Lens {
     private val ABOUT = Regex("cam|chi|msh|sensor|avc:", RegexOption.IGNORE_CASE); private val NOBODY = Regex("package|client|uid|pid", RegexOption.IGNORE_CASE)
+    private val FIRST = Regex("unihal|SensorListener|AsyncTask|configureStreams|openSession|disconnect|close", RegexOption.IGNORE_CASE)
+    /** Android's camera service and its drivers begin anew (its init starts what ends): the last way out when one hangs, for as long as it does no camera opens. How many were ended. */
+    fun anew(): Int = programs { it == "cameraserver" || "camera.provider" in it }.onEach { Process.killProcess(it.first) }.size
+    private fun programs(which: (String) -> Boolean): List<Pair<Int, String>> = (File("/proc").list() ?: emptyArray()).filter { x -> x.all { it.isDigit() } }.mapNotNull { x -> val n = try { File("/proc/$x/cmdline").readText().substringBefore('\u0000').substringAfterLast('/') } catch (e: IOException) { return@mapNotNull null }; if (which(n)) x.toInt() to n else null }
     private fun ask(f: File, most: Int, vararg a: String): List<String> { Panel.run(most, f, *a); return try { f.useLines { it.map { l -> l.take(220) }.take(20000).toList() } } catch (e: IOException) { emptyList() } }
-    /** Of all threads those that do something: most only wait for the next call. */
-    private fun busy(l: List<String>): List<String> { val all = ArrayList<ArrayList<String>>(); for (x in l) if ("sysTid" in x) all.add(arrayListOf(x)) else if ("#" in x && all.isNotEmpty()) all.last().add(x.substringBefore(" (BuildId")); return all.filterNot { t -> t.any { "joinThreadPool" in it } && t.none { "executeCommand" in it } }.flatMap { it.take(13) } }
+    /** Of all threads those that do something, the camera's own first: most only wait for the next call. */
+    private fun busy(l: List<String>): List<String> { val all = ArrayList<ArrayList<String>>(); for (x in l) if ("sysTid" in x) all.add(arrayListOf(x)) else if ("#" in x && all.isNotEmpty()) all.last().add(x.substringBefore(" (BuildId")); return all.filterNot { t -> t.any { "joinThreadPool" in it } && t.none { "executeCommand" in it } }.sortedByDescending { t -> t.count { FIRST.containsMatchIn(it) } }.flatMap { it.take(13) } }
     fun look(dir: File, k: Int, why: String) { val f = File(dir, "camera.big"); val o = StringBuilder("---- look $k, ${java.time.LocalTime.now().withNano(0)}: $why\n")
         try { o.append("-- Android's log\n"); ask(f, 8, "/system/bin/logcat", "-d", "-v", "time", "-t", "4000").filter { ABOUT.containsMatchIn(it) }.takeLast(if (k == 1) 130 else 40).forEach { o.append(it).append('\n') }
-            if (k == 1) { for (p in File("/proc").listFiles { x -> x.name.all { it.isDigit() } } ?: emptyArray()) { val n = try { File(p, "cmdline").readText().substringBefore('\u0000').substringAfterLast('/') } catch (e: IOException) { continue }
-                    if (n == "cameraserver" || "camera.provider" in n) { o.append("-- where $n stands\n"); busy(ask(f, 10, "/system/bin/debuggerd", "-b", p.name)).take(90).forEach { o.append(it).append('\n') } } }
+            if (k == 1) { for ((p, n) in programs { it == "cameraserver" || "camera.provider" in it }) { o.append("-- where $n stands\n"); busy(ask(f, 10, "/system/bin/debuggerd", "-b", "$p")).take(130).forEach { o.append(it).append('\n') } }
                 o.append("-- its camera service\n"); ask(f, 8, "/system/bin/dumpsys", "-t", "6", "media.camera").filterNot { NOBODY.containsMatchIn(it) }.take(60).forEach { o.append(it).append('\n') } }
         } finally { f.delete(); File(dir, "camera.log").appendText(o.toString()) } }
 }

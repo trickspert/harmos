@@ -626,8 +626,9 @@
     <string name="no_apps_wait">No packages waiting</string>
     <string name="chosen_here_installed_by">Choose HAP or APP packages here. HarmonyOS installs them the next time its home screen comes up.</string>
     <string name="gifts">Ready to add</string>
-    <string name="gifts_text">Fetched from the makers\' own pages and installed the next time HarmonyOS\' home screen comes up. Both are in English.</string>
+    <string name="gifts_text">Fetched from the makers\' own pages and installed the next time HarmonyOS\' home screen comes up. All are in English.</string>
     <string name="gift_browser">Web browser</string>
+    <string name="gift_fenwing">Another web browser with an engine of its own, that of Firefox. An early version made for tablets: expect faults. Onemony puts its texts into English.</string>
     <string name="gift_keyboard">English keyboard. It becomes the keyboard in use; you can go back to HarmonyOS\' own at any time.</string>
     <string name="gift_fetch">Download</string>
     <!-- %1$s: the name of an app -->
@@ -638,6 +639,7 @@
     <string name="wait_for_the_next_start">Waiting for the next start</string>
     <string name="remove">Remove</string>
     <!-- %1$s: how the last run of HarmonyOS ended, in English -->
+    <string name="no_wifi_no_internet">Not on Wi-Fi: HarmonyOS will have no internet. It cannot use mobile data.</string>
     <string name="last_time">Last time: %1$s</string>
 
     <!-- ==== Onemony: Settings ==== -->

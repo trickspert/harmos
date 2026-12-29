@@ -42,8 +42,9 @@ import kotlinx.coroutines.*
     val rings: @Composable (Modifier) -> Unit = { m -> Column(m, horizontalAlignment = Alignment.CenterHorizontally) { HorizontalPager(pages, Modifier.weight(1f).fillMaxWidth(), beyondViewportPageCount = 1, key = { places.getOrNull(it)?.key ?: it }) { i -> places.getOrNull(i)?.let { p -> Orb(p, if (i == pages.currentPage) pull else 0f) { open(p.route) } } }
         if (places.size > 1) Row(Modifier.padding(vertical = 8.dp).clearAndSetSemantics { }, Arrangement.spacedBy(6.dp)) { repeat(places.size) { i -> val on = i == pages.currentPage; val w by animateDpAsState(if (on) 18.dp else 6.dp, tween(300), label = "dot"); Box(Modifier.size(w, 6.dp).background(Color.White.copy(alpha = if (on) .9f else .25f), CircleShape)) } } } }
     val controls: @Composable (Modifier) -> Unit = { m -> Column(m, Arrangement.spacedBy(12.dp)) { val d = now?.device
-        if (d != null) { val why = remember(l.root, d.id) { if (Takeover.failed(c)) Takeover.said(c) else "" }; if (why.isNotEmpty() && !l.on(d.id)) Last(why) { open("device/${d.id}/logs") }; Checks(fit) { shell = true }; if (l.on(d.id)) PowerButtons(d, rememberPower()) else if (fit.root == false) Pill(t(R.string.start_from_a_root_shell), R.drawable.ic_terminal) { shell = true } else Slide(t(R.string.slide_to_start), fit.wrong(l), { pull = it }) { l.start(d.id) }
-            Text(t(R.string.to_come_back), Modifier.fillMaxWidth().padding(horizontal = 12.dp), Color.White.copy(alpha = .62f), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall) }
+        if (d != null) { val why = remember(l.root, d.id) { if (Takeover.failed(c)) Takeover.said(c) else "" }; if (why.isNotEmpty() && !l.on(d.id)) Last(why) { open("device/${d.id}/logs") }; Checks(fit) { shell = true }; if (!fit.wifi && !l.on(d.id)) Offline(); if (l.on(d.id)) PowerButtons(d, rememberPower()) else if (fit.root == false) Pill(t(R.string.start_from_a_root_shell), R.drawable.ic_terminal) { shell = true } else Slide(t(R.string.slide_to_start), fit.wrong(l), { pull = it }) { l.start(d.id) }
+            Text(t(R.string.to_come_back), Modifier.fillMaxWidth().padding(horizontal = 12.dp), Color.White.copy(alpha = .62f), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall)
+            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp)) { Way(t(R.string.apps), R.drawable.ic_apps) { open("device/${d.id}/apps") }; Way(t(R.string.logs), R.drawable.ic_description) { open("device/${d.id}/logs") } } }
         else if (now?.job != null) Pill(t(R.string.see_the_details), R.drawable.ic_description) { open(now.route) }
         else if (now != null) { Pill(t(R.string.install_harmonyos), R.drawable.ic_download) { open("new") }; if (l.devices.isEmpty()) Text(t(R.string.comes_from_huaweis_servers), Modifier.fillMaxWidth().padding(horizontal = 12.dp), Color.White.copy(alpha = .62f), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall) } } }
     BoxWithConstraints(Modifier.fillMaxSize().sky()) { val wide = maxWidth > maxHeight; Column(Modifier.fillMaxSize().safeDrawingPadding()) {
@@ -76,9 +77,16 @@ private fun Modifier.sky() = drawWithCache { val r = java.util.Random(7); val do
 @Composable private fun Last(why: String, tap: () -> Unit) = Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.error.copy(alpha = .16f)).clickable(role = Role.Button, onClick = tap).padding(16.dp, 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
     Sign(R.drawable.ic_error, null, Modifier.size(22.dp), MaterialTheme.colorScheme.error); Text(t(R.string.last_time, why), Modifier.weight(1f), maxLines = 3, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium); Text(t(R.string.logs), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge) }
 
+/** HarmonyOS has the network the phone was on when it began, and only Wi-Fi goes on without Android (Wifi.kt). Better said before than looked for in there. */
+@Composable private fun Offline() { val c = LocalContext.current; Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Color(0xffffb74d).copy(alpha = .16f)).clickable(role = Role.Button) { try { c.startActivity(Intent(android.provider.Settings.ACTION_WIFI_SETTINGS)) } catch (_: ActivityNotFoundException) {} }.padding(16.dp, 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+    Sign(R.drawable.ic_wifi, null, Modifier.size(22.dp), Color(0xffffb74d)); Text(t(R.string.no_wifi_no_internet), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium) } }
+
+/** A short way to a page that is wanted often. */
+@Composable private fun RowScope.Way(text: String, icon: Int, tap: () -> Unit) = Row(Modifier.weight(1f).heightIn(min = 48.dp).clip(CircleShape).background(Color.White.copy(alpha = .07f)).clickable(role = Role.Button, onClick = tap).padding(16.dp, 10.dp), Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) { Sign(icon, null, Modifier.size(20.dp)); Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelLarge) }
+
 // ---- what the phone has to be like ----
 /** `root`: null: not asked yet. The numbers are takeover.sh's own (fit()), which looks once more by itself. */
-data class Fit(val root: Boolean?, val asking: Boolean, val battery: Int, val least: Int, val heat: Int, val lock: Boolean) { val charged get() = battery >= least; val cool get() = heat < HOT
+data class Fit(val root: Boolean?, val asking: Boolean, val battery: Int, val least: Int, val heat: Int, val lock: Boolean, val wifi: Boolean = true) { val charged get() = battery >= least; val cool get() = heat < HOT
     /** Why it cannot begin now, or null. */
     fun wrong(l: Live) = if (!Limits.snapdragon) l.t(R.string.needs_a_snapdragon_phone) else if (lock) l.t(R.string.take_the_screen_lock_off) else if (!charged) l.t(R.string.charge_the_battery_to, least) else if (!cool) l.t(R.string.let_the_phone_cool_down) else null
     companion object {
@@ -86,7 +94,8 @@ data class Fit(val root: Boolean?, val asking: Boolean, val battery: Int, val le
         fun of(c: Context, l: Live): Fit { val b = c.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
             fun n(k: String, d: Int): Int { return b?.getIntExtra(k, d) ?: d }
             val s = n("status", 1); val fed = s == android.os.BatteryManager.BATTERY_STATUS_CHARGING || s == android.os.BatteryManager.BATTERY_STATUS_FULL
-            return Fit(l.root, l.rooting, n("level", 0) * 100 / n("scale", 100).coerceAtLeast(1), if (fed) 10 else 20, n("temperature", 0), c.getSystemService(android.app.KeyguardManager::class.java).isDeviceSecure) } } }
+            return Fit(l.root, l.rooting, n("level", 0) * 100 / n("scale", 100).coerceAtLeast(1), if (fed) 10 else 20, n("temperature", 0), c.getSystemService(android.app.KeyguardManager::class.java).isDeviceSecure, wifi(c)) }
+        @Suppress("DEPRECATION") private fun wifi(c: Context): Boolean = c.getSystemService(android.net.ConnectivityManager::class.java).let { m -> m.allNetworks.any { m.getNetworkCapabilities(it)?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) == true } } } }
 @Composable fun rememberFit(): Fit { val c = LocalContext.current; val l = LocalLive.current; var tick by remember { mutableIntStateOf(0) }; LaunchedEffect(Unit) { if (l.root == null && Store.app(c).on(Settings.ROOT)) l.ask(); while (true) { delay(1500); tick++ } }; return remember(tick, l.root, l.rooting) { Fit.of(c, l) } }
 
 /** Four things at a glance; the ones that something can be done about lead there. */

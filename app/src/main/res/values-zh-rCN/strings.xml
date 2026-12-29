@@ -568,8 +568,9 @@
     <string name="no_apps_wait">没有等待安装的应用</string>
     <string name="chosen_here_installed_by">在这里选择HAP或APP安装包，HarmonyOS会在下次主屏幕出现时安装。</string>
     <string name="gifts">可直接添加</string>
-    <string name="gifts_text">从开发者的页面下载，HarmonyOS下次显示主屏幕时安装。两者均支持英文。</string>
+    <string name="gifts_text">从开发者的页面下载，HarmonyOS下次显示主屏幕时安装。均支持英文。</string>
     <string name="gift_browser">网页浏览器</string>
+    <string name="gift_fenwing">另一款网页浏览器，自带引擎（与Firefox相同）。这是为平板制作的早期版本，可能存在问题。Onemony会将其界面文字换成英文。</string>
     <string name="gift_keyboard">英文键盘。安装后会切换为此键盘，您可以随时换回HarmonyOS自带的键盘。</string>
     <string name="gift_fetch">下载</string>
     <string name="gift_add">添加%1$s</string>
@@ -577,6 +578,7 @@
     <string name="gift_other_file">该文件与Onemony核对过的文件不一致，未安装。</string>
     <string name="wait_for_the_next_start">等待下次启动</string>
     <string name="remove">移除</string>
+    <string name="no_wifi_no_internet">未连接 Wi-Fi：HarmonyOS 将无法上网，也不能使用移动数据。</string>
     <string name="last_time">上次的结果：%1$s</string>
 
     <!-- ==== Onemony: Settings ==== -->

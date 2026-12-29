@@ -141,16 +141,22 @@ object Installer {
     private class Piece(val name: String, val sha: String? = null, val size: Long = 0, val open: () -> java.io.InputStream)
     /**
      * Apps for HarmonyOS that Onemony can fetch by itself, each from the page of those who make it, in exactly the version that was looked at: another file is refused. They are not part of Onemony.
-     * keyboard: the bundle that becomes HarmonyOS' keyboard once it is installed (Host.kt).
+     * keyboard: the bundle that becomes HarmonyOS' keyboard once it is installed (Host.kt). words: an app made for tablets, with its texts in Chinese alone; it is told to run on phones too, and gets the texts of this file (Words.kt).
      */
-    enum class Gift(val title: String, val text: Int, val url: String, val sha: String, val size: Long, val license: String, val keyboard: String? = null) {
-        BROWSER("BrowserCat 2.1.1", R.string.gift_browser, "https://github.com/awaLiny2333/LinysBrowser_NEXT/releases/download/v2.1.1-beta/home-default-unsigned.hap", "6440174bfc5a7cf3724453fc5ee1e2b5fdbe1ea527818096e9240b4685e9d5c3", 1983120, "MIT"),
-        KEYBOARD("Fcitx5 1.0.0", R.string.gift_keyboard, "https://github.com/fcitx-contrib/fcitx5-harmony/releases/download/latest/fcitx5-harmony-arm64-v8a.hap", "21ad3877682fa307bfdce27ffd4a5a3a122457829948b5affc5d7962cce182e5", 64744332, "GPL-3.0", "org.fcitx.fcitx5.harmony") }
-    fun gift(c: Context, id: String, g: Gift, say: Say) = lay(c, id, listOf(Piece(g.title + ".hap", g.sha, g.size) { val u = java.net.URL(g.url).openConnection() as java.net.HttpURLConnection; u.connectTimeout = 15000; u.readTimeout = 30000; if (u.responseCode != 200) { u.disconnect(); throw IOException(say(R.string.gift_not_there, "${u.responseCode}")) }; if (u.url.protocol != "https") throw IOException("${u.url}"); u.inputStream }), g.title, g.keyboard, say)
+    class Part(val url: String, val sha: String, val size: Long)
+    enum class Gift(val title: String, val text: Int, val license: String, val keyboard: String?, val words: String?, vararg val parts: Part) {
+        BROWSER("BrowserCat 2.1.1", R.string.gift_browser, "MIT", null, null, Part("https://github.com/awaLiny2333/LinysBrowser_NEXT/releases/download/v2.1.1-beta/home-default-unsigned.hap", "6440174bfc5a7cf3724453fc5ee1e2b5fdbe1ea527818096e9240b4685e9d5c3", 1983120)),
+        FENWING("Fenwing 1.4.0-dev.29", R.string.gift_fenwing, "MPL-2.0", null, "fenwing.en",
+            Part("https://github.com/qiorz/fenwing/releases/download/v1.4.0-dev.29/fenwing-1.4.0-dev.29-entry-unsigned.hap", "4efb6194bcaf447070b71f5a7b3b655d1f4df8a9c0cba385cf52d22e60859dfb", 4715508),
+            Part("https://github.com/qiorz/fenwing/releases/download/v1.4.0-dev.29/fenwing-1.4.0-dev.29-gecko-unsigned.hsp", "00fbfe1440bda29e396a6097e3a4128020bcedf507706680ce73e4576926b2dd", 295581179)),
+        KEYBOARD("Fcitx5 1.0.0", R.string.gift_keyboard, "GPL-3.0", "org.fcitx.fcitx5.harmony", null, Part("https://github.com/fcitx-contrib/fcitx5-harmony/releases/download/latest/fcitx5-harmony-arm64-v8a.hap", "21ad3877682fa307bfdce27ffd4a5a3a122457829948b5affc5d7962cce182e5", 64744332));
+        val size get() = parts.sumOf { it.size } }
+    fun gift(c: Context, id: String, g: Gift, say: Say) = lay(c, id, g.parts.map { p -> Piece(if (g.parts.size == 1) g.title + ".hap" else p.url.substringAfterLast('/'), p.sha, p.size) { val u = java.net.URL(p.url).openConnection() as java.net.HttpURLConnection; u.connectTimeout = 15000; u.readTimeout = 30000; if (u.responseCode != 200) { u.disconnect(); throw IOException(say(R.string.gift_not_there, "${u.responseCode}")) }; if (u.url.protocol != "https") throw IOException("${u.url}"); u.inputStream } }, g.title, g.keyboard, say,
+        if (g.words == null) emptyMap() else Words.list(c.assets.open(g.words).use { String(it.readBytes()) }).let { w -> mapOf("module.json" to { b -> Words.phones(b) }, "ets/modules.abc" to { b -> Words.put(b, w) }) })
 
     /** HAP and HSP files, or an .app package, which is a zip of them. What nobody has signed is signed here. What somebody has signed is laid ready twice, as it is and with the phone's own key, for the case that this HarmonyOS does not accept theirs. */
-    fun hap(c: Context, id: String, files: List<Uri>, say: Say): Job { val p = files.map { u -> val n = name(c, u); Piece(n) { c.contentResolver.openInputStream(u) ?: throw IOException(n) } }; return lay(c, id, p, p.joinToString { it.name }, null, say) }
-    private fun lay(c: Context, id: String, files: List<Piece>, title: String, keyboard: String?, say: Say): Job {
+    fun hap(c: Context, id: String, files: List<Uri>, say: Say): Job { val p = files.map { u -> val n = name(c, u); Piece(n) { c.contentResolver.openInputStream(u) ?: throw IOException(n) } }; return lay(c, id, p, p.joinToString { it.name }, null, say, emptyMap()) }
+    private fun lay(c: Context, id: String, files: List<Piece>, title: String, keyboard: String?, say: Say, edits: Map<String, (ByteArray) -> ByteArray>): Job {
         val part = File(waiting(c, id), System.currentTimeMillis().toString(36)); val given = File(part, "given"); val signed = File(part, "signed")
         return go(Job(title, id, listOf(say(if (files.any { it.sha != null }) R.string.gift_fetch else R.string.hand_over_the_files), say(R.string.check_the_signature))), { if (part.exists()) wipe(part) }) {
             at(0); if (!given.mkdirs()) throw IOException("$given"); for (f in listOf(part.parentFile!!, part, given)) Os.chmod(f.path, 511); var n = 0
@@ -161,7 +167,7 @@ object Installer {
             if (n == 0) throw IOException(say(R.string.no_hap_inside))
             at(1); val key = keys(c); val known = Signer.trusted(security(c, id), key); val all = given.listFiles()!!.sortedBy { it.name }; val own = all.any { !Signer.signed(it) }; if (own && !known) throw IOException(say(R.string.packages_without_a_signature_need))
             if (known) { if (!signed.mkdirs()) throw IOException("$signed"); Os.chmod(signed.path, 511); val may = all.groupBy({ Signer.about(it).bundle }, { Signer.about(it).permissions }).mapValues { it.value.flatten().distinct() }
-                all.forEachIndexed { k, f -> val t = File(signed, f.name); Signer.hap(f, t, key, may[Signer.about(f).bundle]!!) { on((k + it) / all.size, f.name) }; Os.chmod(t.path, 420) }; if (own) wipe(given) }
+                all.forEachIndexed { k, f -> val t = File(signed, f.name); Signer.hap(f, t, key, may[Signer.about(f).bundle]!!, edits) { on((k + it) / all.size, f.name) }; Os.chmod(t.path, 420) }; if (own) wipe(given) }
             if (keyboard != null) { Store.write(File(part, "keyboard"), keyboard); Os.chmod(File(part, "keyboard").path, 420) }; Store.write(File(part, "name"), title); Os.chmod(File(part, "name").path, 420) } }
     private fun keys(c: Context) = Signer.keys(File(c.filesDir, "devices/sign")); private fun security(c: Context, id: String) = File(Store.root(c, id), "system/etc/security")
     // ---- what a container is made of, and bringing it up to date (shared/.../Upgrade.kt) ----
