@@ -23,6 +23,8 @@ class Startup {
     private val own = HashMap<String, Int>(); private val shot = HashMap<String, Int>(); private val quit = HashMap<String, Int>(); private val made = HashMap<String, Int>()
     /** HarmonyOS has said that it is up, or its lock screen or home screen stands: what ends after that is no matter of the start. */
     var up = false; private set
+    /** Its own boot animation is over, so its home screen or setup can be seen. */
+    var clear = false; private set
     /** The start cannot succeed; the first such reason. */
     var fault: Fault? = null; private set
     /** The last program needed for a picture that ended by itself, also if it was only once. */
@@ -38,8 +40,8 @@ class Startup {
     private fun one(e: String) {
         begun.find(e)?.let { program = it.groupValues[1]; started += program; return }
         awaited.find(e)?.let { wanted += it.groupValues[1]; return }
-        if ("All boot events are fired" in e) { up = true; return }
-        mark.find(e)?.let { val n = it.groupValues[1]; reached += n; if (n == "lockscreen.ready" || n == "launcher.ready") up = true; return }
+        if ("All boot events are fired" in e) { up = true; clear = true; return }
+        mark.find(e)?.let { val n = it.groupValues[1]; reached += n; if (n == "bootanimation.finished") clear = true; if (n == "lockscreen.ready" || n == "launcher.ready") up = true; return }
         user.find(e)?.let { val n = it.groupValues[1]; val c = (made[n] ?: 0) + 1; made[n] = c; if (c >= AGAIN && !up && fault == null) fault = Fault(Fault.Kind.USER, "", "its main user was made $c times over", listOf(e.trim())); return }
         val x = ended.find(e) ?: return; val (n, how, k) = x.destructured; if (up || n !in vital || how == "signal" && k == "15") return
         // it says that all is well, but it is one that never ends in a good start: the one that draws does this when it finds no GPU, and init starts it for ever

@@ -22,9 +22,10 @@ object Journal {
     @JvmStatic fun turn(base: File) { try { val now = folder(base, 0); if (files.none { File(now, it).length() > 0 }) return; android(File(now, "app.log"))
         folder(base, KEEP).deleteRecursively(); for (i in KEEP - 1 downTo 1) folder(base, i).let { if (it.isDirectory) it.renameTo(folder(base, i + 1)) }; val to = folder(base, 1); to.mkdirs(); for (n in files) { val f = File(now, n); if (f.length() > REST) cut(f); if (f.exists()) f.renameTo(File(to, n)) }
     } catch (e: Exception) { android.util.Log.w("msh", "logs", e) } }
-    /** Those that have grown too large keep their end. Everybody who writes to them appends. */
+    /** Those that have grown too large keep their end; the kernel's and HarmonyOS' log their beginning as well, for that is the start. Everybody who writes to them appends. */
     @JvmStatic fun trim(base: File) { for (n in files) { val f = File(folder(base, 0), n); if (f.length() > MOST) try { cut(f) } catch (e: IOException) { android.util.Log.w("msh", "logs", e) } } }
-    private fun cut(f: File) { val b = RandomAccessFile(f, "r").use { r -> r.seek(maxOf(0, r.length() - REST)); ByteArray(minOf(REST.toLong(), r.length()).toInt()).also { r.readFully(it) } }; val from = b.indexOf(10) + 1; FileOutputStream(f).close(); FileOutputStream(f, true).use { it.write(b, from, b.size - from) } }
+    private const val HEAD = 1 shl 20
+    private fun cut(f: File) { val start = if ((f.name == "hilog.log" || f.name == "kmsg") && f.length() > REST + HEAD) f.inputStream().use { it.readNBytes(HEAD) } else ByteArray(0); val b = RandomAccessFile(f, "r").use { r -> r.seek(maxOf(0, r.length() - REST)); ByteArray(minOf(REST.toLong(), r.length()).toInt()).also { r.readFully(it) } }; val from = b.indexOf(10) + 1; FileOutputStream(f).close(); FileOutputStream(f, true).use { if (start.isNotEmpty()) { it.write(start); it.write("\n---- left out here ----\n".toByteArray()) }; it.write(b, from, b.size - from) } }
 
     /** What Android's log still has of Onemony, its earlier processes included. */
     private fun android(to: File) { val p = ProcessBuilder("/system/bin/logcat", "-d", "-v", "threadtime", "-t", "20000").redirectErrorStream(true).redirectOutput(to).start(); if (!p.waitFor(5, TimeUnit.SECONDS)) p.destroyForcibly() }
@@ -38,5 +39,7 @@ object Journal {
         for (i in 0..KEEP) for (n in files) File(folder(base, i), n).let { if (it.length() > 0 && !(i == 0 && n == "app.log")) put((if (i == 0) "now" else "before.$i") + "/$n") { it.inputStream() } }
         File(base, "root/data/log/mesa.log").let { if (it.length() > 0) put("mesa.log") { it.inputStream().apply { skip(maxOf(0, it.length() - REST)) } } }
         Takeover.report(c).let { if (it.length() > 0) put("root.txt") { it.inputStream() } }
+        // two small pictures each of the panel and of what HarmonyOS drew, from the first seconds after its start
+        for (n in listOf("panel1", "harmony1", "panel2", "harmony2")) File(Takeover.report(c).parentFile, "$n.png").let { if (it.length() > 0) put("$n.png") { it.inputStream() } }
         for (f in crashes(base).take(100)) put("crashes/${f.name}") { f.inputStream() } } }
 }

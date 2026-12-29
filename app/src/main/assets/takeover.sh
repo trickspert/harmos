@@ -25,7 +25,9 @@ look() { rm -f /data/local/onemony/camera.look; [ "$(plan camera)" = 1 ] || retu
 give() { "$G" as "$APPUID" "$GROUPS_" - /system/bin/sh -c "mkdir -p '$APP/files/takeover' && cat > '$APP/files/takeover/$1'"; }
 tell() { [ -n "$APPUID" ] && [ -x "$G" ] || return 0; printf '%s\n' "$*" | tr -d "$CTL\\000" | give said; report; }
 # what everybody has written in the last run, for the app's page of logs and for whoever is to find a fault in it
-report() { for f in log guard.log host.log standin.log sensors.log wifi.log android.log; do echo "== $f"; tail -n 400 "$D/$f" 2> /dev/null | tail -c 60000; done | tr -d "$CTL\\000" | give report; }
+report() { { for f in log guard.log host.log standin.log sensors.log wifi.log panel.log android.log; do echo "== $f"; tail -n 400 "$D/$f" 2> /dev/null | tail -c 60000; done; echo "== android.live"; cat "$D/android.live.1" "$D/android.live" 2> /dev/null > "$D/live"; grep -E '/(msh|BootAnimation|CCodec|MediaCodec|SurfaceFlinger) *\(' "$D/live" | head -n 250 | head -c 40000; echo "-- the end"; tail -n 250 "$D/live" | tail -c 40000; } 2> /dev/null | tr -d "$CTL\\000" | give report
+  # what the panel showed and what HarmonyOS drew, some seconds after the start (Panel.kt); an empty file: there is none
+  for f in panel1 harmony1 panel2 harmony2; do cat "$D/$f.png" 2> /dev/null | give "$f.png"; done; }
 # what Android's own services and its kernel complained of while HarmonyOS had the phone: the graphics memory, the GPU, refused rights. Nothing of the Wi-Fi's, which names networks
 heard() { { timeout 8 logcat -d -v time ${SINCE:+-T "$SINCE"} wpa_supplicant:S wificond:S hostapd:S '*:W' 2>&1 | tail -n 300; echo "-- kernel"; dmesg 2> /dev/null | grep -iE 'kgsl|adreno|gmu|avc: *denied|out of memory|lowmem|libmsh|guard' | tail -n 90; } > "$D/android.log"; }
 
@@ -60,8 +62,8 @@ take() { # the app's plan, line by line and only what it may say. 1: there is no
 
 clean() { # the marks of the run before
   rm -f /data/local/onemony/guard.armed /data/local/onemony/host.armed /data/local/onemony/stopped /data/local/onemony/go /data/local/onemony/android /data/local/onemony/end /data/local/onemony/ended /data/local/onemony/ask /data/local/onemony/stop /data/local/onemony/done
-  rm -f /data/local/onemony/home /data/local/onemony/picture /data/local/onemony/ready /data/local/onemony/asleep /data/local/onemony/host.pid /data/local/onemony/guard.pid /data/local/onemony/last /data/local/onemony/why /data/local/onemony/standing /data/local/onemony/sensing /data/local/onemony/nosense /data/local/onemony/standin.pid /data/local/onemony/sensors.pid /data/local/onemony/wifi.pid /data/local/onemony/air /data/local/onemony/since /data/local/onemony/android.log; [ ! -d /data/local/onemony/back.lock ] || rmdir /data/local/onemony/back.lock; }
-drop() { for f in ${*:-host guard standin sensors wifi}; do p=$(first "$D/$f.pid"); if alive "$p" && tr '\0' ' ' < "/proc/$p/cmdline" 2> /dev/null | grep -q -e "$PKG.Host" -e "$PKG.Standin" -e "$PKG.Sensors" -e "$PKG.Wifi" -e "$G"; then kill -9 "$p" 2> /dev/null; fi; done; }
+  rm -f /data/local/onemony/home /data/local/onemony/picture /data/local/onemony/ready /data/local/onemony/asleep /data/local/onemony/host.pid /data/local/onemony/guard.pid /data/local/onemony/last /data/local/onemony/why /data/local/onemony/standing /data/local/onemony/sensing /data/local/onemony/nosense /data/local/onemony/standin.pid /data/local/onemony/sensors.pid /data/local/onemony/wifi.pid /data/local/onemony/air /data/local/onemony/since /data/local/onemony/android.log /data/local/onemony/android.live /data/local/onemony/android.live.1 /data/local/onemony/live /data/local/onemony/listen.pid; rm -f /data/local/onemony/panel.log /data/local/onemony/panel.big /data/local/onemony/panel1.png /data/local/onemony/panel2.png /data/local/onemony/harmony1.png /data/local/onemony/harmony2.png; [ ! -d /data/local/onemony/back.lock ] || rmdir /data/local/onemony/back.lock; }
+drop() { for f in ${*:-host guard standin sensors wifi listen}; do p=$(first "$D/$f.pid"); if alive "$p" && tr '\0' ' ' < "/proc/$p/cmdline" 2> /dev/null | grep -q -e "$PKG.Host" -e "$PKG.Standin" -e "$PKG.Sensors" -e "$PKG.Wifi" -e "$D/android.live" -e "$G"; then kill -9 "$p" 2> /dev/null; fi; done; }
 call_off() { say "called off, Android was not touched: $*"; drop; clean; echo onemony > /sys/power/wake_unlock 2> /dev/null; tell "refused $*"; exit 4; }
 
 start() {
@@ -105,6 +107,8 @@ on() {
   for f in standin:standing sensors:sensing; do i=0; while [ ! -f "$D/${f#*:}" ] && alive "$(first "$D/${f%:*}.pid")" && [ $i -lt 40 ]; do sleep 0.2; i=$((i + 1)); done; done
   [ -f "$D/standing" ] || say "nobody answers for Android's framework, camera and sound may be missing: $(tail -n 1 "$D/standin.log")"; [ -f "$D/sensing" ] || { drop sensors; echo 1 > "$D/nosense"; say "no sensors: $(grep -m 1 -E 'Exception|Error' "$D/sensors.log")"; }
   W=$("$G" net 2>&1); say "$W"
+  # Android's own log while HarmonyOS has the phone, as it comes: after a restart by force nothing else tells what its compositor and its video said. Two files of 3 MB at most, and nothing of the Wi-Fi's, which names networks
+  setsid logcat -v time -T 1 -f "$D/android.live" -r 3000 -n 1 msh:V BootAnimation:V CCodec:I MediaCodec:I SurfaceFlinger:I wpa_supplicant:S wificond:S hostapd:S WifiHAL:S '*:W' < /dev/null > /dev/null 2>&1 & echo $! > "$D/listen.pid"
   echo 1 > "$D/go"; say "HarmonyOS begins. Back: volume up, volume down and power together, a second and a half. If nothing answers: power and volume down, held until the phone restarts"; tell running; }
 
 restart() { say "the phone is restarted: $*"; tell "restarted $*"; sync; order sys.powerctl reboot,onemony; sleep 20; reboot -f; exit 1; }
@@ -125,7 +129,7 @@ back() {
   echo 1 > "$D/end"; i=0; while [ ! -f "$D/ended" ] && alive "$(first "$D/host.pid")" && [ $i -lt 60 ]; do sleep 0.2; i=$((i + 1)); done
   i=0; while E=$(everything); [ -n "$E" ]; do [ $i -lt 60 ] || restart "programs of HarmonyOS do not end: $(echo $E | cut -c1-80)"; echo 1 > "$CG/cgroup.kill" 2> /dev/null; kill -9 $E 2> /dev/null; sleep 0.5; i=$((i + 1)); done; [ ! -d /sys/fs/cgroup/onemony ] || rmdir /sys/fs/cgroup/onemony 2> /dev/null
   SINCE=$(first "$D/since"); heard
-  drop standin sensors wifi   # before anything of Android's starts anew: whoever has asked it would hold on to it
+  drop standin sensors wifi listen   # before anything of Android's starts anew: whoever has asked it would hold on to it
   /system/bin/ip rule del pref 17950 2> /dev/null; for s in $(getprop | sed -n 's/^\[init\.svc\.\([A-Za-z0-9._-]*supplicant[A-Za-z0-9._-]*\)\]: \[running\]$/\1/p'); do order ctl.stop "$s"; done   # Android asks for its Wi-Fi anew
   while read -r s p; do [ "$(pidof "$s")" = "$p" ] || restart "$s is not the one it was"; done < "$D/daemons"
   while read -r f v; do echo "$v" > "$f"; done < "$D/backlight" 2> /dev/null

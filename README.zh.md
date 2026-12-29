@@ -25,7 +25,7 @@ Onemony把您的手机交给HUAWEI原版的HarmonyOS 7。它会结束Android的�
 
 Onemony以NarYuki的[Droidmony](https://github.com/NarYuki/Droidmony)为基础。Droidmony把HarmonyOS作为应用运行在窗口中。如果您的手机没有root权限，请使用Droidmony。
 
-> **仍在开发中。** 在Galaxy S25 Ultra上，切换手机和返回Android已经确认可用；HarmonyOS取代Android启动后，已能进入开机画面。0.2.2仍会停在开机画面。0.2.3引入了Droidmony针对桌面崩溃的修复，但桌面能否显示尚未在真机上确认。请先备份。目前仅支持搭载Snapdragon芯片的手机。
+> **仍在开发中。** 在Galaxy S25 Ultra上，切换手机和返回Android已经确认可用；HarmonyOS取代Android启动后，已能进入开机画面。使用0.2.3时，它其实已在后面进入设置向导，但向导中的视频停住了。0.2.4对此做了处理，但设置向导和桌面能否显示尚未在真机上确认。请先备份。目前仅支持搭载Snapdragon芯片的手机。
 
 ## 功能
 

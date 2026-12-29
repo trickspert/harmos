@@ -77,7 +77,7 @@ static int devices(Dev*o,int most){ int n=0,best=-1,mark=-1; for(int i=0;i<64&&n
 // ---- the guard ----
 // out of Android's reach and out of the way: what keeps the way back open is ended last
 static void aside(){ char me[16]; snprintf(me,sizeof me,"%d",(int)getpid()); over("/sys/fs/cgroup/cgroup.procs",me); over("/proc/self/oom_score_adj","-1000"); setpriority(PRIO_PROCESS,0,-10); }
-struct Guard { char D[256]; Dev d[24]; int n=0,touch=-1,keys=-1,host=-1; long pid=0; Chord c; Fingers f; Judge j; pid_t way=-1,on=-1; ms_t begun=0,back=0; bool stopped=false,going=false,asleep=false,told=false,touched=false; char sf[92]={}; unsigned heard=0;
+struct Guard { char D[256]; Dev d[24]; int n=0,touch=-1,keys=-1,host=-1; long pid=0; Chord c; Fingers f; Judge j; pid_t way=-1,on=-1; ms_t begun=0,back=0; bool stopped=false,going=false,asleep=false,told=false,touched=false; char sf[92]={}; unsigned heard=0; int risen[3]={};
   Path in(const char*x)const{ char b[400]; snprintf(b,sizeof b,"%s/%s",D,x); Path p(""); snprintf(p.p,sizeof p.p,"%s",b); return p; }
   bool plan(const char*k,char*v,size_t n)const{ FILE*f=fopen(in("plan"),"r"); if(!f)return false; char l[600]; const size_t m=strlen(k); bool ok=false; while(!ok&&fgets(l,sizeof l,f))if(!strncmp(l,k,m)&&l[m]=='='){ l[strcspn(l,"\r\n")]=0; snprintf(v,n,"%s",l+m+1); ok=true; } fclose(f); return ok; }
   int planned(const char*k){ char v[64]; return plan(k,v,sizeof v)?atoi(v):0; }
@@ -88,6 +88,8 @@ struct Guard { char D[256]; Dev d[24]; int n=0,touch=-1,keys=-1,host=-1; long pi
   void hush(){ for(int k=K_DOWN;k<=K_POWER;k++)if(heard>>(k-K_DOWN)&1)key(k,0); }
   // feeding: an open file starts the watchdog's clock, "V" before the end tells it that nobody needs to be watched any more. Said again and again, as something may open it anew
   void feed(){ FILE*l=fopen(in("dogs"),"r"); if(!l)return; char p[128]; while(fgets(p,sizeof p,l)){ p[strcspn(p,"\r\n")]=0; if(strncmp(p,"/dev/",5)||strstr(p,".."))continue; int w=open(Path(p),O_WRONLY|O_CLOEXEC|O_NONBLOCK); if(w<0)continue; if(write(w,"V",1)!=1&&!told){ told=true; say("%s does not take what it is fed: %s",p,strerror(errno)); } close(w); } fclose(l); }
+  // Android's init starts these again by itself. zygote would bring the framework back; the boot animation would lie behind HarmonyOS for as long as nobody ends it, and be seen where HarmonyOS leaves a hole (asoft-ios-android saw init start it on a Galaxy S25 Ultra)
+  void down(){ static const char*const what[]={"zygote","zygote_secondary","bootanim"}; for(int i=0;i<3;i++){ char k[48],v[92]; snprintf(k,sizeof k,"init.svc.%s",what[i]); property(k,v); if(strcmp(v,"running")||there(in("android")))continue; order("ctl.stop",what[i]); if(++risen[i]<=5||risen[i]%100==0)say("%s has been started again (%d): stopped",what[i],risen[i]); } }
   void restart(const char*why){ say("the phone is restarted: %s",why); over(in("last"),"restart"); sync(); order("sys.powerctl","reboot,onemony"); if(*TOP)exit(9); sleep(15); over("/proc/sysrq-trigger","b"); sleep(5); }
   void home(const char*why){ if(way>=0||back)return; back=now(); say("back to Android: %s",why); hush(); f.leave(at(),[&](const Ev*e,int n){ send(touch,e,n); }); if(on>0){ kill(-on,SIGKILL); kill(on,SIGKILL); waitpid(on,nullptr,0); on=0; } way=script("back",why); if(way<0)restart("the way back could not be started"); }
   // in a session of its own, for Android's init ends a service with its whole process group, and every app is in zygote's: a root shell that an app has opened dies in the instant in which the framework is ended
@@ -110,7 +112,7 @@ struct Guard { char D[256]; Dev d[24]; int n=0,touch=-1,keys=-1,host=-1; long pi
       if(T-looked>=500){ looked=T; const bool a=there(in("asleep")); if(a&&!asleep)f.leave(at(),[&](const Ev*e,int n){ send(touch,e,n); }); asleep=a; char w[200];
         if(there(in("done"))){ say("done"); return 0; } if(!stopped){ if(T-asked>180000){ over(in("end"),"1"); say("nobody came: ends"); return 4; } continue; }
         if(!going&&there(in("go"))){ going=true; begun=T; say("HarmonyOS begins"); } if(on>0){ int st=0; if(waitpid(on,&st,WNOHANG)==on){ on=0; if(!going&&!there(in("go")))say("the start has ended before HarmonyOS began: %d",st); } }
-        const bool android=there(in("android")); if(T-held>=10000){ held=T; over("/sys/power/wake_lock","onemony"); } if(!android){ if(T-fed>=2000){ fed=T; feed(); } char z[92]; property("init.svc.zygote",z); if(!strcmp(z,"running")&&!there(in("android")))order("ctl.stop","zygote"); property("init.svc.zygote_secondary",z); if(!strcmp(z,"running")&&!there(in("android")))order("ctl.stop","zygote_secondary"); }
+        const bool android=there(in("android")); if(T-held>=10000){ held=T; over("/sys/power/wake_lock","onemony"); } if(!android){ if(T-fed>=2000){ fed=T; feed(); } down(); }
         if(!back){ if(text(in("ask"),w,sizeof w)>=0)home(*w?w:"it was asked for"); else if(const char*y=going||there(in("go"))?j.why(see(),T-begun):j.early(see(),T-begun,on>0))home(y); }
         else { int st; if(way>0&&waitpid(way,&st,WNOHANG)==way){ way=0; if(!there(in("done")))restart("the way back has failed"); } if(T-back>(planned("limit.back")>0?planned("limit.back"):240)*1000ll)restart("the way back takes too long"); } } } }
 };

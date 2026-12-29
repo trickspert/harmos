@@ -25,7 +25,7 @@ Onemonyは、スマホをHUAWEI純正のHarmonyOS 7に明け渡します。Andro
 
 Onemonyは、NarYukiの[Droidmony](https://github.com/NarYuki/Droidmony)をもとに作られています。DroidmonyはHarmonyOSをウィンドウの中のアプリとして動かします。root化していないスマホにはDroidmonyをお使いください。
 
-> **開発中です。** Galaxy S25 Ultraで、スマホの切り替えとAndroidへの復帰は確認できました。Androidに代わってHarmonyOSが起動し、起動画面が表示されるところまで進みました。0.2.2でもそこで止まりました。0.2.3ではホーム画面がクラッシュする問題の修正をDroidmonyから取り入れましたが、ホーム画面の表示は実機ではまだ確認できていません。先にバックアップを取ってください。Snapdragon搭載スマホのみ対応しています。
+> **開発中です。** Galaxy S25 Ultraで、スマホの切り替えとAndroidへの復帰は確認できました。Androidに代わってHarmonyOSが起動し、起動画面が表示されるところまで進みました。0.2.3では、その裏で初期設定まで進みましたが、初期設定の動画が止まっていました。0.2.4で対応しましたが、初期設定とホーム画面の表示は実機ではまだ確認できていません。先にバックアップを取ってください。Snapdragon搭載スマホのみ対応しています。
 
 ## できること
 
