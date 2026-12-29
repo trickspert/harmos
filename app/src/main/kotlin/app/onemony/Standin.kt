@@ -21,7 +21,7 @@ object Standin {
     private const val FIFO = 1 or 0x40000000 // SCHED_FIFO | SCHED_RESET_ON_FORK
 
     /** One call: its name, what came with it, and where the answer goes. True: answered; otherwise zeros go back, which are "no", "none" and "allowed" in all of these. */
-    private class Place(val name: String, val type: String, val answer: (String, Parcel, Parcel) -> Boolean = { _, _, _ -> false })
+    private class Place(val name: String, val type: String, val answer: (String, Parcel, Parcel) -> Boolean = { _, _, _ -> false }) { var maker = "" /* only on this maker's phones */; var numbers = emptyMap<Int, String>() /* where the Android it runs on has no names for them */ }
 
     private fun source(d: Parcel): Int { val c = Class.forName("android.content.AttributionSourceState"); val o = d.readTypedObject(c.getField("CREATOR").get(null) as android.os.Parcelable.Creator<*>) ?: return -1; return c.getField("uid").getInt(o) }
     private fun Parcel.ok() = apply { writeNoException() }
@@ -52,6 +52,13 @@ object Standin {
             r.ok().writeInt(YES); true } },
         // one name for each user, if an empty one: media.metrics takes the first without looking whether there is any, and crashes
         Place("package_native", "android.content.pm.IPackageManagerNative") { n, d, r -> if (n != "getNamesForUids") false else { r.ok().writeStringArray(Array(d.createIntArray()?.size ?: 0) { "" }); true } },
+        // Samsung's camera service asks three more of Samsung's own before it opens a camera, and waits five seconds for each that is not there; HarmonyOS gives up after eight. Found by OneOS on a Galaxy S25 Ultra
+        // (OneOSEdmStub, OneOSCameraWorker, OneOSCfmsStub.java). Knox: may the camera be used? Its answer is one bare number, without the word before it that says whether all went well. 1: yes
+        Place("edmnativehelper", "mdm.edmnativehelperservice") { _, _, r -> r.writeInt(if (ours(Binder.getCallingUid())) 1 else 0); true }.apply { maker = "samsung" },
+        // whose program it is, and whether other pictures are to be put in the camera's place
+        Place("media.camera.worker", "com.samsung.android.camera.ICameraServiceWorker") { n, _, r -> when (n) { "queryPackageName" -> { r.ok().writeString("android"); true }; "acquireRequestInjector" -> { r.ok().writeStrongBinder(null); true }; else -> false } }.apply { maker = "samsung"; numbers = mapOf(3 to "queryPackageName", 4 to "acquireRequestInjector") },
+        // the wish for a faster processor, which every surface a camera draws on brings along
+        Place("CustomFrequencyManagerService", "android.os.ICustomFrequencyManager").apply { maker = "samsung" },
         // only when Sensors, below, cannot give the real one: a camera's driver waits for it without end, so it gets an error at once
         Place("android.frameworks.sensorservice.ISensorManager/default", "android.frameworks.sensorservice.ISensorManager") { _, _, r -> val c = Class.forName("android.os.ServiceSpecificException"); r.writeException(c.getConstructor(Int::class.java, String::class.java).newInstance(1, "no sensors") as Exception); true },
     )
@@ -63,21 +70,31 @@ object Standin {
     private fun calls(type: String): Map<Int, String> { val c = try { Class.forName("$type\$Stub") } catch (e: ClassNotFoundException) { return emptyMap() }
         return c.declaredFields.filter { it.name.startsWith("TRANSACTION_") && it.type == Int::class.javaPrimitiveType }.associate { it.isAccessible = true; it.getInt(null) to it.name.removePrefix("TRANSACTION_") } }
 
-    private class Desk(val p: Place) : Binder() { private val names = calls(p.type); val late = '/' in p.name
+    private class Desk(val p: Place) : Binder() { private val names = calls(p.type).ifEmpty { p.numbers }; val late = '/' in p.name; private val maker = p.maker.isNotEmpty()
         init { attachInterface(null, p.type); if (late) Binder::class.java.getMethod("markVintfStability").invoke(this) }
-        val known get() = names.isNotEmpty() || late
+        val known get() = names.isNotEmpty() || late || maker
         override fun onTransact(code: Int, d: Parcel, r: Parcel?, flags: Int): Boolean {
             if (code < FIRST_CALL_TRANSACTION || code > LAST_CALL_TRANSACTION) return super.onTransact(code, d, r, flags)
-            val n = names[code] ?: "call $code"; val o = r ?: Parcel.obtain(); d.enforceInterface(p.type); said("${p.name}: $n, for user ${getCallingUid()}")
+            val n = names[code] ?: "call $code"; val o = r ?: Parcel.obtain(); if (!maker) d.enforceInterface(p.type) else try { d.enforceInterface(p.type) } catch (_: SecurityException) { d.setDataPosition(0) }; said("${p.name}: $n, for user ${getCallingUid()}")
             try { val at = o.dataPosition(); if (p.answer(n, d, o)) return true; o.setDataSize(at); o.setDataPosition(at) } catch (e: Exception) { said("${p.name}: $n: $e"); o.setDataSize(0); o.setDataPosition(0) } finally { if (r == null) o.recycle() }
             if (r != null) { r.writeNoException(); for (i in 0 until 16) r.writeInt(0) }; return true } }
 
+    /** Nobody stands here: whoever asks is told so at once, instead of after five seconds. */
+    private class Nobody(val name: String, type: String) : Binder() { init { attachInterface(null, type) }
+        override fun onTransact(code: Int, d: Parcel, r: Parcel?, flags: Int): Boolean = if (code < FIRST_CALL_TRANSACTION || code > LAST_CALL_TRANSACTION) super.onTransact(code, d, r, flags) else { said("$name: call $code, for user ${getCallingUid()}: there is nobody"); false } }
+    private val WAITS = Regex("^\\S+ \\S+ +(\\d+) .*(?:Waiting for service '([^']+)'|Service (\\S+) didn't start|Waited one second for (\\S+))")
+    /** Camera and sound can ask for more than is known here, other makers' above all. Android's log says for whom they wait. That goes into ours, and after the third time the place is given to Nobody, if the framework had it: worse than three times five seconds it cannot get. */
+    private fun waits(had: String, stopped: () -> Boolean, take: (String, Binder) -> Unit) { val p = ProcessBuilder("/system/bin/logcat", "-v", "threadtime", "-T", "1", "-e", "Waiting for service|didn.t start|Waited one second").redirectErrorStream(true).start(); val count = HashMap<String, Int>()
+        p.inputStream.bufferedReader().forEachLine { x -> val m = WAITS.find(x); if (m != null && stopped()) { val n = m.groupValues.drop(2).first { it.isNotEmpty() }; val who = try { File("/proc/${m.groupValues[1]}/cmdline").readText().substringBefore('\u0000').substringAfterLast('/') } catch (_: java.io.IOException) { "" }
+            if (who.startsWith("camera") || who.startsWith("audio") || who.startsWith("media") || "camera.provider" in who) { said("$who waits for $n"); val k = if ("Waiting" in x) (count[n] ?: 0) + 1 else count[n] ?: 0; count[n] = k; if (k == 3 && '/' !in n) Regex("\\b${Regex.escape(n)}: \\[([^\\]]*)]").find(had)?.let { take(n, Nobody(n, it.groupValues[1])) } } } } }
+
     /** FOLDER: takeover.sh's own. `services` there is the list of what Android had; it ends with this program, not by itself. */
     @JvmStatic fun main(a: Array<String>) { try { if (Process.myUid() != 0) throw SecurityException("this is for takeover.sh, as root"); val dir = File(a[0]); val m = Class.forName("android.os.ServiceManager"); val look = m.getMethod("checkService", String::class.java); val add = m.getMethod("addService", String::class.java, IBinder::class.java)
-            val had = File(dir, "services").let { if (it.isFile) it.readText() else "" }; val open = places.filter { had.isEmpty() || Regex("\\b${Regex.escape(it.name)}: \\[").containsMatchIn(had) }.map { Desk(it) }.toMutableList(); val none = open.filter { !it.known }; for (d in none) said("this Android has no ${d.p.type}"); open -= none.toSet()
-            var ready = false; while (true) { if (File(dir, "stopped").exists()) { val i = open.iterator(); while (i.hasNext()) { val d = i.next(); if (d.late && !File(dir, "nosense").exists()) continue; if (look.invoke(null, d.p.name) != null) continue; try { add.invoke(null, d.p.name, d); said("${d.p.name} is taken") } catch (e: ReflectiveOperationException) { said("${d.p.name} is not to be had: ${e.cause ?: e}") }; i.remove() }
-                if (open.all { it.late } && !ready) { ready = true; File(dir, "standing").writeText("1") } }
-                Thread.sleep(if (open.isEmpty()) 60000 else if (ready) 500 else 50) }
+            val maker = Store.read(File(dir, "maker")).trim(); val had = File(dir, "services").let { if (it.isFile) it.readText() else "" }; val open = places.filter { if (it.maker.isEmpty()) had.isEmpty() || Regex("\\b${Regex.escape(it.name)}: \\[").containsMatchIn(had) else it.maker == maker }.map { Desk(it) }.toMutableList(); val none = open.filter { !it.known }; for (d in none) said("this Android has no ${d.p.type}"); open -= none.toSet()
+            fun take(n: String, b: Binder) { try { add.invoke(null, n, b); said("$n is taken") } catch (e: ReflectiveOperationException) { said("$n is not to be had: ${e.cause ?: e}") } }
+            Thread { try { waits(had, { File(dir, "stopped").exists() }) { n, b -> if (look.invoke(null, n) == null) take(n, b) } } catch (e: Exception) { said("Android's log is not to be read: $e") } }.apply { isDaemon = true }.start()
+            var ready = 0L; while (true) { if (File(dir, "stopped").exists()) { for (d in open) if ((!d.late || File(dir, "nosense").exists()) && look.invoke(null, d.p.name) == null) take(d.p.name, d); if (ready == 0L) { ready = android.os.SystemClock.elapsedRealtime(); File(dir, "standing").writeText("1") } }
+                Thread.sleep(if (ready == 0L) 50 else if (android.os.SystemClock.elapsedRealtime() - ready < 60000) 500 else 3000) } // a place can come free again (OneOS has seen it): then it is taken once more
         } catch (e: Throwable) { println(e.stackTraceToString()); System.out.flush(); Runtime.getRuntime().halt(1) } }
 }
 
@@ -87,12 +104,9 @@ object Standin {
  * code ends its process when something is not to its liking; takeover.sh then goes on without it.
  */
 object Sensors {
-    private fun path(): String = System.getenv("SYSTEMSERVERCLASSPATH") ?: File("/data/system/environ/classpath").readLines().first { it.startsWith("export SYSTEMSERVERCLASSPATH ") }.substringAfterLast(' ')
     private fun any(c: Class<*>) = java.lang.reflect.Proxy.newProxyInstance(c.classLoader, arrayOf(c)) { _, m, _ -> when (m.returnType) { Boolean::class.javaPrimitiveType -> false; Int::class.javaPrimitiveType -> 0; else -> null } }
     @JvmStatic fun main(a: Array<String>) { try { if (Process.myUid() != 0) throw SecurityException("this is for takeover.sh, as root"); val dir = File(a[0])
-            // the framework's classes with the framework's right to its own libraries, which no other way of loading gives
-            val sdk = android.os.Build.VERSION.SDK_INT; val l = Class.forName("com.android.internal.os.ZygoteInit").declaredMethods.first { it.name == "createPathClassLoader" }.apply { isAccessible = true }.let { m -> m.invoke(null, *m.parameterTypes.map<Class<*>, Any> { if (it == String::class.java) path() else sdk }.toTypedArray()) } as ClassLoader; Thread.currentThread().contextClassLoader = l
-            val server = Class.forName("com.android.server.SystemServer", false, l); Runtime::class.java.getDeclaredMethod("loadLibrary0", ClassLoader::class.java, Class::class.java, String::class.java).apply { isAccessible = true }.invoke(Runtime.getRuntime(), l, server, "android_servers"); println("the framework's library is there")
+            val l = Framework.load(); val server = Class.forName("com.android.server.SystemServer", false, l); println("the framework's library is there")
             while (!File(dir, "stopped").exists() || Class.forName("android.os.ServiceManager").getMethod("checkService", String::class.java).invoke(null, "permission") == null) Thread.sleep(50)
             val own = Class.forName("com.android.server.sensors.SensorService", false, l).declaredMethods.first { it.name == "startSensorServiceNative" }.apply { isAccessible = true }; own.invoke(null, *own.parameterTypes.map { any(it) }.toTypedArray()); println("sensorservice stands")
             server.getDeclaredMethod("startISensorManagerService").apply { isAccessible = true }.invoke(null); println("the drivers' way to it stands"); System.out.flush(); File(dir, "sensing").writeText("1"); while (true) Thread.sleep(60000)

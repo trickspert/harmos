@@ -136,6 +136,13 @@ class Tests {
         tap("Fn"); assertTrue(b.fn); tap("#+="); assertTrue(b.signs); assertEquals("", told())
     }
 
+    @Test fun glow() {
+        assertEquals(600f, Glow.nits(Glow.FULL), .01f); assertEquals(1600f, Glow.nits(Glow.SUN), .01f); assertEquals(20f, Glow.nits(19 * Glow.FULL / 255), .1f); assertEquals(1600f, Glow.nits(99999), .01f)
+        val s25 = 5.2980394f; assertEquals(.2265f, Glow.panel(Glow.FULL, s25), .001f) // its slider's end, 600 of the panel's 2600
+        assertEquals(.061f, Glow.panel(13341, s25), .002f) // half way on its slider, as it was seen on a phone
+        assertEquals(.0026f, Glow.panel(1, s25)); assertEquals(1f, Glow.panel(Glow.SUN, 1.5f)); assertTrue(Glow.panel(Glow.SUN, s25) < .65f)
+        var last = 0f; for (v in 0..Glow.SUN step 13) { val x = Glow.panel(v, s25); assertTrue(x >= last, "$v"); last = x } // never darker when it asks for more
+        assertEquals(1f, Glow.panel(Glow.FULL, 0f)); assertEquals(.5f, Glow.panel(Glow.FULL / 2, 1f), .001f); assertEquals(.01f, Glow.panel(0, 0f)) }
     @Test fun homeKey() {
         assertEquals(Way.START, Way.of(true, false, Stage.OFF, 7, null)); assertEquals(Way.START, Way.of(true, false, Stage.READY, 7, 6)) // a state left over from before the phone went off
         for (s in Stage.entries) assertEquals(Way.PAGES, Way.of(true, false, s, 7, 7)) // switched off, refused or fallen over: never round in a circle

@@ -118,6 +118,8 @@ Time and time zone, battery and charging, Wi-Fi and mobile network with the arro
 
 ## What is not real
 * **Security chip**: software (`chip/`). The attestation is signed by our own CA, "msh software attestation (not a Huawei device)". Its secrets are in `root/dev/msh_tee`; whoever can read the app's files can read them.
+* **Photos and films that were picked** reach an app as a file below `/data/storage/el2/media`, a file system in the media library's own process. There is no `/dev/fuse` for an app of Android (`MountMediaFuse: open /dev/fuse fail` in HarmonyOS' kernel log), so the folder was empty and an app could not open what the user had chosen, for example to upload it. The runtime now finds the file behind such an address by itself (`m_parts` in `runtime/mnt.h`, `media_file` in `runtime/sys.cc`). HarmonyOS' own file system asks there whether the user gave this app this photo. Here nobody asks; an app would have to know a photo's exact name.
+* **HarmonyOS' own keyboard** (Celia) says "System busy. Try again later." when a language is added while it is in Basic mode. Full mode is an agreement about personal data and is left to the user; the short setup guide leaves its page out. English is inside the keyboard anyway, so it is chosen without that page (`drivers/helpers/ime.c`), once for a container whose HarmonyOS speaks English.
 * **AppGallery** asks the security chip for a certificate that Huawei puts into its own devices. There is none here, so its downloads fail; signing in with a HUAWEI ID and Cloud work.
 * **Checks on files** (fs-verity, code signatures, labels) are answered, not enforced.
 * **SIM**: the numbers of the card (IMSI, ICCID) are made up, zeros behind the operator's code. Calls and SMS do not work.

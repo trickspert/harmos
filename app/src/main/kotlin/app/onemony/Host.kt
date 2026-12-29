@@ -91,14 +91,18 @@ object Host {
     private val driver get() = File(root, "data/log/mesa.log") // the GPU driver's own log; it goes on over the starts
     private fun more(f: File, from: Long): Pair<String, Long> = try { java.io.RandomAccessFile(f, "r").use { r -> val n = r.length(); if (n <= from) "" to minOf(from, n) else { r.seek(from); val b = ByteArray(minOf(n - from, 1L shl 20).toInt()); r.readFully(b); b.toString(Charsets.ISO_8859_1) to from + b.size } } } catch (_: IOException) { "" to from }
 
-    /** The packages that Onemony has laid ready while Android was there (Installer.hap): first as they came, then with the phone's own signature. What HarmonyOS says goes to run/apps.log. A keyboard among them (its file "keyboard") becomes the one in use; HarmonyOS' own stays and can be chosen again. */
-    private fun apps() { if ((File(root, "data/local/tmp/onemony-apps").list() ?: emptyArray()).isEmpty()) return; val t = Params.token(Store.read(File(root, "data/service/el0/access_token/nativetoken.json"))); File(runs, "apps.log").delete()
-        val p = runtime("apps.log", (if (t == null) "" else "T$t:") + root.path, "/system/bin/sh", "sh", "-c", "sleep 5; cd /data/local/tmp/onemony-apps || exit; for d in *; do [ -f \$d/name ] || continue; echo \"\$(cat \$d/name):\"; for w in given signed; do set -- \$PWD/\$d/\$w/*; [ -e \"\$1\" ] || continue; [ \$# = 1 ] || set -- \$PWD/\$d/\$w; r=\$(bm install -r -p \$1 2>&1); echo \"\$r\"; case \$r in *successfully*) [ ! -f \$d/keyboard ] || { k=\$(cat \$d/keyboard); for n in 1 2 3 4; do sleep 2; ime -e \$k -b; ime -s \$k; g=\$(ime -g 2>&1); case \$g in *\$k*) break;; esac; done; echo \"\$g\"; }; break;; esac; done; done; rm -rf /data/local/tmp/onemony-apps")
+    /** The packages that Onemony has laid ready while Android was there (Installer.hap): first as they came, then with the phone's own signature. What HarmonyOS says goes to run/apps.log. A keyboard among them (its file "keyboard") becomes the one in use; HarmonyOS' own stays and can be chosen again.
+     *  Then, once for a container whose HarmonyOS speaks English: HarmonyOS' own keyboard gets its English layout (drivers/helpers/ime.c says why it cannot be added there), and the keyboard that was in use is in use again. */
+    private fun apps() { val laid = !(File(root, "data/local/tmp/onemony-apps").list() ?: emptyArray()).isEmpty(); if (!laid && File(root, "data/local/onemony-english").exists()) return; val t = Params.token(Store.read(File(root, "data/service/el0/access_token/nativetoken.json"))); File(runs, "apps.log").delete()
+        val install = "cd /data/local/tmp/onemony-apps && { for d in *; do [ -f \$d/name ] || continue; echo \"\$(cat \$d/name):\"; for w in given signed; do set -- \$PWD/\$d/\$w/*; [ -e \"\$1\" ] || continue; [ \$# = 1 ] || set -- \$PWD/\$d/\$w; r=\$(bm install -r -p \$1 2>&1); echo \"\$r\"; case \$r in *successfully*) [ ! -f \$d/keyboard ] || { k=\$(cat \$d/keyboard); for n in 1 2 3 4; do sleep 2; ime -e \$k -b; ime -s \$k; g=\$(ime -g 2>&1); case \$g in *\$k*) break;; esac; done; echo \"\$g\"; }; break;; esac; done; done; cd /; rm -rf /data/local/tmp/onemony-apps; }; "
+        val p = runtime("apps.log", (if (t == null) "" else "T$t:") + root.path, "/system/bin/sh", "sh", "-c", "sleep 5; " + (if (laid) install else "") + ENGLISH)
         Thread { log("apps: ${if (p.waitFor(10, TimeUnit.MINUTES)) "ends with ${p.exitValue()}" else "takes too long"}") }.start() }
 
+    private val ENGLISH = "m=/data/local/onemony-english; c=com.huawei.hmos.inputmethod; if [ ! -e \$m ]; then case \$(param get persist.global.language) in en*) g=\$(ime -g 2>&1); if /vendor/bin/msh_ime \$c InputEnUsService; then : > \$m; fi; case \$g in *\$c*) ;; *) for k in \$g; do case \$k in *.*.*) ime -s \$k; break;; esac; done;; esac; ime -g;; esac; fi"
+
     // ---- the panel's light ----
-    private val lights by lazy { Store.read(File(dir, "backlight")).lines().mapNotNull { l -> l.split(' ').takeIf { it.size == 2 }?.let { File(it[0]) to it[1] } } }
-    private fun light(on: Boolean) { for ((f, v) in lights) try { f.writeText(if (on) v else "0") } catch (e: IOException) { log("${f.name}: ${e.message}") } }
+    /** A program of its own sets it (Light.kt): HarmonyOS says how bright, and while its screen is off it is as dark as it can be. */
+    private lateinit var light: Light.Way
 
     private fun run() {
         try { Typeface::class.java.getMethod("loadPreinstalledSystemFontMap").invoke(null) } catch (e: ReflectiveOperationException) { log("no fonts of the system's: $e") }
@@ -108,10 +112,11 @@ object Host {
         mark("host.armed"); log("the screen is taken: ${w}x$h, $hz Hz, $dpi dots an inch")
         while (!at("go") && !at("end")) { veil.draw(starting, keys, -1f); Thread.sleep(16) }
         if (!at("stopped")) return // it was called off, Android is still there
+        light = Light.Way(dir, ::log); light.follow()
         if (!at("end")) { log("HarmonyOS may begin"); small("cell") } // the battery, which Android told until now
         var quick = 0; var first = true
         while (!at("end")) { val t = SystemClock.elapsedRealtime(); val from = File(runs, "kmsg").length(); val drawn = driver.length(); begin(); val end = follow(veil, if (first) starting else again, keys, from, drawn); first = false; if (at("end")) break
-            log("HarmonyOS has ended${end?.let { " with $it" } ?: ""}"); quiet(); Main.forget(); light(true); File(dir, "asleep").delete(); if (end == 43) { mark("ask", "HarmonyOS was switched off"); break }
+            log("HarmonyOS has ended${end?.let { " with $it" } ?: ""}"); quiet(); Main.forget(); light.off(false); File(dir, "asleep").delete(); if (end == 43) { mark("ask", "HarmonyOS was switched off"); break }
             quick = if (SystemClock.elapsedRealtime() - t < 60000) quick + 1 else 0; if (quick == 3) { mark("ask", "HarmonyOS has ended three times in a row"); break } }
         leave(veil, leaving)
     }
@@ -139,14 +144,14 @@ object Host {
             if (up != 0L && now - counted > (if (now - up < 60000) 10000 else 60000)) { counted = now; log("pictures: ${Main.frames()} from HarmonyOS, ${Main.taken()} taken by Android") }
             if (clear != 0L && !off && dark == 0L && looks < 2 && now - clear > (if (looks == 0) 3500 else 15000)) look(++looks)
             // HarmonyOS darkens its screen by itself; then the panel's light goes too, and fingers are not heard until the power key
-            val sleeps = clear != 0L && Main.asleep() != 0; if (!sleeps) dark = 0L else if (dark == 0L) dark = now; if ((dark != 0L && now - dark > 700) != off) { off = !off; if (off) { veil.black(); veil.alpha(1f); light(false); mark("asleep") } else { File(dir, "asleep").delete(); light(true); veil.alpha(0f) }; log("HarmonyOS' screen is ${if (off) "off" else "on"}") }
+            val sleeps = clear != 0L && Main.asleep() != 0; if (!sleeps) dark = 0L else if (dark == 0L) dark = now; if ((dark != 0L && now - dark > 700) != off) { off = !off; if (off) { veil.black(); veil.alpha(1f); light.off(true); mark("asleep") } else { File(dir, "asleep").delete(); light.off(false); veil.alpha(0f) }; log("HarmonyOS' screen is ${if (off) "off" else "on"}") }
             if (off) Thread.sleep(60) else { val a = if (clear == 0L) 1f else (1 - (now - clear) / 600f).coerceIn(0f, 1f); val line = ((now - t) / 1000).let { x -> "%d:%02d".format(java.util.Locale.ROOT, x / 60, x % 60) } + if (step.isEmpty()) "" else "  ·  $step"
                 // its own picture of the start can stay for minutes the first time: then it is said again how to get back, and that time goes on
                 val late = a == 0f && !s.up && now - t > 40000; if (a > 0) veil.draw(title, keys, s.load?.part ?: -1f, line) else if (late && line != noted) { noted = line; veil.note(keys, line) }; veil.alpha(if (late) 1f else a); Thread.sleep(if (a > 0) 16 else 100) } }
         return null }
 
     /** Android comes back: HarmonyOS switches itself off as with its own power menu, and the ring stays over all of it until Android's home screen stands. */
-    private fun leave(veil: Veil, text: String) { light(true); veil.alpha(1f); val off = Thread { try { val p = init; if (p != null && p.isAlive) { if (told?.isAlive != true) { val l = runtime("hilog.log", root.path, "/system/bin/hilog", "hilog", "-x"); if (!l.waitFor(3, TimeUnit.SECONDS)) l.destroyForcibly() }; if (Main.frames() > 0) { runtime("off.log", root.path, "/system/bin/reboot", "reboot", "shutdown"); p.waitFor(8, TimeUnit.SECONDS) } } } catch (e: Exception) { log("$e") }; quiet(); mark("ended") }.apply { start() }
+    private fun leave(veil: Veil, text: String) { light.off(false); veil.alpha(1f); val off = Thread { try { val p = init; if (p != null && p.isAlive) { if (told?.isAlive != true) { val l = runtime("hilog.log", root.path, "/system/bin/hilog", "hilog", "-x"); if (!l.waitFor(3, TimeUnit.SECONDS)) l.destroyForcibly() }; if (Main.frames() > 0) { runtime("off.log", root.path, "/system/bin/reboot", "reboot", "shutdown"); p.waitFor(8, TimeUnit.SECONDS) } } } catch (e: Exception) { log("$e") }; quiet(); mark("ended") }.apply { start() }
         val t = SystemClock.elapsedRealtime(); while ((off.isAlive || !at("home")) && SystemClock.elapsedRealtime() - t < 200000) { veil.draw(text, "", -1f); Thread.sleep(16) }
         for (i in 10 downTo 0) { veil.alpha(i / 10f); Thread.sleep(30) } }
 }

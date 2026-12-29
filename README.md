@@ -25,7 +25,7 @@ Onemony hands your phone over to HUAWEI's own HarmonyOS 7. It ends Android's int
 
 Onemony is built on [Droidmony](https://github.com/NarYuki/Droidmony) by NarYuki, which runs HarmonyOS as an app in a window. If your phone is not rooted, Droidmony is the one for you.
 
-> **Work in progress.** On a Galaxy S25 Ultra, handing the phone over and coming back to Android work, and with 0.2.4 its owner reports that HarmonyOS runs in Android's place. The camera did not work there. 0.2.5 changes how it is opened, which has not been confirmed on a phone yet. Make a backup first. Only Snapdragon phones are supported.
+> **Work in progress.** On a Galaxy S25 Ultra, handing the phone over and coming back to Android work, and with 0.2.4 its owner reports that HarmonyOS runs in Android's place. The camera did not work there, with 0.2.5 neither. 0.2.6 changes what the camera waits for, and adds brightness; neither has been confirmed on a phone yet. Make a backup first. Only Snapdragon phones are supported.
 
 ## What it can do
 
@@ -80,7 +80,7 @@ Faults, requests and reports on phones are welcome as [issues](https://github.co
 
 - **[Droidmony](https://github.com/NarYuki/Droidmony)** by NarYuki, AGPL-3.0. Onemony is a changed version of it. The runtime, the drivers, the security chip and the handling of the firmware come from there.
 - **[asoft-ios-android](https://github.com/alpersamur3/asoft-ios-android)** by ASoftware, MIT. It measured on a Galaxy S25 Ultra how Android's framework can be ended and started again, and what Samsung's watchdog wants.
-- **[OneOS](https://github.com/fahadalijaved/OneOS)** by The OneOS Authors, Apache-2.0. It showed that a phone can be handed to another system without flashing it.
+- **[OneOS](https://github.com/fahadalijaved/OneOS)** by The OneOS Authors, Apache-2.0. It showed that a phone can be handed to another system without flashing it. Its findings on Samsung's firmware are used here: which helpers the camera asks for, and how bright a Galaxy's panel is at which value.
 - **[iDroid](https://github.com/tiann/iDroid)**, whose way of running a system's programs without a virtual machine inspired Droidmony.
 
 The code of asoft-ios-android and OneOS is not included. Everything else that is part of the app: [THIRD_PARTY.md](THIRD_PARTY.md).

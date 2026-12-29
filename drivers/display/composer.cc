@@ -55,7 +55,7 @@ EXPORT int GetDisplayPowerStatus(u32 dev,u32&s){ DEV; s=power; return OK; } EXPO
  DMsg m; memset(&m,0,D_HEAD); m.type=D_POWER; m.n=s; d_send(X.s,m,D_HEAD,nullptr,0); // the app then offers to wake it
  return OK; }
  EXPORT int GetPanelPowerStatus(u32 dev,u32&s){ DEV; s=0; return OK; }
-EXPORT int GetDisplayBacklight(u32 dev,u32&v){ DEV; v=light; return OK; } EXPORT int SetDisplayBacklight(u32 dev,u32 v){ DEV; light=v; return OK; }
+EXPORT int GetDisplayBacklight(u32 dev,u32&v){ DEV; v=light; return OK; } EXPORT int SetDisplayBacklight(u32 dev,u32 v){ DEV; if(v!=light){ light=v; if(started){ DMsg m; memset(&m,0,D_HEAD); m.type=D_LIGHT; m.n=v; d_send(X.s,m,D_HEAD,nullptr,0); } } return OK; }
 EXPORT int GetDisplayProperty(u32 dev,u32,u64&v){ DEV; v=0; return UNSUPPORTED; } EXPORT int SetDisplayProperty(u32 dev,u32,u64){ DEV; return OK; } EXPORT int GetDisplayConnectionType(u32 dev,u32&t){ DEV; t=0; return OK; } // 0: built-in
 EXPORT int GetDisplaySupportedColorGamuts(u32 dev,Vec<int>&v){ DEV; v.resize(1); v.b[0]=4; return OK; } // sRGB
 EXPORT int SetDisplayColorGamut(u32 dev,int){ DEV; return OK; } 

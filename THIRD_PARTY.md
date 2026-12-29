@@ -23,5 +23,5 @@ Nothing in this repository comes from a HUAWEI firmware.
 | What | Whose |
 |---|---|
 | The order in which Android's framework is ended and started again, and what Samsung's watchdog wants, both measured on a Galaxy S25 Ultra | [asoft-ios-android](https://github.com/alpersamur3/asoft-ios-android), MIT, Copyright (c) 2026 ASoftware |
-| That a phone can be handed to another system without flashing it | [OneOS](https://github.com/fahadalijaved/OneOS), Apache 2.0, Copyright 2026 The OneOS Authors |
+| That a phone can be handed to another system without flashing it; what the camera of a Galaxy S25 Ultra asks the framework for, and how bright its panel is at which value | [OneOS](https://github.com/fahadalijaved/OneOS), Apache 2.0, Copyright 2026 The OneOS Authors |
 | Running a system's programs as ordinary processes, without a virtual machine | [iDroid](https://github.com/tiann/iDroid) |
