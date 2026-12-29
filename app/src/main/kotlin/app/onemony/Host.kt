@@ -98,7 +98,7 @@ object Host {
         val p = runtime("apps.log", (if (t == null) "" else "T$t:") + root.path, "/system/bin/sh", "sh", "-c", "sleep 5; " + (if (laid) install else "") + ENGLISH)
         Thread { log("apps: ${if (p.waitFor(10, TimeUnit.MINUTES)) "ends with ${p.exitValue()}" else "takes too long"}") }.start() }
 
-    private val ENGLISH = "m=/data/local/onemony-english; c=com.huawei.hmos.inputmethod; if [ ! -e \$m ]; then case \$(param get persist.global.language) in en*) g=\$(ime -g 2>&1); if /vendor/bin/msh_ime \$c InputEnUsService; then : > \$m; fi; case \$g in *\$c*) ;; *) for k in \$g; do case \$k in *.*.*) ime -s \$k; break;; esac; done;; esac; ime -g;; esac; fi"
+    private val ENGLISH = "m=/data/local/onemony-english; c=com.huawei.hmos.inputmethod; if [ ! -e \$m ]; then case \$(param get persist.global.language) in en*) g=\$(ime -g 2>&1); if /vendor/bin/msh_ime \$c InputEnUsService; then : > \$m; fi; case \$g in *\$c*) ;; *) for k in \$g; do case \$k in *.*.*) ime -s \${k%,}; break;; esac; done;; esac; ime -g;; esac; fi"
 
     // ---- the panel's light ----
     /** A program of its own sets it (Light.kt): HarmonyOS says how bright, and while its screen is off it is as dark as it can be. */
