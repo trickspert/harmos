@@ -601,10 +601,11 @@
  
 --- a/src/freedreno/vulkan/tu_cmd_buffer.cc
 +++ b/src/freedreno/vulkan/tu_cmd_buffer.cc
-@@ -431,6 +431,22 @@
+@@ -430,6 +430,22 @@
+       flushes |= TU_CMD_FLAG_WAIT_MEM_WRITES |
                   TU_CMD_FLAG_WAIT_FOR_IDLE |
                   TU_CMD_FLAG_WAIT_FOR_ME;
- 
++
 +   /* msh: on the Adreno 840 SUBPASS_SLICE_FENCE does not make what was drawn
 +    * into GMEM visible to a following read of it: HarmonyOS' renderer, which
 +    * reads the pixels it draws over after a by-region barrier, got stale ones
@@ -620,10 +621,26 @@
 +         flushes |= TU_CMD_FLAG_BLIT_CACHE_CLEAN |
 +                    TU_CMD_FLAG_CCU_CLEAN_COLOR | TU_CMD_FLAG_CACHE_INVALIDATE;
 +   }
-+
+ 
     /* Experiments show that invalidating CCU while it still has data in it
      * doesn't work, so make sure to always flush before invalidating in case
-     * any data remains that hasn't yet been made available through a barrier.
+@@ -1504,6 +1520,16 @@
+ {
+    if (TU_DEBUG(SYSMEM)) {
+       cmd->state.rp.force_render_mode_reason = "TU_DEBUG(SYSMEM)";
++      return true;
++   }
++
++   /* msh: on an Adreno 830 (Redmi K90, KGSL) HarmonyOS' lists moved with 11
++    * pictures a second when drawn tile by tile, and with 120 without tiles.
++    * The cause is not known. TU_DEBUG=gmem draws in tiles there too.
++    */
++   if ((cmd->device->physical_device->dev_id.chip_id & 0xffffff00) == 0x44050000 &&
++       !TU_DEBUG(GMEM)) {
++      cmd->state.rp.force_render_mode_reason = "Adreno 830";
+       return true;
+    }
+ 
 --- a/src/freedreno/vulkan/tu_formats.cc
 +++ b/src/freedreno/vulkan/tu_formats.cc
 @@ -340,7 +340,8 @@
