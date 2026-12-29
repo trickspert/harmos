@@ -10,6 +10,7 @@ class Fault(val kind: Kind, val program: String, val how: String, val lines: Lis
         /** A program without which there is no picture has ended by itself, was started again, and has ended again. */ CRASH,
         /** The same, but ended from outside: Android does that to apps with many processes. */ KILLED,
         /** HarmonyOS' first program did not get going. */ RUNTIME,
+        /** The main user, whose home screen it is, is made, taken back and made anew without end: an app that belongs to it, mostly the home screen itself, cannot be installed. */ USER,
     }
 }
 
@@ -19,7 +20,7 @@ class Fault(val kind: Kind, val program: String, val how: String, val lines: Lis
  */
 class Startup {
     private val started = LinkedHashSet<String>(); private val wanted = HashSet<String>(); private val reached = HashSet<String>(); private var rest = ""; private var program = ""; private var top = 0f
-    private val own = HashMap<String, Int>(); private val shot = HashMap<String, Int>(); private val quit = HashMap<String, Int>()
+    private val own = HashMap<String, Int>(); private val shot = HashMap<String, Int>(); private val quit = HashMap<String, Int>(); private val made = HashMap<String, Int>()
     /** HarmonyOS has said that it is up, or its lock screen or home screen stands: what ends after that is no matter of the start. */
     var up = false; private set
     /** The start cannot succeed; the first such reason. */
@@ -39,6 +40,7 @@ class Startup {
         awaited.find(e)?.let { wanted += it.groupValues[1]; return }
         if ("All boot events are fired" in e) { up = true; return }
         mark.find(e)?.let { val n = it.groupValues[1]; reached += n; if (n == "lockscreen.ready" || n == "launcher.ready") up = true; return }
+        user.find(e)?.let { val n = it.groupValues[1]; val c = (made[n] ?: 0) + 1; made[n] = c; if (c >= AGAIN && !up && fault == null) fault = Fault(Fault.Kind.USER, "", "its main user was made $c times over", listOf(e.trim())); return }
         val x = ended.find(e) ?: return; val (n, how, k) = x.destructured; if (up || n !in vital || how == "signal" && k == "15") return
         // it says that all is well, but it is one that never ends in a good start: the one that draws does this when it finds no GPU, and init starts it for ever
         if (how == "code" && k == "0") { val c = (quit[n] ?: 0) + 1; quit[n] = c; if (c >= 3 && fault == null) fault = Fault(Fault.Kind.CRASH, n, "code 0", listOf("$n: code 0")); return }
@@ -62,9 +64,10 @@ class Startup {
         /** Services started until HarmonyOS is up (124 to 146 were counted). */ private const val ABOUT = 140
         /** Where the part before init ends. */ const val FROM = .05f
         private const val MOST = 4096
+        /** HarmonyOS itself tries fifty times; what fails three times has failed the same way each time. */ private const val AGAIN = 4
         /** Without these there is no picture. */
         val vital = setOf("render_service", "composer_host", "allocator_host", "samgr", "hdf_devmgr", "foundation", "appspawn", "param_watcher")
         private val entry = Regex("<\\d>"); private val begun = Regex("ServiceStart started info (\\S+?)\\(pid"); private val awaited = Regex("ServiceLaunch name: bootevent\\.([\\w.]+)")
-        private val mark = Regex("Handle set param .*key: bootevent\\.([\\w.]+)"); private val ended = Regex("Child process (\\S+?)\\(pid \\d+\\) exit with (signal|code) : (\\d+)"); private val unknown = Regex("device \\(.*\\) is unsupported")
+        private val mark = Regex("Handle set param .*key: bootevent\\.([\\w.]+)"); private val ended = Regex("Child process (\\S+?)\\(pid \\d+\\) exit with (signal|code) : (\\d+)"); private val user = Regex("GenerateUserKeys: >>> ENTER <<< \\[user=(\\d+)"); private val unknown = Regex("device \\(.*\\) is unsupported")
     }
 }

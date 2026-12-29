@@ -486,6 +486,8 @@
     <string name="android_ends_harmonyos_programs">Android不断结束HarmonyOS的程序，因此已停止启动。请在Onemony的设置中解除“进程数限制”，然后重试。</string>
     <string name="was_ended_from_outside">%1$s被强制结束（signal 9）。</string>
     <string name="the_first_program_did_not">HarmonyOS的第一个程序在系统启动之前就已退出。应用和数据仍完整保留。</string>
+    <string name="the_main_user_cannot_be">HarmonyOS的桌面应用未能安装，主用户无法创建，因此已停止启动。\n\n请在容器的“日志”页面保存全部日志，并在GitHub上报告。</string>
+    <string name="it_was_started_over_again">HarmonyOS反复重新开始设置。</string>
     <string name="an_error_came_up_before">准备启动HarmonyOS时发生错误。应用和数据仍完整保留。</string>
     <string name="error_of_the_preparation">未能完成启动准备。</string>
     <plurals name="of_files">

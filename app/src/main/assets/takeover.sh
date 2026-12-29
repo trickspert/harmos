@@ -53,7 +53,7 @@ fit() { # may it begin now? Says why not
 
 take() { # the app's plan, line by line and only what it may say. 1: there is none that is new
   P=$APP/files/takeover/plan; [ -f "$P" ] && [ ! -L "$P" ] || return 1; N=$(date +%s); A=$(sed -n 's/^at=\([0-9]\{1,12\}\)$/\1/p' "$P" | head -n 1); num "$A" && [ $((N - A)) -lt 300 ] && [ $((A - N)) -lt 60 ] && [ "$A" != "$(first "$D/taken")" ] || return 1
-  : > "$D/plan"; for k in width height hz dpi turn secure pc camera mic; do v=$(sed -n "s/^$k=\([0-9]\{1,5\}\)\$/\1/p" "$P" | head -n 1); num "$v" || { echo "the plan has no $k" >&2; return 2; }; echo "$k=$v" >> "$D/plan"; done
+  : > "$D/plan"; for k in width height hz dpi turn secure pc camera mic log; do v=$(sed -n "s/^$k=\([0-9]\{1,5\}\)\$/\1/p" "$P" | head -n 1); num "$v" || { echo "the plan has no $k" >&2; return 2; }; echo "$k=$v" >> "$D/plan"; done
   ID=$(sed -n 's/^id=\([a-z0-9][a-z0-9-]\{0,30\}\)$/\1/p' "$P" | head -n 1); [ -n "$ID" ] || { echo "the plan names no container" >&2; return 2; }; ROOT=$APP/files/$ID/root; [ -d "$ROOT/system/bin" ] || { echo "container $ID is not there" >&2; return 2; }
   for k in starting keys leaving again; do v=$(sed -n "s/^text\.$k=//p" "$P" | head -n 1 | tr -d "$CTL\\000" | cut -c1-240); echo "text.$k=$v" >> "$D/plan"; done
   { echo "id=$ID"; echo "root=$ROOT"; echo "run=$APP/files/$ID/run"; echo "touch=$ROOT/dev/input/event0"; echo "keys=$ROOT/dev/input/event1"; echo "runtime=$LIB/libmsh.so"; echo "guard=$G"; echo "tool=$LIB/libguard.so"; echo "uid=$APPUID"; echo "groups=$GROUPS_"; } >> "$D/plan"; echo "$A" > "$D/taken"; }

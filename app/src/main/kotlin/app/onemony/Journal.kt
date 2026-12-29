@@ -10,7 +10,7 @@ import java.util.zip.*
  * The logs of a container as files. Those of the running start are in run/; at the next start they move to run/before.1, those from there to before.2 and so on, so that the start that went wrong can still be read after others.
  */
 object Journal {
-    /** run/NAME: the kernel's log, init, the runtime, its helper, HarmonyOS (only while Settings.JOURNAL is on, and at an orderly end), Onemony itself (kept when the start is over). */
+    /** run/NAME: the kernel's log, init, the runtime, its helper, HarmonyOS (in Android's place from its first second until it stands, and longer while Settings.JOURNAL is on; otherwise at an orderly end), Onemony itself (kept when the start is over). */
     val files = listOf("kmsg", "init.log", "rt.log", "d.log", "hilog.log", "app.log")
     const val KEEP = 8; private const val MOST = 16L shl 20; private const val REST = 2 shl 20 // a start that breaks down is tried again at once, three times
     fun folder(base: File, ago: Int) = if (ago == 0) File(base, "run") else File(base, "run/before.$ago")
@@ -32,7 +32,7 @@ object Journal {
     /** Everything in one zip, for looking for a fault: all logs of this start and those before, crash reports, what the container is made of. Neither its settings nor its data. */
     fun pack(c: Context, d: Device, up: Boolean, out: OutputStream) { val base = Store.folder(c, d.id); ZipOutputStream(out.buffered()).use { z ->
         fun put(n: String, from: () -> InputStream) { try { from().use { i -> z.putNextEntry(ZipEntry(n)); i.copyTo(z); z.closeEntry() } } catch (e: IOException) { android.util.Log.w("msh", "logs: $n", e) } }
-        put("about.txt") { ("Onemony ${Installer.version(c)}, parts ${Installer.parts(c)}\nAndroid ${android.os.Build.VERSION.RELEASE} (${android.os.Build.VERSION.SDK_INT}), ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}, ${android.os.Build.SOC_MODEL}, kernel ${android.system.Os.uname().release}\n\n" + Store.read(Record.file(base))).byteInputStream() }
+        put("about.txt") { ("Onemony ${Installer.version(c)}, parts ${Installer.parts(c)}\nAndroid ${android.os.Build.VERSION.RELEASE} (${android.os.Build.VERSION.SDK_INT}), ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}, ${android.os.Build.SOC_MODEL}, kernel ${android.system.Os.uname().release}\nfree ${base.usableSpace shr 20} of ${base.totalSpace shr 20} MB\n\n" + Store.read(Record.file(base))).byteInputStream() }
         val t = File.createTempFile("log", null, c.cacheDir); try { android(t); put("now/app.log") { t.inputStream() }
             if (up) { Store.process(c, d.id, "hilog -x").let { p -> t.outputStream().use { o -> val w = Thread { try { p.inputStream.copyTo(o) } catch (e: IOException) { } }; w.start(); if (!p.waitFor(20, TimeUnit.SECONDS)) p.destroyForcibly(); w.join(1000) } }; put("now/hilog.txt") { t.inputStream() } } } finally { t.delete() }
         for (i in 0..KEEP) for (n in files) File(folder(base, i), n).let { if (it.length() > 0 && !(i == 0 && n == "app.log")) put((if (i == 0) "now" else "before.$i") + "/$n") { it.inputStream() } }

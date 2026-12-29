@@ -44,7 +44,7 @@ fake $M/app <<X
 #!/bin/bash
 c=\$(cat /mock/case); R=$A/files/msh-pc/root; mkdir -p \$R/system/bin \$R/dev/input $A/files/msh-pc/run $A/files/takeover; [ -p \$R/dev/input/event0 ] || mkfifo \$R/dev/input/event0 \$R/dev/input/event1
 if [ \$c = link ]; then mv \$R/dev/input/event0 \$R/dev/input/old; ln -s /data/precious \$R/dev/input/event0; echo precious > /data/precious; fi
-head -c 19652 /dev/zero > $A/files/camera.look; id=msh-pc; [ \$c != evil ] || id=../../../../data; printf 'at=%s\nid=%s\nwidth=1080\nheight=2340\nhz=120\ndpi=420\nturn=0\nsecure=%s\npc=0\ncamera=1\nmic=1\ntext.starting=HarmonyOS\n' \$(date +%s) \$id \$([ \$c = lock ] && echo 1 || echo 0) > $A/files/takeover/plan; mkdir -p \$R/dev/unix/socket \$R/sys/class/power_supply/battery \$R/sys/class/power_supply/usb; echo old > \$R/dev/unix/socket/appspawn; echo old > $A/files/msh-pc/run/arena; chown -R $U:$U $A
+head -c 19652 /dev/zero > $A/files/camera.look; id=msh-pc; [ \$c != evil ] || id=../../../../data; printf 'at=%s\nid=%s\nwidth=1080\nheight=2340\nhz=120\ndpi=420\nturn=0\nsecure=%s\npc=0\ncamera=1\nmic=1\nlog=0\ntext.starting=HarmonyOS\n' \$(date +%s) \$id \$([ \$c = lock ] && echo 1 || echo 0) > $A/files/takeover/plan; mkdir -p \$R/dev/unix/socket \$R/sys/class/power_supply/battery \$R/sys/class/power_supply/usb; echo old > \$R/dev/unix/socket/appspawn; echo old > $A/files/msh-pc/run/arena; chown -R $U:$U $A
 X
 # HarmonyOS' side: what Host.kt does, without a screen; and the two that answer in Android's place (Standin.kt)
 fake /system/bin/app_process64 <<'X'

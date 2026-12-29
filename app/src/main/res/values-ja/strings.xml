@@ -486,6 +486,8 @@
     <string name="android_ends_harmonyos_programs">AndroidがHarmonyOSのプログラムを終了させているため、起動を中止しました。Onemonyの設定で「プロセス数の制限」を解除してから、もう一度試してください。</string>
     <string name="was_ended_from_outside">%1$sが強制終了されました（signal 9）。</string>
     <string name="the_first_program_did_not">HarmonyOSの最初のプログラムが、システムの起動前に終了しました。アプリとデータはそのまま残っています。</string>
+    <string name="the_main_user_cannot_be">HarmonyOSのホーム画面アプリをインストールできず、メインユーザーを準備できなかったため、起動を中止しました。\n\nコンテナの「ログ」ですべてのログを保存し、GitHubで報告してください。</string>
+    <string name="it_was_started_over_again">HarmonyOSが準備を何度もやり直しました。</string>
     <string name="an_error_came_up_before">HarmonyOSを起動する準備の途中でエラーが発生しました。アプリとデータはそのまま残っています。</string>
     <string name="error_of_the_preparation">起動の準備を完了できませんでした。</string>
     <plurals name="of_files">

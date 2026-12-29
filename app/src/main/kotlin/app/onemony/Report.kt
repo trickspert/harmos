@@ -18,7 +18,8 @@ class Refusal(val title: String, val body: String, val cause: String?, val detai
                 Fault.Kind.GPU -> say(R.string.the_gpu_cannot_be_used) to say(R.string.the_gpu_driver_does_not, soc)
                 Fault.Kind.CRASH -> say(R.string.a_needed_program_keeps_ending) to say(R.string.ended_with, f.program, f.how)
                 Fault.Kind.KILLED -> say(R.string.android_ends_harmonyos_programs) to say(R.string.was_ended_from_outside, f.program)
-                Fault.Kind.RUNTIME -> say(R.string.the_first_program_did_not) to say(R.string.ended_with, f.program, f.how) }
+                Fault.Kind.RUNTIME -> say(R.string.the_first_program_did_not) to say(R.string.ended_with, f.program, f.how)
+                Fault.Kind.USER -> say(R.string.the_main_user_cannot_be) to say(R.string.it_was_started_over_again) }
             return Refusal(say(R.string.harmonyos_could_not_be_started), body, cause, ((if (f.kind == Fault.Kind.CRASH || f.kind == Fault.Kind.KILLED) emptyList() else f.lines) + more).distinct().joinToString("\n") { Installer.plain(c, it) }.ifEmpty { null }, true) }
         /** Something went wrong before HarmonyOS' first program was there. */
         @JvmStatic fun of(c: Context, m: String): Refusal { val say = Store.say(c); return Refusal(say(R.string.harmonyos_could_not_be_started), say(R.string.an_error_came_up_before), if ("ENOSPC" in m || "No space" in m) say(R.string.android_has_too_little_free) else say(R.string.error_of_the_preparation), Installer.plain(c, m), true) }

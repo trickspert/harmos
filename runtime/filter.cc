@@ -10,6 +10,9 @@ CALLS(X)
 enum{ NC=sizeof nrs/2 };
 // The number is looked at first: the kernel then remembers for each harmless call that it is always allowed, and does not even run the filter.
 int install_filter(){ static Bpf f[600]; int n=0; auto op=[&](u16 c,u32 k,u8 t=0,u8 e=0){ f[n++]={c,t,e,k}; }; op(0x20,0);
+  // What Android's own filter refuses to apps and HarmonyOS asks for: keys (217-219), fanotify and file handles (262-265), io_uring (425-427), the new mount calls (428-433). Started by root there is no such filter.
+  // They have to be missing there as well: io_uring would open paths past the runtime, in Android's tree instead of HarmonyOS'.
+  static const u16 none[][2]={{217,219},{262,265},{425,433}}; for(auto&r:none){ op(0x35,r[0],0,2); op(0x35,r[1]+1u,1,0); op(0x06,0x00050000|ENOSYS); }
   // ranges of allowed / caught numbers, searched by halves
   u32 b[2*NC+2]; int nb=0; for(int i=0;i<NC;i++){ if(!i||nrs[i]!=nrs[i-1]+1){ b[nb++]=nrs[i]; } if(i==NC-1||nrs[i+1]!=nrs[i]+1)b[nb++]=nrs[i]+1; }
   struct R{ static void go(Bpf*f,int&n,u32*b,int lo,int hi){ if(lo==hi){ f[n++]={0x06,0,0,(lo&1)?1u:0x7fff0000u}; return; } int m=(lo+hi)/2; int at=n++; int l0=n; go(f,n,b,lo,m); int len=n-l0; f[at]={0x35,0,0,b[m]}; if(len>255)die("filter too long"); f[at].jt=(u8)len; go(f,n,b,m+1,hi); } };

@@ -536,6 +536,8 @@
     <!-- %1$s: name of a program -->
     <string name="was_ended_from_outside">%1$s was forced to end (signal 9).</string>
     <string name="the_first_program_did_not">HarmonyOS\' first program ended before the system was running. Apps and data are still there.</string>
+    <string name="the_main_user_cannot_be">HarmonyOS could not set up its main user, because its home screen app was not accepted. The start was stopped.\n\nSave all logs on the container\'s “Logs” page and report it on GitHub.</string>
+    <string name="it_was_started_over_again">HarmonyOS started the setup over again and again.</string>
     <string name="an_error_came_up_before">An error came up while the start of HarmonyOS was being prepared. Apps and data are still there.</string>
     <string name="error_of_the_preparation">The preparation could not be finished.</string>
     <!-- %1$s: files in all; %2$s: files done -->
