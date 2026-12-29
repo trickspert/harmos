@@ -25,7 +25,7 @@ Onemony hands your phone over to HUAWEI's own HarmonyOS 7. It ends Android's int
 
 Onemony is built on [Droidmony](https://github.com/NarYuki/Droidmony) by NarYuki, which runs HarmonyOS as an app in a window. If your phone is not rooted, Droidmony is the one for you.
 
-> **Work in progress.** On a Galaxy S25 Ultra, handing the phone over and coming back to Android work, and HarmonyOS started in Android's place up to its boot picture. What stopped it there is fixed in 0.2.2, but its home screen has not been confirmed on a real phone yet. Make a backup first. Only Snapdragon phones are supported.
+> **Work in progress.** On a Galaxy S25 Ultra, handing the phone over and coming back to Android work, and HarmonyOS started in Android's place up to its boot picture. It still stayed there with 0.2.2. 0.2.3 brings fixes from Droidmony for a home screen that crashes, but the home screen has not been confirmed on a real phone yet. Make a backup first. Only Snapdragon phones are supported.
 
 ## What it can do
 
