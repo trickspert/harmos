@@ -67,13 +67,19 @@ object Host {
     /** With the app's rights, which HarmonyOS has when it runs in a window as well; its log is opened with them too. */
     private fun guest(log: String, vararg a: String): java.lang.Process { val b = ProcessBuilder(listOf(of("guard"), "as", of("uid"), of("groups"), if (log == "-") "-" else File(runs, log).path) + a).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.appendTo(File(dir, "host.log"))).redirectInput(File("/dev/null")); b.environment().apply { clear(); put("PATH", "/system/bin:/bin") }; return b.start() }
     private fun runtime(log: String, vararg a: String) = guest(log, of("runtime"), *a)
-    private fun quiet() { for (p in listOf(init, helper, told)) p?.destroyForcibly(); init = null; helper = null; told = null; for (i in 0 until 40) { val l = left(); if (l.isEmpty()) break; for (p in l) try { Os.kill(p, OsConstants.SIGKILL) } catch (_: android.system.ErrnoException) { }; Thread.sleep(100) } }
+    private fun quiet() { for (p in listOf(init, helper, told) + eyed) p?.destroyForcibly(); init = null; helper = null; told = null; eyed.fill(null); for (i in 0 until 40) { val l = left(); if (l.isEmpty()) break; for (p in l) try { Os.kill(p, OsConstants.SIGKILL) } catch (_: android.system.ErrnoException) { }; Thread.sleep(100) } }
     private fun left() = (File("/proc").list() ?: emptyArray()).filter { it[0].isDigit() && Store.read(File("/proc/$it/cmdline")).startsWith("msh\u0000") }.map { it.toInt() }
 
     // HarmonyOS' own log goes to run/hilog.log from the first second: a start that hangs is mostly ended by force, and then nothing else says why. Its log service is not there at once, so it is asked again until it speaks.
     private var told: java.lang.Process? = null; private var toldAt = 0L
     private fun hear(now: Long, up: Long) { val f = File(runs, "hilog.log"); val p = told; if (p != null && p.isAlive) { if (up != 0L && now - up > 60000 && plan["log"] != "1" || f.length() > 64L shl 20) p.destroyForcibly(); return }
         if (up != 0L || now - toldAt < 1000 || f.length() > 4096) return; toldAt = now; told = runtime("hilog.log", root.path, "/system/bin/hilog", "hilog") }
+    // Afterwards only what it says about cameras is kept, in a file of its own: a camera is mostly opened long after the start, and most of that log is gone a few minutes later. While all of it is recorded this is not needed.
+    // Two listeners: one for the categories of the camera service, of its driver and of ours, whose lines need not say "camera", and one for everybody else's lines that do.
+    private val eyed = arrayOfNulls<java.lang.Process>(2); private var eyedAt = 0L
+    private fun film(now: Long, up: Long) { if (up == 0L || plan["log"] == "1") return; val f = File(runs, "hilog-camera.log"); if (f.length() > 8L shl 20) { for (p in eyed) p?.destroyForcibly(); return }
+        if (now - eyedAt < 10000 || f.length() > 4L shl 20) return; eyedAt = now; for (i in 0..1) if (eyed[i]?.isAlive != true) eyed[i] = if (i == 0) runtime(f.name, root.path, "/system/bin/hilog", "hilog", "-D", CAMERA) else runtime(f.name, root.path, "/system/bin/hilog", "hilog", "-e", "[Cc]amera|CAMERA") }
+    private val CAMERA = "0xD002B00,0xD002B01,0xD002B02,0xD002513,0xD001400" // as HarmonyOS writes them: C02B02 and so on; five at most
 
     /** The guard's small helpers that need no more than the app's rights: from the installed package, for the guard's own copy lies where only root can look. */
     private fun small(what: String) = guest("-", of("tool"), what, root.path, runs.path)
@@ -85,9 +91,9 @@ object Host {
     private val driver get() = File(root, "data/log/mesa.log") // the GPU driver's own log; it goes on over the starts
     private fun more(f: File, from: Long): Pair<String, Long> = try { java.io.RandomAccessFile(f, "r").use { r -> val n = r.length(); if (n <= from) "" to minOf(from, n) else { r.seek(from); val b = ByteArray(minOf(n - from, 1L shl 20).toInt()); r.readFully(b); b.toString(Charsets.ISO_8859_1) to from + b.size } } } catch (_: IOException) { "" to from }
 
-    /** The packages that Onemony has laid ready while Android was there (Installer.hap): first as they came, then with the phone's own signature. What HarmonyOS says goes to run/apps.log. */
+    /** The packages that Onemony has laid ready while Android was there (Installer.hap): first as they came, then with the phone's own signature. What HarmonyOS says goes to run/apps.log. A keyboard among them (its file "keyboard") becomes the one in use; HarmonyOS' own stays and can be chosen again. */
     private fun apps() { if ((File(root, "data/local/tmp/onemony-apps").list() ?: emptyArray()).isEmpty()) return; val t = Params.token(Store.read(File(root, "data/service/el0/access_token/nativetoken.json"))); File(runs, "apps.log").delete()
-        val p = runtime("apps.log", (if (t == null) "" else "T$t:") + root.path, "/system/bin/sh", "sh", "-c", "sleep 5; cd /data/local/tmp/onemony-apps || exit; for d in *; do [ -f \$d/name ] || continue; echo \"\$(cat \$d/name):\"; for w in given signed; do set -- \$PWD/\$d/\$w/*; [ -e \"\$1\" ] || continue; [ \$# = 1 ] || set -- \$PWD/\$d/\$w; r=\$(bm install -r -p \$1 2>&1); echo \"\$r\"; case \$r in *successfully*) break;; esac; done; done; rm -rf /data/local/tmp/onemony-apps")
+        val p = runtime("apps.log", (if (t == null) "" else "T$t:") + root.path, "/system/bin/sh", "sh", "-c", "sleep 5; cd /data/local/tmp/onemony-apps || exit; for d in *; do [ -f \$d/name ] || continue; echo \"\$(cat \$d/name):\"; for w in given signed; do set -- \$PWD/\$d/\$w/*; [ -e \"\$1\" ] || continue; [ \$# = 1 ] || set -- \$PWD/\$d/\$w; r=\$(bm install -r -p \$1 2>&1); echo \"\$r\"; case \$r in *successfully*) [ ! -f \$d/keyboard ] || { k=\$(cat \$d/keyboard); for n in 1 2 3 4; do sleep 2; ime -e \$k -b; ime -s \$k; g=\$(ime -g 2>&1); case \$g in *\$k*) break;; esac; done; echo \"\$g\"; }; break;; esac; done; done; rm -rf /data/local/tmp/onemony-apps")
         Thread { log("apps: ${if (p.waitFor(10, TimeUnit.MINUTES)) "ends with ${p.exitValue()}" else "takes too long"}") }.start() }
 
     // ---- the panel's light ----
@@ -116,9 +122,15 @@ object Host {
     /** Compares the panel with what HarmonyOS draws, twice; when something else is seen, HarmonyOS' layers are made anew in between. */
     private fun look(k: Int) = eyes.execute { val far = Panel.look(dir, k, num("width"), num("height")) { log(it) }; if (far != null) { if (far <= Panel.APART) log("the panel shows HarmonyOS ($far)") else { log("the panel shows something else than HarmonyOS draws ($far)"); if (k == 1) try { anew(); log("its layers are made anew") } catch (e: Exception) { log("its layers cannot be made anew: $e") } } } }
 
+    // ---- the camera ----
+    private var asked = 0; private var askedAt = 0L
+    /** What happened to the camera goes into the log; when it does not open or does not answer, Android's camera service is asked what it is about (Lens in Panel.kt). */
+    private fun camera(now: Long) { var bad: String? = null; while (true) { val x = Main.cameraSays() ?: break; log(x); if (" fails after " in x || " reports error " in x || " is taken away" in x) bad = x }; if (bad == null && Main.cameraWaits() > 3000) bad = "no answer for three seconds"
+        if (bad != null && asked < 3 && (asked == 0 || now - askedAt > 8000)) { askedAt = now; val k = ++asked; eyes.execute { try { Lens.look(dir, k, bad); if (k == 1) { val l = runtime("hilog-camera.log", root.path, "/system/bin/hilog", "hilog", "-x"); if (!l.waitFor(5, TimeUnit.SECONDS)) l.destroyForcibly() } } catch (e: Exception) { log("Android's camera service cannot be asked: $e") } } } }
+
     /** One run of HarmonyOS; its exit code, or null when it is to end. */
     private fun follow(veil: Veil, title: String, keys: String, from: Long, drawn: Long): Int? { val s = Startup(); var read = from; var gpu = drawn; var step = ""; var looked = 0L; var drew = 0L; var clear = 0L; var dark = 0L; var up = 0L; var noted = ""; var off = false; var looks = 0; var counted = 0L; val t = SystemClock.elapsedRealtime()
-        while (!at("end")) { val now = SystemClock.elapsedRealtime(); val p = init ?: return null; if (!p.isAlive) return p.exitValue(); hear(now, up)
+        while (!at("end")) { val now = SystemClock.elapsedRealtime(); val p = init ?: return null; if (!p.isAlive) return p.exitValue(); hear(now, up); film(now, up); camera(now)
             if ((up == 0L || clear == 0L) && now - looked > 400) { looked = now; more(File(runs, "kmsg"), read).let { (x, n) -> read = n; s.feed(x) }; more(driver, gpu).let { (x, n) -> gpu = n; s.driver(x) }; if (up == 0L) s.load?.program?.let { if (it != step) { step = it; log("${(s.load!!.part * 100).toInt()} % after ${(now - t) / 1000} s: $it") } }; s.fault?.let { f -> log("${f.kind} ${f.program} ${f.how}"); if (f.kind != Fault.Kind.KILLED) { mark("ask", "${f.program.ifEmpty { "HarmonyOS" }} does not start (${listOf(f.how, if (f.how.isEmpty()) f.lines.firstOrNull() ?: "" else if (f.program in DRAWS) more(driver, drawn).first.lines().lastOrNull { "error:" in it } ?: "" else "").filter { it.isNotEmpty() }.joinToString(": ").take(160)})"); return null } }; if (s.up && up == 0L) { log("its home or lock screen stands after ${(now - t) / 1000} s"); mark("ready"); up = now; Main.unseen(false); apps() } }
             if (Main.frames() > 0 && drew == 0L) { drew = now; log("its first picture after ${(now - t) / 1000} s"); mark("picture") }
             // The ring stays until HarmonyOS' own boot animation is over, not only until its first picture: behind that animation it can take a minute more, and it looked as if it had stopped. If its end is never told, some seconds

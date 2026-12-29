@@ -567,6 +567,14 @@
     <string name="choose_hap_apps">パッケージを選ぶ</string>
     <string name="no_apps_wait">待機中のパッケージはありません</string>
     <string name="chosen_here_installed_by">ここでHAPまたはAPPパッケージを選ぶと、次にHarmonyOSのホーム画面が表示されたときにインストールされます。</string>
+    <string name="gifts">すぐに追加できるアプリ</string>
+    <string name="gifts_text">開発元のページから取得し、次にHarmonyOSのホーム画面が表示されたときにインストールします。どちらも英語で使えます。</string>
+    <string name="gift_browser">ウェブブラウザー</string>
+    <string name="gift_keyboard">英語キーボード。インストール後はこのキーボードに切り替わります。HarmonyOSのキーボードにはいつでも戻せます。</string>
+    <string name="gift_fetch">ダウンロード</string>
+    <string name="gift_add">%1$sを追加</string>
+    <string name="gift_not_there">GitHubからファイルを取得できません（%1$s）。しばらくしてからもう一度お試しください。</string>
+    <string name="gift_other_file">Onemonyが確認したファイルと異なるため、インストールしませんでした。</string>
     <string name="wait_for_the_next_start">次の起動でインストール</string>
     <string name="remove">取り消す</string>
     <string name="last_time">前回の結果：%1$s</string>

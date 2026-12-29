@@ -10,8 +10,8 @@ import java.util.zip.*
  * The logs of a container as files. Those of the running start are in run/; at the next start they move to run/before.1, those from there to before.2 and so on, so that the start that went wrong can still be read after others.
  */
 object Journal {
-    /** run/NAME: the kernel's log, init, the runtime, its helper, HarmonyOS (in Android's place from its first second until it stands, and longer while Settings.JOURNAL is on; otherwise at an orderly end), Onemony itself (kept when the start is over). */
-    val files = listOf("kmsg", "init.log", "rt.log", "d.log", "hilog.log", "app.log")
+    /** run/NAME: the kernel's log, init, the runtime, its helper, HarmonyOS (in Android's place from its first second until it stands, and longer while Settings.JOURNAL is on; otherwise at an orderly end), what it says about cameras after its start, Onemony itself (kept when the start is over). */
+    val files = listOf("kmsg", "init.log", "rt.log", "d.log", "hilog.log", "hilog-camera.log", "app.log")
     const val KEEP = 8; private const val MOST = 16L shl 20; private const val REST = 2 shl 20 // a start that breaks down is tried again at once, three times
     fun folder(base: File, ago: Int) = if (ago == 0) File(base, "run") else File(base, "run/before.$ago")
     /** The earlier starts there are, by the time they ended; the latest first. */

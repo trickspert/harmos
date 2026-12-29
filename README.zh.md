@@ -25,7 +25,7 @@ Onemony把您的手机交给HUAWEI原版的HarmonyOS 7。它会结束Android的�
 
 Onemony以NarYuki的[Droidmony](https://github.com/NarYuki/Droidmony)为基础。Droidmony把HarmonyOS作为应用运行在窗口中。如果您的手机没有root权限，请使用Droidmony。
 
-> **仍在开发中。** 在Galaxy S25 Ultra上，切换手机和返回Android已经确认可用；HarmonyOS取代Android启动后，已能进入开机画面。使用0.2.3时，它其实已在后面进入设置向导，但向导中的视频停住了。0.2.4对此做了处理，但设置向导和桌面能否显示尚未在真机上确认。请先备份。目前仅支持搭载Snapdragon芯片的手机。
+> **仍在开发中。** 在Galaxy S25 Ultra上，切换手机和返回Android已经确认可用；机主反馈，使用0.2.4时HarmonyOS已能取代Android运行，但相机无法使用。0.2.5改变了打开相机的方式，尚未在真机上确认。请先备份。目前仅支持搭载Snapdragon芯片的手机。
 
 ## 功能
 
@@ -35,7 +35,7 @@ Onemony以NarYuki的[Droidmony](https://github.com/NarYuki/Droidmony)为基础�
 - **最高100倍变焦的相机。** 在镜头变焦的基础上，通过裁剪画面再放大最多十倍。
 - **GPU渲染。** 界面和玻璃效果由手机的GPU绘制，并支持120 Hz屏幕。
 - **多个HarmonyOS并存。** Pura 70 Pro+的手机版和MateBook Pro的桌面版可以并存，应用和数据各自独立。同一时间只能运行一个。
-- **安装`.hap`。** 未签名的包也可以，Onemony会在手机上签名，并在下次启动时安装。
+- **安装`.hap`。** 未签名的包也可以，Onemony会在手机上签名，并在下次启动时安装。英文网页浏览器（[BrowserCat](https://github.com/awaLiny2333/LinysBrowser_NEXT)，MIT）和英文键盘（[Fcitx5](https://github.com/fcitx-contrib/fcitx5-harmony)，GPL-3.0）可以一键添加。它们从开发者的页面下载，不属于Onemony。
 - **编辑系统。** 可以更改型号和序列号，查看文件和日志，或启动HUAWEI原装的恢复模式。
 
 ## 使用之前

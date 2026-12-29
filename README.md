@@ -25,7 +25,7 @@ Onemony hands your phone over to HUAWEI's own HarmonyOS 7. It ends Android's int
 
 Onemony is built on [Droidmony](https://github.com/NarYuki/Droidmony) by NarYuki, which runs HarmonyOS as an app in a window. If your phone is not rooted, Droidmony is the one for you.
 
-> **Work in progress.** On a Galaxy S25 Ultra, handing the phone over and coming back to Android work, and HarmonyOS started in Android's place up to its boot picture. With 0.2.3 it reached its setup behind that picture, whose film had stopped. 0.2.4 deals with that, but the setup and the home screen have not been confirmed on a real phone yet. Make a backup first. Only Snapdragon phones are supported.
+> **Work in progress.** On a Galaxy S25 Ultra, handing the phone over and coming back to Android work, and with 0.2.4 its owner reports that HarmonyOS runs in Android's place. The camera did not work there. 0.2.5 changes how it is opened, which has not been confirmed on a phone yet. Make a backup first. Only Snapdragon phones are supported.
 
 ## What it can do
 
@@ -35,7 +35,7 @@ Onemony is built on [Droidmony](https://github.com/NarYuki/Droidmony) by NarYuki
 - **Cameras with up to 100x zoom.** Ten times beyond what the lenses offer, cut out of the picture.
 - **GPU graphics.** The interface and its glass effects are drawn by the phone's GPU, on 120 Hz screens too.
 - **Several HarmonyOS side by side.** The phone's from the Pura 70 Pro+ and the desktop one from the MateBook Pro, each with its own apps and data. One runs at a time.
-- **Install `.hap` apps.** Unsigned ones too: Onemony signs them on the phone and installs them at the next start.
+- **Install `.hap` apps.** Unsigned ones too: Onemony signs them on the phone and installs them at the next start. An English web browser ([BrowserCat](https://github.com/awaLiny2333/LinysBrowser_NEXT), MIT) and an English keyboard ([Fcitx5](https://github.com/fcitx-contrib/fcitx5-harmony), GPL-3.0) can be added with one tap; they are downloaded from their makers' pages and are not part of Onemony.
 - **Change what is inside.** Edit the model and serial number, look at the files, read the logs, or start HUAWEI's own recovery.
 
 ## Before you start

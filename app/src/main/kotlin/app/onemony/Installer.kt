@@ -137,19 +137,32 @@ object Installer {
     /** What HarmonyOS said of the last ones. */
     fun installed(c: Context, id: String) = Store.read(File(Store.folder(c, id), "run/apps.log")).lines().filterNot { it.isBlank() || it.startsWith("HiLogBase:") || it.startsWith("HiLogAdapter_init") }
 
+    /** One package: its name, where it comes from, and its SHA-256 if that is known beforehand. */
+    private class Piece(val name: String, val sha: String? = null, val size: Long = 0, val open: () -> java.io.InputStream)
+    /**
+     * Apps for HarmonyOS that Onemony can fetch by itself, each from the page of those who make it, in exactly the version that was looked at: another file is refused. They are not part of Onemony.
+     * keyboard: the bundle that becomes HarmonyOS' keyboard once it is installed (Host.kt).
+     */
+    enum class Gift(val title: String, val text: Int, val url: String, val sha: String, val size: Long, val license: String, val keyboard: String? = null) {
+        BROWSER("BrowserCat 2.1.1", R.string.gift_browser, "https://github.com/awaLiny2333/LinysBrowser_NEXT/releases/download/v2.1.1-beta/home-default-unsigned.hap", "6440174bfc5a7cf3724453fc5ee1e2b5fdbe1ea527818096e9240b4685e9d5c3", 1983120, "MIT"),
+        KEYBOARD("Fcitx5 1.0.0", R.string.gift_keyboard, "https://github.com/fcitx-contrib/fcitx5-harmony/releases/download/latest/fcitx5-harmony-arm64-v8a.hap", "21ad3877682fa307bfdce27ffd4a5a3a122457829948b5affc5d7962cce182e5", 64744332, "GPL-3.0", "org.fcitx.fcitx5.harmony") }
+    fun gift(c: Context, id: String, g: Gift, say: Say) = lay(c, id, listOf(Piece(g.title + ".hap", g.sha, g.size) { val u = java.net.URL(g.url).openConnection() as java.net.HttpURLConnection; u.connectTimeout = 15000; u.readTimeout = 30000; if (u.responseCode != 200) { u.disconnect(); throw IOException(say(R.string.gift_not_there, "${u.responseCode}")) }; if (u.url.protocol != "https") throw IOException("${u.url}"); u.inputStream }), g.title, g.keyboard, say)
+
     /** HAP and HSP files, or an .app package, which is a zip of them. What nobody has signed is signed here. What somebody has signed is laid ready twice, as it is and with the phone's own key, for the case that this HarmonyOS does not accept theirs. */
-    fun hap(c: Context, id: String, files: List<Uri>, say: Say): Job {
-        val names = files.map { name(c, it) }; val part = File(waiting(c, id), System.currentTimeMillis().toString(36)); val given = File(part, "given"); val signed = File(part, "signed")
-        return go(Job(names.joinToString(), id, listOf(say(R.string.hand_over_the_files), say(R.string.check_the_signature))), { if (part.exists()) wipe(part) }) {
+    fun hap(c: Context, id: String, files: List<Uri>, say: Say): Job { val p = files.map { u -> val n = name(c, u); Piece(n) { c.contentResolver.openInputStream(u) ?: throw IOException(n) } }; return lay(c, id, p, p.joinToString { it.name }, null, say) }
+    private fun lay(c: Context, id: String, files: List<Piece>, title: String, keyboard: String?, say: Say): Job {
+        val part = File(waiting(c, id), System.currentTimeMillis().toString(36)); val given = File(part, "given"); val signed = File(part, "signed")
+        return go(Job(title, id, listOf(say(if (files.any { it.sha != null }) R.string.gift_fetch else R.string.hand_over_the_files), say(R.string.check_the_signature))), { if (part.exists()) wipe(part) }) {
             at(0); if (!given.mkdirs()) throw IOException("$given"); for (f in listOf(part.parentFile!!, part, given)) Os.chmod(f.path, 511); var n = 0
-            fun put(i: java.io.InputStream, as_: String) { val f = File(given, "${n++}-" + as_.substringAfterLast('/').filter { it.isLetterOrDigit() || it in "._-" }.takeLast(80)); f.outputStream().use { o -> val b = ByteArray(1 shl 16); var all = 0L; while (true) { val k = i.read(b); if (k < 0) break; o.write(b, 0, k); all += k; if (all and 0xfffff < b.size) on(null, "${f.name}  ${Meter.size(all)}") } }; Os.chmod(f.path, 420) }
-            files.forEachIndexed { k, u -> (c.contentResolver.openInputStream(u) ?: throw IOException(names[k])).use { i ->
-                if (names[k].endsWith(".app", true)) ZipInputStream(i.buffered()).use { z -> while (true) { val e = z.nextEntry ?: break; if (!e.isDirectory && (e.name.endsWith(".hap", true) || e.name.endsWith(".hsp", true))) put(z, e.name) } } else put(i, names[k].let { if (it.endsWith(".hap", true) || it.endsWith(".hsp", true)) it else "$it.hap" }) } }
+            fun put(i: java.io.InputStream, as_: String, of: Long = 0) { val f = File(given, "${n++}-" + as_.substringAfterLast('/').filter { it.isLetterOrDigit() || it in "._-" }.takeLast(80)); f.outputStream().use { o -> val b = ByteArray(1 shl 16); var all = 0L; while (true) { val k = i.read(b); if (k < 0) break; o.write(b, 0, k); all += k; if (of in 1 until all) throw IOException(say(R.string.gift_other_file)); if (all and 0xfffff < b.size) on(if (of > 0) all.toFloat() / of else null, "${f.name}  ${Meter.size(all)}") } }; Os.chmod(f.path, 420) }
+            for (x in files) x.open().use { i ->
+                if (x.sha != null) { val m = java.security.MessageDigest.getInstance("SHA-256"); put(java.security.DigestInputStream(i, m), x.name, x.size); if (m.digest().joinToString("") { "%02x".format(it) } != x.sha) throw IOException(say(R.string.gift_other_file)) }
+                else if (x.name.endsWith(".app", true)) ZipInputStream(i.buffered()).use { z -> while (true) { val e = z.nextEntry ?: break; if (!e.isDirectory && (e.name.endsWith(".hap", true) || e.name.endsWith(".hsp", true))) put(z, e.name) } } else put(i, x.name.let { if (it.endsWith(".hap", true) || it.endsWith(".hsp", true)) it else "$it.hap" }) }
             if (n == 0) throw IOException(say(R.string.no_hap_inside))
             at(1); val key = keys(c); val known = Signer.trusted(security(c, id), key); val all = given.listFiles()!!.sortedBy { it.name }; val own = all.any { !Signer.signed(it) }; if (own && !known) throw IOException(say(R.string.packages_without_a_signature_need))
             if (known) { if (!signed.mkdirs()) throw IOException("$signed"); Os.chmod(signed.path, 511); val may = all.groupBy({ Signer.about(it).bundle }, { Signer.about(it).permissions }).mapValues { it.value.flatten().distinct() }
                 all.forEachIndexed { k, f -> val t = File(signed, f.name); Signer.hap(f, t, key, may[Signer.about(f).bundle]!!) { on((k + it) / all.size, f.name) }; Os.chmod(t.path, 420) }; if (own) wipe(given) }
-            Store.write(File(part, "name"), names.joinToString()); Os.chmod(File(part, "name").path, 420) } }
+            if (keyboard != null) { Store.write(File(part, "keyboard"), keyboard); Os.chmod(File(part, "keyboard").path, 420) }; Store.write(File(part, "name"), title); Os.chmod(File(part, "name").path, 420) } }
     private fun keys(c: Context) = Signer.keys(File(c.filesDir, "devices/sign")); private fun security(c: Context, id: String) = File(Store.root(c, id), "system/etc/security")
     // ---- what a container is made of, and bringing it up to date (shared/.../Upgrade.kt) ----
     fun version(c: Context): String { val p = c.packageManager.getPackageInfo(c.packageName, 0); return "${p.versionName} (${p.longVersionCode})" }
